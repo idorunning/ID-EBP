@@ -1,4 +1,4 @@
-import {handleResearch,runResearchIndex,authorisedResearchIndex} from '../backend/research.mjs';
+import {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex} from '../backend/research.mjs';
 import {runDirectoryTasks,serveSourceMedia,timedOperation,boundedBody,directoryEndpoint} from '../backend/maintenance.mjs';
 import {ASSETS} from './assets.generated.mjs';
 import {handleApi} from '../backend/api.mjs';
@@ -107,6 +107,7 @@ export default {
       return new Response(null,{status:308,headers:{...security,Location:url.href,'Cache-Control':'public, max-age=3600'}});
     }
     if(['/api/research','/api/research/tags','/api/research/stats','/api/research/filters'].includes(url.pathname))return handleResearch(request,security,env);
+    if(url.pathname.startsWith('/api/explore/'))return handleExplore(request,security);
     if(url.pathname==='/api/internal/research-index'&&await authorisedResearchIndex(request,env)){
       try{return Response.json(await runResearchIndex(env,{batches:4}),{headers:{...security,'Cache-Control':'no-store'}});}catch{return Response.json({error:'Indexing will retry'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
     }
