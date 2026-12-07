@@ -1,3 +1,4 @@
+import {trafficReports} from './traffic.mjs';
 // Same-origin API. No key, access token or refresh token is returned to browser JS.
 // This module runs unchanged in Cloudflare Workers or a Supabase Edge Function.
 const SESSION_COOKIE='__Host-idebp_session', LOGIN_COOKIE='__Host-idebp_login', CLAIM_COOKIE='__Host-idebp_claim';
@@ -11,7 +12,13 @@ function cookies(request){return Object.fromEntries((request.headers.get('Cookie
 async function key(secret){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',encoder.encode('ID-EBP session v1\0'+secret)),{name:'AES-GCM'},false,['encrypt','decrypt']);}
 async function seal(data,secret){const iv=crypto.getRandomValues(new Uint8Array(12));const value=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(secret),encoder.encode(JSON.stringify(data)));return b64(iv)+'.'+b64(new Uint8Array(value));}
 async function open(value,secret){try{if(!value||value.length>7000)return null;const [iv,body]=value.split('.');const data=JSON.parse(decoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},await key(secret),unb64(body))));return data.until>Date.now()?data:null;}catch{return null;}}
-function cookie(name,value,age=604800){return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;}
+function cookie(name,value,age=604800){return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax`+(age===null?'':`; Max-Age=${age}`);}
+// Remembered sessions last 30 days; others end when the browser closes (and within 24 hours at most).
+const REMEMBER_SECONDS=2592000,BROWSER_SESSION_MS=86400000;
+const sessionAge=session=>session?.remember===true?REMEMBER_SECONDS:null;
+const LINK_ORIGINS=new Set(['https://www.id-ebp.org','https://idebp-preview.ntracey.workers.dev']);
+function linkOrigin(request){const origin=new URL(request.url).origin;return LINK_ORIGINS.has(origin)?origin:'https://www.id-ebp.org';}
+function strongPassword(value){if(typeof value!=='string'||value.length<12||value.length>128)fail(400,'weak_password','Use a password of 12 to 128 characters.');return value;}
 async function jsonBody(request){
   if(!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||''))fail(415,'json_required','Send a JSON request.');
   const reader=request.body?.getReader(),chunks=[];let size=0;
@@ -42,7 +49,7 @@ function settings(env){
     passwordIpLimit:boundedSetting(env.AUTH_PASSWORD_IP_LIMIT,120,12,240),emailIpLimit:boundedSetting(env.AUTH_EMAIL_IP_LIMIT,120,15,500),emailGlobalLimit:boundedSetting(env.AUTH_EMAIL_GLOBAL_LIMIT,150,25,150),emailDailyLimit:boundedSetting(env.AUTH_EMAIL_DAILY_LIMIT,150,25,150),verifyIpLimit:boundedSetting(env.AUTH_VERIFY_IP_LIMIT,120,20,500)};
 }
 
-async function upstreamJson(response){
+async function upstreamJson(response,{allowArray=false}={}){
   if(response.status===204)return {};
   const limit=4*1024*1024,reader=response.body?.getReader(),chunks=[];let size=0;
   const unavailable=()=>fail(503,'service_unavailable','The account service returned an incomplete response. Check the latest status before submitting again.');
@@ -51,7 +58,7 @@ async function upstreamJson(response){
     if(reader)for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();unavailable();}chunks.push(value);}
   }catch{unavailable();}
   const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
-  try{const value=JSON.parse(decoder.decode(bytes));if(!value||Array.isArray(value)||typeof value!=='object')throw Error();return value;}
+  try{const value=JSON.parse(decoder.decode(bytes));if(value===null||typeof value!=='object'||(!allowArray&&Array.isArray(value)))throw Error();return value;}
   catch{if(response.ok)unavailable();return {};}
 }
 
@@ -77,18 +84,27 @@ export async function handleApi(request,env={},context={}){
   const reply=(data,status=200)=>Response.json(data,{status,headers:responseHeaders});
   const fetcher=context.fetch||fetch;
   let current=null, user=null;
-  async function upstream(path,body,{token,service=false,method='POST'}={}){
+  async function upstream(path,body,{token,service=false,method='POST',returnRepresentation=false}={}){
     const authRequest=path.startsWith('/auth/v1/'),credential=authRequest&&config.authSecret?config.authSecret:service?config.secret:config.publicKey;
     const headers={apikey:credential,'Content-Type':'application/json'};
+    if(returnRepresentation)headers.Prefer='return=representation';
     if(token)headers.Authorization='Bearer '+token;
     else if(service&&credential.split('.').length===3)headers.Authorization='Bearer '+credential;
     const forwardedIp=authRequest&&config.authSecret&&config.forwardClientIp?trustedClientAddress(context):null;
     if(forwardedIp)headers['Sb-Forwarded-For']=forwardedIp;
     let response;
     try{response=await fetcher(config.base+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000)});}catch{fail(503,'service_unavailable','The account service is temporarily unavailable. Please try again.');}
-    const data=await upstreamJson(response);
+    const data=await upstreamJson(response,{allowArray:path.startsWith('/rest/v1/research_submissions')||path.startsWith('/rest/v1/research_records')});
     if(!response.ok){
+      const authCode=String(data.error_code||data.code||'');
+      if(path==='/auth/v1/admin/generate_link'&&authCode==='weak_password')fail(400,'weak_password','Choose a stronger password that is not commonly used.');
+      if(path==='/auth/v1/admin/generate_link'&&['email_exists','user_already_exists'].includes(authCode))fail(409,'email_exists','This email address already has an account.');
       if(path==='/auth/v1/admin/generate_link'&&[400,404,422].includes(response.status))fail(400,'invalid_details','The account request could not be accepted.');
+      if(path.startsWith('/auth/v1/token?grant_type=password')&&[400,401,422].includes(response.status)){
+        if(authCode==='email_not_confirmed')fail(403,'email_not_confirmed','Confirm your email address using the link we sent, then sign in.');
+        fail(400,'invalid_credentials','The email address or password is incorrect.');
+      }
+      if(path==='/auth/v1/verify'&&[400,401,403,422].includes(response.status))fail(400,body?.token_hash?'invalid_link':'invalid_code',body?.token_hash?'This link is invalid or has expired. Request a new one.':'That code is invalid or has expired.');
       if(data.code==='42501'||response.status===403){
         const reason=String(data.message||'');
         const code=reason==='password_change_required'?reason:/suspend/i.test(reason)?'account_suspended':/ownership conflict|email changed/i.test(reason)?'ownership_conflict':/admin/i.test(reason)?'admin_required':/cannot rate.*own|representatives cannot rate/i.test(reason)?'own_source_rating':/manager|source owner|representative/i.test(reason)?'source_access_required':'forbidden';
@@ -98,13 +114,18 @@ export async function handleApi(request,env={},context={}){
       if(response.status===401)fail(401,'sign_in_required','Please sign in again.');
       if(data.code==='P0002')fail(404,'not_found','This source could not be found.');
       if(data.code==='23505')fail(409,'already_submitted','This contribution has already been submitted.');
-      if(path==='/auth/v1/verify'&&[400,422].includes(response.status))fail(400,'invalid_code','That code is invalid or has expired.');
       if(['23514','22023','22P02','23502'].includes(data.code)||response.status===400||response.status===422)fail(400,'invalid_details',path.startsWith('/auth/')?'The email or verification code could not be accepted.':'Check the submitted details and try again.');
       fail(503,'service_unavailable','The account service is temporarily unavailable. Please try again.');
     }
     return data;
   }
   const rpc=(action,payload={},actor=null)=>upstream('/rest/v1/rpc/directory_api',{p_action:action,p_payload:payload,p_actor:actor?.id||null,p_session:actor?claims(current.access).session_id||null:null,p_assurance:actor?claims(current.access).aal||'aal1':'aal1'},{service:true});
+  // Aggregate-only operational funnel. Never pass email, account, source or session
+  // identifiers. A reporting outage must never block registration or claims.
+  async function recordFunnel(event) {
+    try {const result=await upstream('/rest/v1/rpc/directory_funnel_record',{p_event:event},{service:true});return result.recorded===true;}
+    catch {return false;}
+  }
   async function rate(scope,identity,limit,seconds){const digest=await crypto.subtle.digest('SHA-256',encoder.encode('ID-EBP rate v1\0'+config.sessionSecret+'\0'+identity));await rpc('rate_limit',{key:scope+':'+b64(new Uint8Array(digest)),limit,seconds});}
   async function emailDeliveryBudget(){
     await rate('email-send-global','directory',config.emailGlobalLimit,3600);
@@ -113,17 +134,18 @@ export async function handleApi(request,env={},context={}){
     const reserved=await rpc('reserve_auth_email',{limit:config.emailDailyLimit});
     if(reserved.allowed!==true)fail(503,'auth_email_unavailable','Email verification is temporarily unavailable.');
   }
-  async function writeSession(data){
+  async function writeSession(data,options={}){
     if(typeof data.access_token!=='string'||!data.access_token||typeof data.refresh_token!=='string'||!data.refresh_token)fail(503,'service_unavailable','The account service returned an incomplete session. Please try again.');
-    current={access:data.access_token,refresh:data.refresh_token,expires:Date.now()+(data.expires_in||3600)*1000,csrf:random(),until:Date.now()+604800000};
-    responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));
+    const remember=options.remember===true;
+    current={access:data.access_token,refresh:data.refresh_token,expires:Date.now()+(data.expires_in||3600)*1000,csrf:random(),remember,until:options.until??(Date.now()+(remember?REMEMBER_SECONDS*1000:BROWSER_SESSION_MS))};
+    responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));
   }
   async function authenticate(required=true){
     if(user)return user;
     current=current||await open(cookies(request)[SESSION_COOKIE],config.sessionSecret);
     if(!current){if(required)fail(401,'sign_in_required','Sign in to contribute.');return null;}
     if(current.expires<Date.now()+30000){
-      try{const refreshed=await upstream('/auth/v1/token?grant_type=refresh_token',{refresh_token:current.refresh});const oldCsrf=current.csrf,recoveryUntil=current.recoveryUntil;await writeSession(refreshed);current.csrf=oldCsrf;current.recoveryUntil=recoveryUntil;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));}catch(error){
+      try{const refreshed=await upstream('/auth/v1/token?grant_type=refresh_token',{refresh_token:current.refresh});const oldCsrf=current.csrf,recoveryUntil=current.recoveryUntil;await writeSession(refreshed,{remember:current.remember===true,until:current.until});current.csrf=oldCsrf;current.recoveryUntil=recoveryUntil;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));}catch(error){
         // A timeout, provider outage or temporary throttle is retryable. Only
         // discard a browser session when Auth rejects its credentials.
         if(error instanceof ApiError&&[400,401,403].includes(error.status))responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,'',0));
@@ -159,56 +181,94 @@ export async function handleApi(request,env={},context={}){
     if(!config.configured){if(path==='/api/session'&&method==='GET')return reply({user:null});if(path==='/api/community'&&method==='GET')return reply({sources:{}});fail(503,'setup_required','Member accounts are being connected. You can browse every source.');}
     if(!['GET','POST','PUT','PATCH','DELETE'].includes(method))fail(405,'method_not_allowed','This request method is not supported.');
     if(method!=='GET'){sameOrigin(request);if(Number(request.headers.get('Content-Length'))>16384)fail(413,'body_too_large','The submitted details are too long.');}
+    // Only the trusted Cloudflare proxy can report email transport outcomes.
+    // Browser-supplied internal headers are stripped by the Worker.
+    if(path==='/api/funnel/mail-status'&&method==='POST'){
+      if(context.trustedTask!==true)fail(403,'forbidden','This request is restricted.');
+      const body=await jsonBody(request);
+      if(!['auth_mail_accepted','auth_mail_failed','claim_mail_accepted','claim_mail_failed'].includes(body.event))
+        fail(400,'invalid_details','Unsupported event.');
+      const recorded=await recordFunnel(body.event);
+      return reply({recorded},recorded?200:503);
+    }
+    if(path==='/api/funnel/event'&&method==='POST'){
+      const body=await jsonBody(request);
+      if(!['verify_click','register_view','claim_view'].includes(body.event))
+        fail(400,'invalid_details','Unsupported event.');
+      // A network-shared limit reduces inflated click counts without storing visitor identifiers.
+      await rate('aggregate-funnel-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',300,3600);
+      const recorded=await recordFunnel(body.event);
+      return reply({recorded},recorded?200:503);
+    }
+    const resourceMatch=path.match(/^\/api\/sources\/([a-z0-9]+(?:-[a-z0-9]+)*)\/resources$/);
+    if(resourceMatch&&method==='GET') {
+      await authenticate(false);
+      return reply(await rpc('resource_list',{slug:resourceMatch[1]},user));
+    }
     if(path==='/api/session'&&method==='GET')return reply(await sessionData());
     if(path==='/api/community'&&method==='GET')return reply(publicCommunity(await rpc('community')));
-    if(path==='/api/auth/request'&&method==='POST'){
-      if(!config.emailEnabled)fail(503,'auth_email_unavailable','Email sign-in is being connected. Please try again later.');
-      const body=await jsonBody(request), address=email(body.email),recovery=body.purpose==='reset';
+    // Email and password only. The emails we send carry a single-use link,
+    // never a sign-in code. The trusted Worker delivers the link and strips it
+    // from the browser reply.
+    const mailboxChecks=async address=>{
+      if(!config.emailEnabled||env.AUTH_MAIL_TRANSPORT!=='worker')fail(503,'auth_email_unavailable','Account emails are temporarily unavailable. Please try again later.');
       await rate('email-send-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.emailIpLimit,3600);
       await rate('otp-email',address,3,600);
       await emailDeliveryBudget();
-      const displayName=String(body.displayName||'').trim();if(displayName.length>120)fail(400,'invalid_details','Use a shorter display name.');
-      // Supabase issues the one-time code; the trusted Worker delivers it.
-      // This internal payload is consumed and stripped before the browser reply.
-      let delivery=null,otpType=recovery?'recovery':'email';
-      if(env.AUTH_MAIL_TRANSPORT==='worker') {
-        let generated;
-        try { generated=await upstream('/auth/v1/admin/generate_link',{type:recovery?'recovery':'magiclink',email:address},{service:true}); }
-        catch(error) {
-          if(error.status!==400)throw error;
-          if(!recovery&&body.createAccount===true){generated=await upstream('/auth/v1/admin/generate_link',{type:'signup',email:address,password:random()+random(),data:{display_name:displayName}},{service:true});otpType='signup';}
-        }
-        if(generated){const code=generated.email_otp||generated.properties?.email_otp;if(!/^\d{6,10}$/.test(code||''))fail(503,'auth_email_unavailable','Email sign-in is temporarily unavailable.');delivery={email:address,code,purpose:recovery?'reset':'signin'};otpType=recovery?'recovery':generated.verification_type||generated.properties?.verification_type||otpType;}
-      } else {
-        try{if(recovery)await upstream('/auth/v1/recover',{email:address});else await upstream('/auth/v1/otp',{email:address,create_user:body.createAccount===true,data:{display_name:displayName}});}catch(error){if(!(error instanceof ApiError)||error.status!==400)throw error;}
+    };
+    const actionLink=(generated,page)=>{
+      const token=generated.hashed_token||generated.properties?.hashed_token,type=generated.verification_type||generated.properties?.verification_type;
+      if(typeof token!=='string'||!/^[A-Za-z0-9_-]{20,200}$/.test(token)||!['signup','recovery','magiclink','email'].includes(type))fail(503,'auth_email_unavailable','Account emails are temporarily unavailable.');
+      return linkOrigin(request)+page+'#'+new URLSearchParams({token,type});
+    };
+    async function resetDelivery(address){
+      try{return {email:address,link:actionLink(await upstream('/auth/v1/admin/generate_link',{type:'recovery',email:address},{service:true}),'/reset-password'),purpose:'reset'};}
+      catch(error){if(error instanceof ApiError&&error.status===400)return null;throw error;}
+    }
+    if(path==='/api/auth/register'&&method==='POST'){
+      const body=await jsonBody(request),address=email(body.email),password=strongPassword(body.password);
+      const displayName=String(body.displayName||'').trim();if(displayName.length<1||displayName.length>120)fail(400,'invalid_details','Enter your name (up to 120 characters).');
+      await mailboxChecks(address);
+      let delivery;
+      try{delivery={email:address,link:actionLink(await upstream('/auth/v1/admin/generate_link',{type:'signup',email:address,password,data:{display_name:displayName}},{service:true}),'/confirm-email'),purpose:'confirm'};}
+      catch(error){
+        if(!(error instanceof ApiError)||error.code!=='email_exists')throw error;
+        // Say the same thing either way; the mailbox owner learns the account exists.
+        delivery=await resetDelivery(address);if(delivery)delivery.purpose='existing';
       }
-      responseHeaders.append('Set-Cookie',cookie(LOGIN_COOKIE,await seal({email:address,type:otpType,purpose:recovery?'reset':'signin',until:Date.now()+600000},config.sessionSecret),600));
-      return reply({sent:true,message:recovery?'If this address has an account, a password-reset code is on its way. Check your email.':'If this address can sign in, a verification code is on its way. Check your email.',...(delivery?{internalDelivery:delivery}:{})});
+      await recordFunnel('register_code_issued');
+      return reply({sent:true,message:'Check your email for a link to confirm your address. The link expires in one hour.',...(delivery?{internalDelivery:delivery}:{})});
+    }
+    if(path==='/api/auth/request'&&method==='POST'){
+      const body=await jsonBody(request),address=email(body.email);
+      if(body.purpose!=='reset')fail(410,'code_sign_in_removed','Sign in with your email address and password.');
+      await mailboxChecks(address);
+      const delivery=await resetDelivery(address);
+      return reply({sent:true,message:'If this address has an account, a password-reset link is on its way. Check your email.',...(delivery?{internalDelivery:delivery}:{})});
+    }
+    if(path==='/api/auth/confirm'&&method==='POST'){
+      const body=await jsonBody(request);
+      if(typeof body.token!=='string'||!/^[A-Za-z0-9_-]{20,200}$/.test(body.token)||!['signup','recovery','magiclink','email'].includes(body.type))fail(400,'invalid_link','This link is invalid or has expired. Request a new one.');
+      await rate('mailbox-verify-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.verifyIpLimit,600);
+      const recovery=body.type==='recovery';
+      const data=await upstream('/auth/v1/verify',{type:body.type,token_hash:body.token});
+      if(!data.access_token||!data.refresh_token)fail(400,'invalid_link','This link is invalid or has expired. Request a new one.');
+      await writeSession(data,{remember:!recovery});user=null;
+      if(recovery){current.recoveryUntil=Date.now()+900000;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));}
+      const after=await sessionAfterWrite(data.user);
+      if(!recovery)await recordFunnel('signin_code_verified');
+      return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true,recovery});
     }
     if(path==='/api/auth/password'&&method==='POST'){
       const body=await jsonBody(request),address=email(body.email);
       await rate('password-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.passwordIpLimit,600);
       await rate('password-email',address,8,600);
-      if(typeof body.password!=='string'||body.password.length>200)fail(400,'invalid_details','Check your sign-in details.');
+      if(typeof body.password!=='string'||!body.password||body.password.length>200)fail(400,'invalid_credentials','The email address or password is incorrect.');
       const data=await upstream('/auth/v1/token?grant_type=password',{email:address,password:body.password});
-      if(!data.access_token||!data.refresh_token)fail(401,'sign_in_required','Check your sign-in details.');
-      await writeSession(data);user=null;const after=await sessionAfterWrite(data.user);return reply(after.session||{signedIn:true,sessionRefreshPending:true});
+      if(!data.access_token||!data.refresh_token)fail(400,'invalid_credentials','The email address or password is incorrect.');
+      await writeSession(data,{remember:body.remember===true});user=null;const after=await sessionAfterWrite(data.user);return reply(after.session||{signedIn:true,sessionRefreshPending:true});
     }
-    if(path==='/api/auth/verify'&&method==='POST'){
-      const body=await jsonBody(request),address=email(body.email),login=await open(cookies(request)[LOGIN_COOKIE],config.sessionSecret);
-      if(!login||login.email!==address)fail(400,'request_code_first','Request a new code from this browser first.');
-      if(typeof body.token!=='string'||!/^\d{6,10}$/.test(body.token))fail(400,'invalid_code','Enter the verification code from your email.');
-      await rate('mailbox-verify-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.verifyIpLimit,600);
-      // The mailbox limit is shared with source-claim verification, so changing
-      // IP addresses or switching forms cannot multiply guesses for one code.
-      await rate('mailbox-verify',address,10,600);
-      const data=await upstream('/auth/v1/verify',{type:login.type||'email',email:address,token:body.token});
-      if(!data.access_token||!data.refresh_token)fail(401,'invalid_code','Request a new verification code.');
-      await writeSession(data);user=null;
-      if(login.purpose==='reset'){current.recoveryUntil=Date.now()+600000;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));}
-      responseHeaders.append('Set-Cookie',cookie(LOGIN_COOKIE,'',0));
-      const after=await sessionAfterWrite(data.user);return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true,recovery:login.purpose==='reset'});
-    }
+    if(path==='/api/auth/verify'&&method==='POST')fail(410,'code_sign_in_removed','Sign in with your email address and password.');
     const sourceMatch=path.match(/^\/api\/sources\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(community|profile|rating|tags|claim|claim-code|team|invite-editor|accept-editor|revoke-editor)$/);
     if(sourceMatch&&['team','invite-editor','accept-editor','revoke-editor'].includes(sourceMatch[2])){
       const allowed=sourceMatch[2]==='team'?'GET':'POST';
@@ -229,6 +289,7 @@ export async function handleApi(request,env={},context={}){
         if(!/^\d{6,10}$/.test(code||''))fail(503,'auth_email_unavailable','Email verification is temporarily unavailable.');
         otpType=generated.verification_type||generated.properties?.verification_type||otpType;
         responseHeaders.append('Set-Cookie',cookie(CLAIM_COOKIE,await seal({slug,email:address,actor:member?.id||null,type:otpType,until:Date.now()+600000},config.sessionSecret),600));
+        await recordFunnel('claim_code_issued');
         return reply({sent:true,expiresIn:600,internalDelivery:{email:address,code,purpose:'claim'}});
       }
       const challenge=await open(cookies(request)[CLAIM_COOKIE],config.sessionSecret);
@@ -244,6 +305,7 @@ export async function handleApi(request,env={},context={}){
       // source mailbox. Anonymous claimants join using the mailbox just proved.
       if(!member){await writeSession(verified);user=verified.user;}
       const result=await rpc('claim_source',{slug,evidence,evidenceUrl,contactEmail:address,mailboxVerified:true},user);
+      await recordFunnel('claim_submitted');
       responseHeaders.append('Set-Cookie',cookie(CLAIM_COOKIE,'',0));
       return reply({...result,...await sessionAfterWrite()},201);
     }
@@ -296,11 +358,63 @@ export async function handleApi(request,env={},context={}){
       const body=await jsonBody(request);
       if(typeof body.password!=='string'||body.password.length<12||body.password.length>128)fail(400,'invalid_details','Use a password of at least 12 characters.');
       await upstream('/auth/v1/user',{password:body.password},{token:current.access,method:'PUT'});
-      await rpc('password_changed',{},actor);current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));user=null;const after=await sessionAfterWrite();return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true});
+      await rpc('password_changed',{},actor);current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));user=null;const after=await sessionAfterWrite();return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true});
     }
     if(path==='/api/auth/logout'&&method==='POST'){
       await upstream('/auth/v1/logout?scope=local',undefined,{token:current.access});
       responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,'',0));return reply({user:null});
+    }
+    if(path==='/api/research/submissions'&&method==='POST'){
+      const body=await jsonBody(request);
+      const title=String(body.title||'').trim(),authors=String(body.authors||'').trim();
+      const doi=String(body.doi||'').trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').toLowerCase()||null;
+      const urlValue=String(body.url||'').trim(),source_name=String(body.sourceName||'').trim();
+      const summary=String(body.summary||'').trim(),year=body.year?Number(body.year):null;
+      const tags=Array.isArray(body.tags)?[...new Set(body.tags.map(v=>String(v).trim().toLowerCase()))]:[];
+      if(title.length<5||title.length>300||authors.length<2||authors.length>1000||doi&&(!/^10\.\d{4,9}\/[\w.();/:+-]+$/i.test(doi)||doi.length>250)
+        ||!/^https:\/\/[^\s/]+/.test(urlValue)||urlValue.length>2048||source_name.length>200||summary.length>3000
+        ||year!==null&&(!Number.isInteger(year)||year<1600||year>2100)||tags.length>10||tags.some(v=>v.length>100))
+        fail(400,'invalid_details','Check the research details and try again.');
+      await rate('research-submission',actor.id,6,3600);
+      const existing=await upstream('/rest/v1/research_records?select=id&url=eq.'+encodeURIComponent(urlValue)+'&limit=1',undefined,{service:true,method:'GET'});
+      if(Array.isArray(existing)&&existing.length)fail(409,'already_submitted','This research is already in the catalogue.');
+      const saved=await upstream('/rest/v1/research_submissions?select=id,status',{submitter:actor.id,title,authors,publication_year:year,doi,url:urlValue,source_name,summary,tags},{service:true,returnRepresentation:true});
+      if(!Array.isArray(saved)||saved.length!==1||saved[0].status!=='pending')fail(503,'service_unavailable','Submission confirmation unavailable. Check your submissions before retrying.');
+      return reply({saved:true,id:saved[0].id,status:'pending'},201);
+    }
+    if(path==='/api/research/submissions'&&method==='GET'){
+      const records=await upstream('/rest/v1/research_submissions?select=id,title,authors,publication_year,doi,url,source_name,summary,tags,status,created_at&submitter=eq.'+encodeURIComponent(actor.id)+'&order=created_at.desc&limit=50',undefined,{service:true,method:'GET'});
+      return reply({submissions:records});
+    }
+    if(path==='/api/admin/research-submissions'&&method==='GET'){
+      const session=await rpc('session',{},actor);
+      if(session.admin!==true)fail(403,'admin_required','Administrator access is required.');
+      const items=await upstream('/rest/v1/research_submissions?select=id,title,authors,publication_year,doi,url,source_name,summary,tags,created_at,status&status=eq.pending&order=created_at.asc&limit=100',undefined,{service:true,method:'GET'});
+      return reply({submissions:items});
+    }
+    if(path==='/api/admin/research-submissions'&&method==='POST'){
+      const session=await rpc('session',{},actor);
+      if(session.admin!==true)fail(403,'admin_required','Administrator access is required.');
+      const body=await jsonBody(request);
+      if(!/^[a-f0-9-]{36}$/i.test(body.id||'')||!['approved','rejected'].includes(body.decision))fail(400,'invalid_details','Select a valid submission and decision.');
+      return reply(await upstream('/rest/v1/rpc/moderate_research_submission',{p_id:body.id,p_moderator:actor.id,p_decision:body.decision},{service:true}));
+    }
+    if(resourceMatch&&method==='POST'){
+      const body=await jsonBody(request);
+      if(!['annual_report','research','related_source','event','newsletter','other'].includes(body.type)
+        ||typeof body.title!=='string'||body.title.trim().length<5||body.title.length>240
+        ||typeof body.url!=='string'||!/^https:\/\/[^\s/]+/i.test(body.url)||body.url.length>2048
+        ||typeof body.description!=='string'||body.description.length>1200)
+        fail(400,'invalid_details','Enter a valid title, type, description and HTTPS link.');
+      await rate('resource-submit',actor.id,20,86400);
+      return reply(await rpc('resource_submit',{...body,slug:resourceMatch[1]},actor),202);
+    }
+    if(path==='/api/admin/resources'&&method==='GET')return reply(await rpc('resource_review_queue',{},actor));
+    if(path==='/api/admin/resources'&&method==='POST'){
+      const body=await jsonBody(request);
+      if(!/^[0-9a-f-]{36}$/i.test(body.id||'')||!['approved','rejected'].includes(body.decision))
+        fail(400,'invalid_details','Choose a valid resource and decision.');
+      return reply(await rpc('resource_moderate',body,actor));
     }
     if(path==='/api/sources'&&method==='POST')return reply(await rpc('submit_source',await jsonBody(request),actor),201);
     if(sourceMatch){
@@ -313,11 +427,42 @@ export async function handleApi(request,env={},context={}){
     }
     if(path==='/api/admin/people'&&method==='GET')return reply(await rpc('admin_people',{},actor));
     if(path==='/api/admin/sources'&&method==='GET')return reply(await rpc('admin_sources',{},actor));
-    if(path==='/api/admin/analytics'&&method==='GET')return reply(await rpc('admin_analytics',{},actor));
+    if(path==='/api/admin/database/enrichment'&&method==='GET') {
+      if(request.headers.get('X-IDEBP-Account')!==actor.id)fail(409,'account_changed','Sign in again before checking enrichment.');
+      const sessionClaims=claims(current.access);
+      return reply(await upstream('/rest/v1/rpc/directory_live_enrichment',{
+        p_actor:actor.id,p_session:sessionClaims.session_id||null,p_assurance:sessionClaims.aal||'aal1'
+      },{service:true}));
+    }
+    if(path==='/api/admin/research-verification'&&method==='GET') {
+      await rpc('admin_analytics',{},actor);
+      return reply(await upstream('/rest/v1/rpc/directory_research_verification_report',{},{service:true}));
+    }
+    if(path==='/api/admin/analytics'&&method==='GET') {
+       // The RPC checks the authenticated, active administrator account first.
+       const snapshot=await rpc('admin_analytics',{},actor);
+       const live=await trafficReports(env,url.searchParams.get('days'),{fetcher});
+       let funnel={status:'unavailable'};
+       try {
+         const days=[7,28,90].includes(Number(url.searchParams.get('days')))?Number(url.searchParams.get('days')):28;
+         funnel=await upstream('/rest/v1/rpc/directory_funnel_report',{p_days:days},{service:true});
+       } catch {}
+       return reply({...snapshot,...live,funnel});
+     }
     if(path==='/api/admin/manage'&&method==='POST')return reply(await rpc('admin_manage',await jsonBody(request),actor));
     if(path==='/api/admin/review-status'&&method==='GET')return reply(await rpc('review_status',{kind:url.searchParams.get('kind'),id:url.searchParams.get('id')},actor));
     if(path==='/api/admin/review'&&method==='GET')return reply(await rpc('admin_review',{},actor));
     if(path==='/api/admin/review'&&method==='POST')return reply(await rpc('moderate',await jsonBody(request),actor));
     fail(404,'not_found','This account action could not be found.');
-  }catch(error){return reply({error:{code:error instanceof ApiError?error.code:'service_unavailable',message:error instanceof ApiError?error.message:'The account service is temporarily unavailable. Please try again.'}},error instanceof ApiError?error.status:503);}
+  }catch(error){
+    // Operational errors are counted by endpoint only. Never log addresses or codes.
+    if(method==='POST'){
+      const event=path==='/api/auth/request'?'auth_request_failed'
+        :path==='/api/auth/verify'?'signin_verify_failed'
+        :/\/claim-code$/.test(path)?'claim_request_failed'
+        :/\/claim$/.test(path)?'claim_submit_failed':null;
+      if(event)await recordFunnel(event);
+    }
+    return reply({error:{code:error instanceof ApiError?error.code:'service_unavailable',message:error instanceof ApiError?error.message:'The account service is temporarily unavailable. Please try again.'}},error instanceof ApiError?error.status:503);
+  }
 }

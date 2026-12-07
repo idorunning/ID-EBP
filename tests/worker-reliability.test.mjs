@@ -7,15 +7,17 @@ const proxyEnv=()=>({DIRECTORY_API_URL:'https://fixture.supabase.co/functions/v1
 const community=()=>({authoritative:true,sources:{live:{profile:{name:'Public fixture',about:'A public summary.',url:'https://fixture.org',country:'GB',types:['University'],topics:[],contentTypes:[]}}}});
 const post=(path,body,headers={})=>new Request('https://www.id-ebp.org'+path,{method:'POST',headers:{Origin:'https://www.id-ebp.org','Content-Type':'application/json',...headers},body:typeof body==='string'?body:JSON.stringify(body)});
 
-test('200 simultaneous public reads share one anonymous upstream request, with no stale cache after withdrawal',async t=>{
+// Workers forbid awaiting a promise created by another request, so each public
+// read makes its own anonymous upstream request (shared promises caused 503s).
+test('200 simultaneous public reads each make an anonymous upstream request, with no stale cache after withdrawal',async t=>{
  const original=globalThis.fetch;t.after(()=>globalThis.fetch=original);const calls=[],env=proxyEnv();let published=true;
  globalThis.fetch=async(url,options)=>{calls.push({url,headers:options.headers});await new Promise(resolve=>setTimeout(resolve,10));return Response.json(published?community():{authoritative:true,sources:{}});};
  const started=performance.now();
  const responses=await Promise.all(Array.from({length:200},(_,i)=>worker.fetch(new Request('https://www.id-ebp.org'+(i%2?'/source/live':'/api/community'),{headers:{Cookie:'member-'+i}}),env)));
- assert.equal(calls.length,1);assert.equal(new Headers(calls[0].headers).get('Cookie'),null);
+ assert.equal(calls.length,200);for(const call of calls)assert.equal(new Headers(call.headers).get('Cookie'),null);
  for(const response of responses){assert.equal(response.status,200);assert.equal(response.headers.get('Set-Cookie'),null);await response.text();}
- t.diagnostic(`Isolated in-memory concurrency check: 200 responses, one upstream read, ${Math.round(performance.now()-started)} ms. This is not a production capacity benchmark.`);
- published=false;assert.equal((await worker.fetch(new Request('https://www.id-ebp.org/source/live'),env)).status,404);assert.equal(calls.length,2);
+ t.diagnostic(`Isolated in-memory concurrency check: 200 responses, ${calls.length} upstream reads, ${Math.round(performance.now()-started)} ms. This is not a production capacity benchmark.`);
+ published=false;assert.equal((await worker.fetch(new Request('https://www.id-ebp.org/source/live'),env)).status,404);assert.equal(calls.length,201);
 });
 
 test('100 concurrent account requests keep each reply and session cookie separate and uncached',async t=>{
@@ -44,12 +46,40 @@ test('proxy strips client authentication overrides and strips secret delivery da
  assert.equal(response.status,400);assert.doesNotMatch(await response.text(),/internalDelivery|123456|secret@/);assert.equal(sent,0);
 });
 
-test('direct backend transport delivers codes internally without returning them to the caller',async t=>{
+test('direct backend transport delivers reset links internally without returning them to the caller',async t=>{
  const original=globalThis.fetch;t.after(()=>globalThis.fetch=original);const sent=[];
- globalThis.fetch=async url=>Response.json(String(url).endsWith('/admin/generate_link')?{email_otp:'123456',verification_type:'recovery'}:{allowed:true});
+ globalThis.fetch=async url=>Response.json(String(url).endsWith('/admin/generate_link')?{email_otp:'123456',hashed_token:'b'.repeat(56),verification_type:'recovery'}:{allowed:true});
  const env={SUPABASE_URL:'https://direct-fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'fixture-public',SUPABASE_SECRET_KEY:'fixture-private',SESSION_SECRET:'fixture-long-session-secret-used-only-for-tests',AUTH_EMAIL_ENABLED:'true',AUTH_MAIL_TRANSPORT:'worker',EMAIL:{send:async message=>sent.push(message)}};
  const response=await worker.fetch(post('/api/auth/request',{email:'member@fixture.test',purpose:'reset'}),env);
- assert.equal(response.status,200);assert.doesNotMatch(await response.text(),/internalDelivery|123456/);assert.equal(sent.length,1);assert.match(sent[0].text,/123456/);assert.match(response.headers.get('Set-Cookie'),/HttpOnly/);
+ assert.equal(response.status,200);assert.doesNotMatch(await response.text(),/internalDelivery|bbbbbbbb/);assert.equal(sent.length,1);assert.ok(sent[0].text.includes('#token='+'b'.repeat(56)+'&type=recovery'));assert.doesNotMatch(sent[0].text,/123456/);
+});
+
+test('claim mail provider outcomes are recorded without codes or recipient identifiers',async t=>{
+ const original=globalThis.fetch;t.after(()=>globalThis.fetch=original);
+ const events=[],pending=[];
+ const env={...proxyEnv(),AUTH_EMAIL_ENABLED:'true',EMAIL:{send:async()=>({id:'accepted'})}};
+ globalThis.fetch=async (request,options)=>{
+   const url=new URL(typeof request==='string'?request:request.url);
+   if(url.pathname.endsWith('/api/funnel/mail-status')){
+     const payload=options?JSON.parse(options.body):await request.json();
+     events.push({event:payload.event,headers:new Headers(options?.headers||request.headers),body:payload});
+     return Response.json({recorded:true});
+   }
+   return Response.json({sent:true,internalDelivery:{email:'fixture@university.test',code:'123456',purpose:'claim'}});
+ };
+ const ctx={waitUntil:p=>pending.push(p)};
+ let response=await worker.fetch(post('/api/sources/fixture/claim-code',{email:'fixture@university.test'}),env,ctx);
+ assert.equal(response.status,200);
+ assert.doesNotMatch(await response.text(),/123456|fixture@university.test/);
+ await Promise.all(pending.splice(0));
+ assert.deepEqual(events.map(x=>x.event),['claim_mail_accepted']);
+ assert.deepEqual(events[0].body,{event:'claim_mail_accepted'});
+ assert.equal(events[0].headers.get('X-IDEBP-Internal'),'scheduled');
+ env.EMAIL.send=async()=>{throw Error('fixture failed');};
+ response=await worker.fetch(post('/api/sources/fixture/claim-code',{email:'fixture@university.test'}),env,ctx);
+ assert.equal(response.status,503);
+ await Promise.all(pending.splice(0));
+ assert.deepEqual(events.map(x=>x.event),['claim_mail_accepted','claim_mail_failed']);
 });
 
 test('trusted backend validation rejects credentials, ports, queries and external hosts before sending a proxy secret',async t=>{

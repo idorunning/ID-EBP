@@ -12,14 +12,19 @@ function fixture(options={}){
   const fetch=async(address,request)=>{
     const url=new URL(address),body=request.body?JSON.parse(request.body):null;calls.push({url:url.pathname,query:url.search,body,headers:request.headers});
     const data=(value,status=200)=>Response.json(value,{status});
-    if(url.pathname==='/auth/v1/admin/generate_link')return options.unknownAccount?data({message:'User not found'},404):data({email_otp:'123456',verification_type:body.type});
+    if(url.pathname==='/auth/v1/admin/generate_link'){if(options.unknownAccount)return data({message:'User not found'},404);if(options.existingAccount&&body.type==='signup')return data({code:422,error_code:'email_exists',msg:'A user with this email address has already been registered'},422);if(options.weakPassword&&body.type==='signup')return data({code:422,error_code:'weak_password'},422);return data({email_otp:'123456',hashed_token:'a'.repeat(56),verification_type:body.type});}
     if(url.pathname==='/auth/v1/admin/users/'+id)return data({...user,email:body.email});
     if(url.pathname==='/auth/v1/recover')return data({});
     if(url.pathname==='/auth/v1/user'&&request.method==='PUT')return data(user);
     if(url.pathname==='/auth/v1/otp')return options.otpError?data({message:'User not found'},400):data({});
+    if(url.pathname==='/auth/v1/verify'&&body.token_hash&&body.token_hash!=='a'.repeat(56))return data({code:403,error_code:'otp_expired'},403);
+    if(url.pathname==='/auth/v1/token'&&url.search.includes('grant_type=password')&&options.wrongPassword)return data({code:400,error_code:'invalid_credentials'},400);
+    if(url.pathname==='/auth/v1/token'&&url.search.includes('grant_type=password')&&options.unconfirmedLogin)return data({code:400,error_code:'email_not_confirmed'},400);
     if(url.pathname==='/auth/v1/verify'||url.pathname==='/auth/v1/token')return data({access_token:jwt('aal1'),refresh_token:'private-refresh-token',expires_in:options.shortExpiry?1:3600,user:options.proofEmail&&url.pathname==='/auth/v1/verify'?{...user,email:body.email}:user});
     if(url.pathname==='/auth/v1/user')return data(options.unconfirmed?{...user,email_confirmed_at:null}:user);
     if(url.pathname==='/auth/v1/logout')return new Response(null,{status:204});
+    if(url.pathname==='/rest/v1/rpc/directory_funnel_record')return data({recorded:true});
+    if(url.pathname==='/rest/v1/rpc/directory_funnel_report')return data({status:'connected',totals:{verify_click:2},newAccounts:1,claimsPending:0,daily:[]});
     if(url.pathname==='/rest/v1/rpc/directory_api'){
       if(body.p_action==='account_verify')return data({verified:options.invalidAccountCode!==true});
       if(body.p_action==='account_email_ready')return data({email:'new@university.test'});
@@ -43,7 +48,7 @@ function fixture(options={}){
     const result=await response.json();if(result.csrfToken)csrfToken=result.csrfToken;
     return {response,result};
   };
-  const signIn=async()=>{await call('/api/auth/request',{email:user.email,createAccount:true});return call('/api/auth/verify',{email:user.email,token:'123456'});};
+  const signIn=async(remember=false)=>call('/api/auth/password',{email:user.email,password:'a fixture password value',remember});
   return {call,calls,jar,signIn,get csrf(){return csrfToken;}};
 }
 test('unconfigured API reports availability accurately and accepts no account data',async()=>{
@@ -53,7 +58,7 @@ test('unconfigured API reports availability accurately and accepts no account da
 test('email activation flag keeps requests closed until the provider and numeric template work',async()=>{
   const f=fixture();const disabled={...env,AUTH_EMAIL_ENABLED:'false'};
   const status=await f.call('/api/status',undefined,{env:disabled});assert.equal(status.result.configured,true);assert.equal(status.result.email,false);assert.equal(status.result.registrations,false);
-  const response=await f.call('/api/auth/request',{email:user.email},{env:disabled});assert.equal(response.result.error.code,'auth_email_unavailable');assert.equal(f.calls.filter(c=>c.url==='/auth/v1/otp').length,0);
+  const response=await f.call('/api/auth/request',{email:user.email,purpose:'reset'},{env:disabled});assert.equal(response.result.error.code,'auth_email_unavailable');assert.equal(f.calls.filter(c=>c.url==='/auth/v1/otp').length,0);
 });
 test('verified login uses encrypted HttpOnly cookies and fresh server Auth identity; metadata cannot grant admin',async()=>{
   const f=fixture();const {response,result}=await f.signIn();assert.equal(response.status,200);assert.equal(result.user.email,user.email);assert.equal(result.user.admin,false);
@@ -63,10 +68,29 @@ test('verified login uses encrypted HttpOnly cookies and fresh server Auth ident
   const action=f.calls.find(x=>x.body?.p_action==='session');assert.equal(action.body.p_actor,id);assert.equal(action.body.p_session,sid);assert.equal(action.headers.apikey,env.SUPABASE_SECRET_KEY);
   const logout=await f.call('/api/auth/logout',{});assert.equal(logout.result.user,null);assert.equal(f.jar.has('__Host-idebp_session'),false);
 });
-test('login code must match a code request made in this browser and unknown email does not leak membership',async()=>{
-  const f=fixture({otpError:true});let response=await f.call('/api/auth/verify',{email:user.email,token:'123456'});assert.equal(response.result.error.code,'request_code_first');
-  response=await f.call('/api/auth/request',{email:user.email,createAccount:false});assert.equal(response.response.status,200);assert.equal(response.result.sent,true);
-  response=await f.call('/api/auth/verify',{email:'different@university.test',token:'123456'});assert.equal(response.result.error.code,'request_code_first');
+test('email-code sign-in is removed and wrong passwords get one neutral message',async()=>{
+  const f=fixture({wrongPassword:true});let response=await f.call('/api/auth/verify',{email:user.email,token:'123456'});assert.equal(response.response.status,410);assert.equal(response.result.error.code,'code_sign_in_removed');
+  response=await f.call('/api/auth/request',{email:user.email,createAccount:true},{env:{...env,AUTH_MAIL_TRANSPORT:'worker'}});assert.equal(response.response.status,410);assert.ok(!f.calls.some(c=>c.url==='/auth/v1/admin/generate_link'||c.url==='/auth/v1/otp'));
+  response=await f.signIn();assert.equal(response.response.status,400);assert.equal(response.result.error.code,'invalid_credentials');assert.equal(f.jar.has('__Host-idebp_session'),false);
+  const pending=fixture({unconfirmedLogin:true});response=await pending.signIn();assert.equal(response.response.status,403);assert.equal(response.result.error.code,'email_not_confirmed');
+});
+test('remember me keeps a 30-day cookie; otherwise the session ends with the browser',async()=>{
+  let f=fixture();let {response}=await f.signIn(false);let set=response.headers.getSetCookie().find(v=>v.startsWith('__Host-idebp_session='));assert.doesNotMatch(set,/Max-Age/);
+  f=fixture();({response}=await f.signIn(true));set=response.headers.getSetCookie().find(v=>v.startsWith('__Host-idebp_session='));assert.match(set,/Max-Age=2592000/);
+  const refreshed=fixture({shortExpiry:true});await refreshed.signIn(true);const r=await refreshed.call('/api/session');set=r.response.headers.getSetCookie().find(v=>v.startsWith('__Host-idebp_session='));assert.match(set,/Max-Age=2592000/);
+});
+test('registration emails a confirmation link; the link signs the member in',async()=>{
+  const active={...env,AUTH_MAIL_TRANSPORT:'worker'},f=fixture();
+  let r=await f.call('/api/auth/register',{email:user.email,password:'short',displayName:'Researcher'},{env:active});assert.equal(r.response.status,400);assert.equal(r.result.error.code,'weak_password');
+  r=await f.call('/api/auth/register',{email:user.email,password:'a long fixture password',displayName:'Researcher'},{env:active});assert.equal(r.response.status,200);
+  assert.equal(r.result.internalDelivery.purpose,'confirm');assert.match(r.result.internalDelivery.link,/^https:\/\/www\.id-ebp\.org\/confirm-email#token=a{56}&type=signup$/);
+  const generated=f.calls.find(c=>c.url==='/auth/v1/admin/generate_link').body;assert.equal(generated.type,'signup');assert.equal(generated.password,'a long fixture password');assert.equal(generated.data.display_name,'Researcher');
+  assert.equal(f.jar.has('__Host-idebp_session'),false);
+  r=await f.call('/api/auth/confirm',{token:'b'.repeat(56),type:'signup'});assert.equal(r.response.status,400);assert.equal(r.result.error.code,'invalid_link');
+  r=await f.call('/api/auth/confirm',{token:'a'.repeat(56),type:'signup'});assert.equal(r.response.status,200);assert.equal(r.result.user.email,user.email);assert.equal(r.result.recovery,false);
+  assert.deepEqual(f.calls.filter(c=>c.url==='/auth/v1/verify').at(-1).body,{type:'signup',token_hash:'a'.repeat(56)});
+  const existing=fixture({existingAccount:true});r=await existing.call('/api/auth/register',{email:user.email,password:'a long fixture password',displayName:'Researcher'},{env:active});
+  assert.equal(r.response.status,200);assert.equal(r.result.internalDelivery.purpose,'existing');assert.match(r.result.internalDelivery.link,/\/reset-password#token=a{56}&type=recovery$/);
 });
 test('unconfirmed email cannot create a member session',async()=>{
   const f=fixture({unconfirmed:true});const response=await f.signIn();assert.equal(response.response.status,403);assert.equal(response.result.error.code,'email_not_confirmed');
@@ -96,16 +120,17 @@ test('environment configuration alone cannot announce accounts before the databa
  assert.equal(result.configured,false);assert.equal(result.email,false);assert.equal(result.features.ratings,false);
 });
 
-test('password resets issue recovery codes to the account email and use the recovery verification type',async()=>{
+test('password resets email a recovery link to the account address and use the recovery verification type',async()=>{
  const f=fixture();const active={...env,AUTH_MAIL_TRANSPORT:'worker'};
  let r=await f.call('/api/auth/request',{email:user.email,purpose:'reset',createAccount:true},{env:active});
- assert.equal(r.response.status,200);assert.equal(r.result.internalDelivery.email,user.email);assert.equal(r.result.internalDelivery.purpose,'reset');
+ assert.equal(r.response.status,200);assert.equal(r.result.internalDelivery.email,user.email);assert.equal(r.result.internalDelivery.purpose,'reset');assert.equal(r.result.internalDelivery.code,undefined);
+ assert.match(r.result.internalDelivery.link,/^https:\/\/www\.id-ebp\.org\/reset-password#token=a{56}&type=recovery$/);
  assert.equal(f.calls.find(c=>c.url==='/auth/v1/admin/generate_link').body.type,'recovery');
- r=await f.call('/api/auth/verify',{email:user.email,token:'123456'},{env:active});assert.equal(r.result.recovery,true);
+ r=await f.call('/api/auth/confirm',{token:'a'.repeat(56),type:'recovery'});assert.equal(r.result.recovery,true);assert.equal(r.result.recoveryVerified,true);
  assert.equal(f.calls.find(c=>c.url==='/auth/v1/verify').body.type,'recovery');
  r=await f.call('/api/auth/password-change',{password:'a-long-new-password'});assert.equal(r.response.status,200);
  assert.equal(f.calls.filter(c=>c.url==='/auth/v1/user'&&c.body?.password).length,1);
- r=await f.call('/api/auth/verify',{email:user.email,token:'123456'});assert.equal(r.response.status,400);
+ r=await f.call('/api/auth/confirm',{token:'not a token',type:'recovery'});assert.equal(r.response.status,400);
 });
 test('unknown reset addresses receive a neutral response and never create an account',async()=>{
  const f=fixture({unknownAccount:true});const r=await f.call('/api/auth/request',{email:'unknown@example.test',purpose:'reset',createAccount:true},{env:{...env,AUTH_MAIL_TRANSPORT:'worker'}});
@@ -148,8 +173,8 @@ test('saved-source routes require a verified matching account and CSRF; identity
  r=await f.call('/api/saved',undefined,{headers:{'X-IDEBP-Account':id}});assert.equal(r.response.status,200);assert.match(r.response.headers.get('cache-control'),/no-store/);
 });
 
-test('a consumed recovery code keeps verified identity, CSRF and reset screen through session refresh failure',async()=>{
- const f=fixture({sessionRefreshError:true}),active={...env,AUTH_MAIL_TRANSPORT:'worker'};await f.call('/api/auth/request',{email:user.email,purpose:'reset'},{env:active});const verified=await f.call('/api/auth/verify',{email:user.email,token:'123456'},{env:active});assert.equal(verified.response.status,200);assert.equal(verified.result.sessionRefreshPending,true);assert.equal(verified.result.recoveryVerified,true);assert.equal(verified.result.user.id,id);assert.equal(verified.result.user.admin,false);assert.ok(verified.result.csrfToken);const reset=await f.call('/api/auth/password-change',{password:'A unique fixture password for testing'});assert.equal(reset.response.status,200);assert.equal(reset.result.recoveryVerified,false);assert.ok(f.calls.some(c=>c.url==='/auth/v1/user'&&c.body?.password));
+test('a consumed recovery link keeps verified identity, CSRF and reset screen through session refresh failure',async()=>{
+ const f=fixture({sessionRefreshError:true}),active={...env,AUTH_MAIL_TRANSPORT:'worker'};await f.call('/api/auth/request',{email:user.email,purpose:'reset'},{env:active});const verified=await f.call('/api/auth/confirm',{token:'a'.repeat(56),type:'recovery'},{env:active});assert.equal(verified.response.status,200);assert.equal(verified.result.sessionRefreshPending,true);assert.equal(verified.result.recoveryVerified,true);assert.equal(verified.result.user.id,id);assert.equal(verified.result.user.admin,false);assert.ok(verified.result.csrfToken);const reset=await f.call('/api/auth/password-change',{password:'A unique fixture password for testing'});assert.equal(reset.response.status,200);assert.equal(reset.result.recoveryVerified,false);assert.ok(f.calls.some(c=>c.url==='/auth/v1/user'&&c.body?.password));
 });
 test('public requests cannot execute internal maintenance or mail jobs',async()=>{
  const f=fixture();const r=await f.call('/api/internal/outbox-take',{});assert.equal(r.response.status,404);assert.equal(f.calls.length,0);
@@ -161,4 +186,19 @@ test('account email changes use scoped hashed proofs for both mailboxes and expo
  result=await f.call('/api/account/email',{currentCode:'123456',newCode:'654321',userId:'other'});assert.equal(result.response.status,200);assert.equal(result.result.email,'new@university.test');const proofs=f.calls.filter(c=>c.body?.p_action==='account_verify');assert.deepEqual(proofs.map(c=>c.body.p_payload.kind),['email_current','email_new']);assert.ok(f.calls.some(c=>c.url==='/auth/v1/admin/users/'+id&&c.body.email_confirm===true));
  result=await f.call('/api/account/deletion-request',{token:'123456'});assert.equal(result.response.status,202);assert.equal(f.calls.at(-1).body.p_action,'account_delete_request');
  const rejected=fixture({invalidAccountCode:true});await rejected.signIn();result=await rejected.call('/api/account/email',{currentCode:'123456',newCode:'654321'});assert.equal(result.response.status,400);assert.ok(!rejected.calls.some(c=>c.url.startsWith('/auth/v1/admin/users/')));
+});
+
+test('the verification funnel accepts whitelisted events and never sends account details as metrics',async()=>{
+ const f=fixture();
+ let response=await f.call('/api/funnel/event',{event:'verify_click'});
+ assert.equal(response.response.status,200);
+ assert.equal(response.result.recorded,true);
+ response=await f.call('/api/funnel/event',{event:'user_email'});
+ assert.equal(response.response.status,400);
+ await f.call('/api/auth/register',{email:user.email,password:'a long fixture password',displayName:'Researcher'},{env:{...env,AUTH_MAIL_TRANSPORT:'worker'}});
+ await f.call('/api/auth/confirm',{token:'a'.repeat(56),type:'signup'});
+ const events=f.calls.filter(c=>c.url==='/rest/v1/rpc/directory_funnel_record').map(c=>c.body);
+ assert.deepEqual(events.map(e=>e.p_event),['verify_click','register_code_issued','signin_code_verified']);
+ assert.ok(events.every(e=>Object.keys(e).join(',')==='p_event'));
+ assert.doesNotMatch(JSON.stringify(events),/@|123456|session_id|source_id/);
 });

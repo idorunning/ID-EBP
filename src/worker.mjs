@@ -5,12 +5,12 @@ import {handleApi} from '../backend/api.mjs';
 import {publicDocument,catalogueFromCommunity,sitemap} from '../backend/seo.mjs';
 import {CATALOGUE} from './catalogue.generated.mjs';
 
-// Share only simultaneous anonymous catalogue reads. No member response, cookie,
-// or stale published record is retained after the upstream request finishes.
-const communityReads=new WeakMap();
+// Each request reads the published catalogue itself. Workers cannot share an
+// in-flight promise between requests: once the request that created it ends,
+// every other request awaiting it fails ("can never settle"), which served 503s
+// to overlapping visitors and crawlers. No published record is retained.
 function readCommunity(env){
- if(communityReads.has(env))return communityReads.get(env);
- const reading=timedOperation(async signal=>{
+ return timedOperation(async signal=>{
   const endpoint=directoryEndpoint(env.DIRECTORY_API_URL);
   if(!env.DIRECTORY_PROXY_SECRET)throw Error('Account service proxy is not configured');
   const reply=await fetch(endpoint+'/api/community',{redirect:'manual',headers:{'X-IDEBP-Proxy-Key':env.DIRECTORY_PROXY_SECRET},signal});
@@ -19,11 +19,23 @@ function readCommunity(env){
   if(!data||typeof data!=='object'||Array.isArray(data)||!data.sources||typeof data.sources!=='object'||Array.isArray(data.sources))throw Error('Invalid directory response');
   return data;
  },10000);
- communityReads.set(env,reading);
- void reading.finally(()=>{if(communityReads.get(env)===reading)communityReads.delete(env);}).catch(()=>{});
- return reading;
 }
-async function processApiResponse(response,request,env,signal){
+// Record Cloudflare Email Routing provider acceptance separately from code
+// generation. Provider acceptance is not proof of inbox delivery.
+async function recordMailOutcome(env,purpose,accepted){
+ if(!env.DIRECTORY_API_URL||!env.DIRECTORY_PROXY_SECRET)return;
+ const kind=purpose==='claim'?'claim':'auth';
+ try{
+  const endpoint=directoryEndpoint(env.DIRECTORY_API_URL);
+  const response=await timedOperation(signal=>fetch(endpoint+'/api/funnel/mail-status',{
+   method:'POST',redirect:'manual',signal,
+   headers:{'Content-Type':'application/json','Origin':'https://www.id-ebp.org','X-IDEBP-Proxy-Key':env.DIRECTORY_PROXY_SECRET,'X-IDEBP-Internal':'scheduled'},
+   body:JSON.stringify({event:kind+'_mail_'+(accepted?'accepted':'failed')})
+  }),5000);
+  await response.body?.cancel();
+ }catch{/* Email outcome telemetry must never affect verification. */}
+}
+async function processApiResponse(response,request,env,signal,context){
  if([204,205,304].includes(response.status))return response;
  // All account endpoints return JSON. Validate and strip private delivery data
  // at the public boundary for both the proxied and direct backend paths.
@@ -32,13 +44,36 @@ async function processApiResponse(response,request,env,signal){
  if(Object.hasOwn(data,'internalDelivery')){
   const delivery=data.internalDelivery;delete data.internalDelivery;
   const path=new URL(request.url).pathname;
-  const deliveryRoute=path==='/api/auth/request'||path==='/api/account/verification'||/^\/api\/sources\/[a-z0-9-]+\/claim-code$/.test(path);
+  const deliveryRoute=path==='/api/auth/request'||path==='/api/auth/register'||path==='/api/account/verification'||/^\/api\/sources\/[a-z0-9-]+\/claim-code$/.test(path);
   if(response.ok&&request.method==='POST'&&deliveryRoute){
-   const {email,code,purpose}=delivery||{};
-   if(env.AUTH_EMAIL_ENABLED!=='true'||!env.EMAIL||typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof code!=='string'||!/^\d{6,10}$/.test(code))throw Error('Mail unavailable');
-   const reset=purpose==='reset',claim=purpose==='claim',account=purpose==='account',label=account?'account verification':reset?'password-reset':claim?'source claim':'verification';
-   const instruction=account?'Return to your account settings on id-ebp.org and enter this code for the action you requested.':reset?'Return to the password-reset screen to choose a new password.':claim?'Return to your claim form on id-ebp.org and enter this code, then press Send claim.':'Enter it on id-ebp.org to sign in.';
-   await timedOperation(()=>env.EMAIL.send({to:email,from:{email:'sign-in@auth.id-ebp.org',name:'ID-EBP'},subject:`Your ID-EBP ${label} code`,text:`Your ID-EBP ${label} code is ${code}. ${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.`,html:`<p>Your ID-EBP ${label} code is:</p><h2>${code}</h2><p>${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.</p>`}));
+   const {email,code,link,purpose}=delivery||{};
+   // Sign-up and password emails carry a single-use link to this site only.
+   const validLink=typeof link==='string'&&link.length<=700&&/^https:\/\/(www\.id-ebp\.org|idebp-preview\.[a-z0-9-]+\.workers\.dev)\/(confirm-email|reset-password)#token=[A-Za-z0-9_-]{20,200}&type=(signup|recovery|magiclink|email)$/.test(link);
+   if(env.AUTH_EMAIL_ENABLED!=='true'||!env.EMAIL||typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!(validLink||(typeof code==='string'&&/^\d{6,10}$/.test(code))))throw Error('Mail unavailable');
+   const audit=accepted=>{const report=recordMailOutcome(env,purpose,accepted);if(context?.waitUntil)context.waitUntil(report);else void report;};
+   let message;
+   if(validLink){
+    const safe=link.replace(/&/g,'&amp;');
+    const kinds={
+     confirm:['Confirm your ID-EBP account','Confirm your email address to finish creating your ID-EBP account.','Confirm my email address'],
+     reset:['Reset your ID-EBP password','We received a request to reset the password for your ID-EBP account.','Choose a new password'],
+     existing:['You already have an ID-EBP account','Someone tried to create a new ID-EBP account with this email address. You already have an account, so no new one was created. If you have forgotten your password, you can choose a new one.','Choose a new password']
+    };
+    const [subject,intro,action]=kinds[purpose]||kinds.reset;
+    const note='This link works once and expires within an hour. If you did not ask for this, ignore this email and nothing will change.';
+    message={subject,text:`${intro}\n\n${action}: ${link}\n\n${note}\n\nID-EBP, a Thinking About Policing project`,html:`<p>${intro}</p><p><a href="${safe}" style="display:inline-block;background:#2b3240;color:#ffffff;padding:12px 18px;border-radius:3px;text-decoration:none;font-weight:600">${action}</a></p><p style="font-size:13px;color:#555555">If the button does not work, copy this address into your browser:<br>${safe}</p><p style="font-size:13px;color:#555555">${note}</p><p style="font-size:13px;color:#555555">ID-EBP, a Thinking About Policing project</p>`};
+   }else{
+    const claim=purpose==='claim',account=purpose==='account',label=account?'account verification':claim?'source claim':'verification';
+    const instruction=account?'Return to your account settings on id-ebp.org and enter this code for the action you requested.':claim?'Return to your claim form on id-ebp.org and enter this code, then press Send claim.':'Enter it on id-ebp.org.';
+    message={subject:`Your ID-EBP ${label} code`,text:`Your ID-EBP ${label} code is ${code}. ${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.`,html:`<p>Your ID-EBP ${label} code is:</p><h2>${code}</h2><p>${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.</p>`};
+   }
+   try {
+   await timedOperation(()=>env.EMAIL.send({to:email,from:{email:'sign-in@auth.id-ebp.org',name:'ID-EBP'},...message}));
+    audit(true);
+   } catch(error) {
+    audit(false);
+    throw error;
+   }
   }
  }
  const headers=new Headers(response.headers);headers.delete('Content-Length');headers.delete('Content-Encoding');
@@ -53,7 +88,7 @@ export default {
     context.waitUntil(runDirectoryTasks(env,{maintenance:valid&&scheduledAt.getUTCMinutes()%30===0,scheduledTime:valid?scheduledAt.toISOString():null,report:summary=>console.log(JSON.stringify(summary))}));
     if(env.AI)context.waitUntil(runResearchIndex(env).then(r=>console.log(JSON.stringify({event:'research_index',completed:r.completed}))).catch(()=>console.log(JSON.stringify({event:'research_index',status:'retry'}))));
   },
-  async fetch(request,env={}) {
+  async fetch(request,env={},context={}) {
     const url=new URL(request.url);
     const security={
       'X-Content-Type-Options':'nosniff',
@@ -112,7 +147,7 @@ export default {
           // mutation would return failure while its database work kept running.
           if(!response)response=await handleApi(directRequest,env);
         }
-        response=await timedOperation(signal=>processApiResponse(response,request,env,signal),20000);
+        response=await timedOperation(signal=>processApiResponse(response,request,env,signal,context),20000);
         const headers=new Headers(response.headers);for(const [name,value] of Object.entries(security))headers.set(name,value);
         headers.set('Cache-Control','private, no-store, max-age=0');headers.set('Pragma','no-cache');headers.set('Vary','Cookie');
         return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
