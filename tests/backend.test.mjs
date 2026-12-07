@@ -12,6 +12,7 @@ function fixture(options={}){
   const fetch=async(address,request)=>{
     const url=new URL(address),body=request.body?JSON.parse(request.body):null;calls.push({url:url.pathname,query:url.search,body,headers:request.headers});
     const data=(value,status=200)=>Response.json(value,{status});
+    if(options.outage?.down)throw Error('Simulated network outage');
     if(url.pathname==='/auth/v1/admin/generate_link'){if(options.unknownAccount)return data({message:'User not found'},404);if(options.existingAccount&&body.type==='signup')return data({code:422,error_code:'email_exists',msg:'A user with this email address has already been registered'},422);if(options.weakPassword&&body.type==='signup')return data({code:422,error_code:'weak_password'},422);return data({email_otp:'123456',hashed_token:'a'.repeat(56),verification_type:body.type});}
     if(url.pathname==='/auth/v1/admin/users/'+id)return data({...user,email:body.email});
     if(url.pathname==='/auth/v1/recover')return data({});
@@ -201,4 +202,14 @@ test('the verification funnel accepts whitelisted events and never sends account
  assert.deepEqual(events.map(e=>e.p_event),['verify_click','register_code_issued','signin_code_verified']);
  assert.ok(events.every(e=>Object.keys(e).join(',')==='p_event'));
  assert.doesNotMatch(JSON.stringify(events),/@|123456|session_id|source_id/);
+});
+test('sign-out clears the session on this device even when the account service is down, but still needs the CSRF token',async()=>{
+  const outage={down:false},f=fixture({outage});
+  await f.signIn();assert.ok(f.jar.has('__Host-idebp_session'));
+  outage.down=true;
+  const forged=await f.call('/api/auth/logout',{},{headers:{'X-CSRF-Token':'not-the-token'}});
+  assert.equal(forged.response.status,403);assert.equal(forged.result.error.code,'csrf_failed');assert.ok(f.jar.has('__Host-idebp_session'));
+  const logout=await f.call('/api/auth/logout',{});
+  assert.equal(logout.response.status,200);assert.equal(logout.result.user,null);assert.equal(f.jar.has('__Host-idebp_session'),false);
+  const again=await f.call('/api/auth/logout',{});assert.equal(again.response.status,200);
 });
