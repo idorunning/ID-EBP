@@ -19,7 +19,7 @@
 .result-list .source-actions .access-tag{font-size:10px;white-space:nowrap}
 .result-list .source-actions .text-link{font-size:12px;white-space:nowrap;min-height:36px}
 .result-list .source-actions .icon-button{min-width:40px;min-height:40px}
-.result-list .source-row.is-verified{border-left:4px solid #1f7a4d;background:linear-gradient(90deg,#f1f8f4 0,#fff 140px)}
+.result-list .source-row.is-verified{border-left:3px solid #1f7a4d}
 @media(max-width:760px){
  .result-list .source-row{grid-template-columns:44px minmax(0,1fr) 40px;grid-template-areas:"brand body actions";gap:0 10px;padding:11px 10px 11px 12px}
  .result-list .source-brand{width:44px;height:44px!important;min-height:44px!important;padding:3px!important}
@@ -32,15 +32,15 @@
  .result-list .source-body>p[lang]{margin-bottom:0}
 }
 
-/* The Verified stamp: bold, green, slightly tilted like a rubber stamp. */
-.verified-stamp{display:inline-flex;align-items:center;gap:4px;flex:none;padding:2px 8px 2px 6px;border:2px solid #1f7a4d;border-radius:4px;background:#e7f4ec;color:#155c39;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.4;transform:rotate(-3deg);box-shadow:0 1px 0 #1f7a4d33;white-space:nowrap;position:relative;z-index:2}
-.verified-stamp .icon{width:13px;height:13px;stroke-width:2.2}
-.verified-stamp-large{font-size:13px;padding:4px 12px 4px 9px;border-width:2.5px}
-.verified-stamp-large .icon{width:17px;height:17px}
+/* Verified: a quiet, consistent credential mark (seal + label), not a stamp. */
+.verified-stamp{display:inline-flex;align-items:center;gap:4px;flex:none;height:22px;padding:0 8px 0 4px;border:1px solid #b9dcc8;border-radius:999px;background:#eef7f2;color:#14613b;font-size:11.5px;font-weight:650;letter-spacing:.01em;line-height:1;white-space:nowrap;vertical-align:middle;position:relative;z-index:2}
+.verified-stamp .verified-seal{width:15px;height:15px;flex:none;color:#1f7a4d}
+.verified-stamp-large{height:28px;padding:0 11px 0 6px;font-size:13px;gap:6px}
+.verified-stamp-large .verified-seal{width:19px;height:19px}
 .profile-verified{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 12px;font-size:13px;color:#2f4f3e}
-.source-track .source-row.is-verified{border-color:#1f7a4d;box-shadow:0 0 0 1px #1f7a4d inset}
+.source-track .source-row.is-verified{border-color:#9fcdb3;box-shadow:inset 0 3px 0 #1f7a4d}
 .source-track .source-body h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.source-profile .related>.source-row.is-verified{border-left:4px solid #1f7a4d}
+.source-profile .related>.source-row.is-verified{border-left:3px solid #1f7a4d}
 
 /* Contact details confirmed by the source owner. */
 .owner-verified-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 16px}
@@ -54,3 +54,50 @@
 .contact-vendors-title{font-size:14px;margin:4px 0 10px}
 .contact-vendor-links a{background:#fffaf0!important}
 .contact-unverified-note{font-size:11px;margin:0 0 12px}
+
+/* Tighter source carousels: less grey band, smaller cards, more sources per screen. */
+.source-collection{margin-block:20px}
+.source-collection .container{padding-top:16px;padding-bottom:10px}
+.source-collection .section-heading{margin-bottom:12px}
+.source-track{padding-bottom:10px}
+.source-track .source-body{padding:10px 13px 8px}
+.source-track .source-body>p:not(.verified-source):not(.source-translation){margin-bottom:6px}
+.source-track .tags{max-height:52px;overflow:hidden}
+@media(max-width:760px){
+ .source-collection{margin-block:8px;border-left-width:3px}
+ .source-collection .container{padding-top:12px;padding-bottom:6px}
+ .source-collection .section-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-bottom:8px}
+ .source-collection .section-heading>div:first-child{flex:1 1 100%}
+ .source-collection h2{font-size:19px;margin:0 0 2px}
+ .collection-intro{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .collection-tools{margin-top:0;gap:8px}
+ .collection-tools .text-link{min-height:32px;font-size:12px}
+ /* Swiping replaces the arrow buttons on phones. */
+ .collection-arrows{display:none}
+ .source-track{gap:10px;padding:2px 3px 8px}
+ .source-track>.source-row{flex-basis:64%;min-width:210px;max-width:260px}
+ .source-track .source-brand{height:48px;min-height:48px;padding:6px 12px}
+ .source-track .source-brand img{max-height:34px}
+ .source-track .source-brand-name{font-size:13px}
+ .source-track .source-body{padding:8px 11px 6px}
+ .source-track .source-meta{margin-bottom:4px;font-size:10px}
+ .source-track .source-meta .country-flag{font-size:18px}
+ .source-track .source-body h3{font-size:14px;line-height:1.3;margin-bottom:4px;gap:3px 6px}
+ .source-track .source-body>p:not(.verified-source):not(.source-translation){font-size:11.5px;line-height:1.45;margin-bottom:5px}
+ .source-track .audit-summary-label{font-size:10px;margin:0 0 5px}
+ .source-track .tags{max-height:24px}
+ .source-track .tag{font-size:9px;padding:3px 5px}
+ .source-track .source-actions{padding:2px 6px 2px 11px;gap:4px}
+ .source-track .source-actions .access-tag{font-size:9.5px}
+ .source-track .source-actions .text-link{font-size:11px;min-height:36px}
+ .source-track .source-actions .icon-button{min-width:36px;min-height:36px}
+ /* Photos stay, but small, so one card with a portrait doesn't stretch the whole row. */
+ .source-track .source-card-portrait{width:44px;margin:0 0 4px 8px}
+ .source-track .source-card-portrait img{width:44px;height:52px}
+ .source-track .source-card-portrait figcaption{font-size:7px!important;line-height:9px!important;margin-top:2px;max-height:18px;overflow:hidden;text-overflow:ellipsis}
+ .source-track .source-card-portrait figcaption a{display:inline!important}
+ .source-track .source-card-portrait~.source-meta>span{display:inline}
+ .source-track .source-card-portrait~.source-meta{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;line-height:1.4}
+ .source-track .verified-stamp{height:19px;font-size:10.5px;padding:0 6px 0 3px}
+ .source-track .verified-stamp .verified-seal{width:13px;height:13px}
+}
