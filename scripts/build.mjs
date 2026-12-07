@@ -1,7 +1,7 @@
 import {readFile,readdir,mkdir,writeFile} from 'node:fs/promises';
 import {extname,resolve,posix} from 'node:path';
 const root=resolve(import.meta.dirname,'..');
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json; charset=utf-8'};
 const binary=new Set(['.png','.jpg','.jpeg','.webp','.woff2']);
 const assets={};
 async function collect(directory=''){
@@ -28,5 +28,7 @@ const topics=(await readFile(resolve(root,'public/search-topics.js'),'utf8')).re
 const researchSource=(await readFile(resolve(root,'backend/research.mjs'),'utf8')).replace(/^import \{[^}]+\} from '\.\.\/public\/search-topics\.js';\r?\n/m,'').replaceAll('export ','');
 const research=`const {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex}=(()=>{${topics}\n${researchSource}\nreturn {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex};})();`;
 const worker=(await readFile(resolve(root,'src/worker.mjs'),'utf8')).replace("import {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex} from '../backend/research.mjs';",research).replace("import {publicDocument,catalogueFromCommunity,sitemap} from '../backend/seo.mjs';",seo).replace("import {CATALOGUE} from './catalogue.generated.mjs';",`const CATALOGUE=${JSON.stringify(catalogue)};`).replace("import {runDirectoryTasks,serveSourceMedia,timedOperation,boundedBody,directoryEndpoint} from '../backend/maintenance.mjs';",maintenance).replace("import {handleApi} from '../backend/api.mjs';",traffic+'\n'+api.replace("import {trafficReports} from './traffic.mjs';",'').replace('export async function handleApi','async function handleApi'));
-await writeFile(resolve(root,'dist/worker.mjs'),worker.replace("import {ASSETS} from './assets.generated.mjs';",`const ASSETS=${JSON.stringify(assets)};`));
+const assetsSource=`const ASSETS=${JSON.stringify(assets)};`;
+// A function replacement stops "$&" or "$'" in any asset text from being read as replace patterns.
+await writeFile(resolve(root,'dist/worker.mjs'),worker.replace("import {ASSETS} from './assets.generated.mjs';",()=>assetsSource));
 console.log(`Built ${Object.keys(assets).length} static assets into dist/worker.mjs.`);
