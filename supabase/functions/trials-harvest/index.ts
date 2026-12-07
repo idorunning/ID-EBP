@@ -29,7 +29,7 @@ const COUNTRY: Record<string, string> = {
 
 async function json(url: string) {
   const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(url.split("?")[0] + " HTTP " + r.status);
+  if (!r.ok) throw new Error(url.split("?")[0] + " HTTP " + r.status + " " + (await r.text()).slice(0, 120));
   return r.json();
 }
 
@@ -72,11 +72,12 @@ async function osf() {
   const rows = new Map<string, any>();
   const since = new Date(Date.now() - 3 * 365 * 86400000).toISOString().slice(0, 10);
   for (const term of ["police", "policing"]) {
-    const params = new URLSearchParams({ "filter[title]": term, "filter[date_registered][gte]": since, sort: "-date_registered", "page[size]": "100" });
+    // OSF refuses combined title and date filters, so the date is checked here.
+    const params = new URLSearchParams({ "filter[title]": term, "page[size]": "100" });
     const data = await json("https://api.osf.io/v2/registrations/?" + params);
     for (const r of data.data ?? []) {
       const a = r.attributes ?? {};
-      if (a.withdrawn || !a.title || !POLICE.test(a.title)) continue;
+      if (a.withdrawn || !a.title || !POLICE.test(a.title) || String(a.date_registered ?? "") < since) continue;
       rows.set(r.id, {
         registry: "OSF Registries", registry_id: r.id, title: String(a.title).slice(0, 500), url: "https://osf.io/" + r.id,
         registered_on: String(a.date_registered ?? "").slice(0, 10) || null,
@@ -118,7 +119,7 @@ Deno.serve(async (req) => {
       staged += ins.length;
     }
     result.osf = { found: os.length, staged };
-  } catch (e) { result.osf = { error: String(e).slice(0, 200) }; }
+  } catch (e) { result.osf = { error: String(e).slice(0, 300) }; }
 
   await sql`insert into staging.insights_state(key, value, updated_at) values ('trials_harvest', ${sql.json({ at: new Date().toISOString(), ...result })}, now())
     on conflict (key) do update set value = excluded.value, updated_at = now()`;

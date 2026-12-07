@@ -395,7 +395,11 @@ begin
     'practice',(select coalesce(jsonb_agg(to_jsonb(c) - 'published_id' - 'created_at'),'[]'::jsonb) from staging.candidate_practice c where run_id=p_run and verifier_status='unchecked'),
     'news',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'title',title,'url',url,'outlet',outlet,'published_on',published_on,'language',language,'cited_research_title',cited_research_title,'cited_doi',cited_doi,'cited_url',cited_url,'summary',summary)),'[]'::jsonb) from staging.candidate_news where run_id=p_run and found_via='agent' and verifier_status='unchecked'),
     'events',(select coalesce(jsonb_agg(to_jsonb(c) - 'published_id' - 'created_at'),'[]'::jsonb) from staging.candidate_events c where run_id=p_run and verifier_status='unchecked'),
-    'trials',(select coalesce(jsonb_agg(to_jsonb(c) - 'published_id' - 'created_at'),'[]'::jsonb) from staging.candidate_trials c where (run_id=p_run or (run_id is null and found_via='harvester')) and verifier_status='unchecked'));
+    -- The crawler's own trials, plus at most 15 harvested OSF registrations a night, oldest first.
+    'trials',(select coalesce(jsonb_agg(to_jsonb(c) - 'published_id' - 'created_at'),'[]'::jsonb) from (
+      select * from staging.candidate_trials where run_id=p_run and verifier_status='unchecked'
+      union all
+      (select * from staging.candidate_trials where run_id is null and found_via='harvester' and verifier_status='unchecked' order by created_at, id limit 15)) c));
 end $$;
 
 -- Verdicts: [{type, id, verdict: correct|wrong, note}]
