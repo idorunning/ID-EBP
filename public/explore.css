@@ -43,6 +43,18 @@
 .practice-links dt{margin:0;font-size:11px}
 .practice-links dd{margin:0;font-size:13px;overflow-wrap:anywhere}
 .practice-checked{margin:12px 0 0}
+.practice-chips{margin-top:12px;align-items:center}
+.practice-chips:first-of-type{margin-top:22px}
+.practice-chips-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:56px}
+.practice-country{margin-top:14px}
+.practice-country-select{display:inline-flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.practice-country-select select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #7A8DB8;border-radius:2px;color:var(--navy);background:white;max-width:100%}
+.practice-intro{border-left:3px solid var(--copper);padding:4px 0 4px 18px;margin-bottom:22px}
+.practice-intro h2{font-size:1.15rem;margin:0 0 6px}
+.practice-intro p{font-size:13px;line-height:1.75;color:var(--muted);margin:0}
+.practice-record{display:inline-block;margin-left:6px;font-size:12px}
+.practice-themes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.practice-themes .tag{font-size:11px}
 
 /* Rows used by most lists */
 .explore-row{border-top:1px solid var(--line);padding:20px 0}

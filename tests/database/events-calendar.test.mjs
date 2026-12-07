@@ -55,7 +55,14 @@ test('events calendar: additive migration, seed, read function and link check',a
 
  await t.test('past events are listed newest first, and one event can be read by id',async()=>{
   const {r}=await one(db,`select public.explore_events_calendar('past') r`);
-  assert.equal(r.scope,'past');assert.equal(r.items[0].name,'Past seminar');assert.equal(r.items[0].format,'online');
+  assert.equal(r.scope,'past');
+  const ended=(await one(db,`select count(*)::int n from public.events where ends_on<current_date and ends_on>=current_date-730`)).n;
+  assert.equal(r.items.length,ended,'every event that has ended in the last two years, whatever today is');
+  const starts=r.items.map(i=>i.startsOn);
+  assert.deepEqual(starts,[...starts].sort().reverse(),'newest first');
+  const seminar=r.items.find(i=>i.name==='Past seminar');assert.equal(seminar.format,'online');
+  const upcoming=(await one(db,`select public.explore_events_calendar() u`)).u.items;
+  assert.ok(upcoming.every(i=>i.endsOn>=r.today),'upcoming list holds no ended event');
   const id=(await one(db,`select id from public.events where name='Past seminar'`)).id;
   const {o}=await one(db,`select public.explore_events_calendar('upcoming',$1) o`,[id]);
   assert.equal(o.items.length,1);assert.equal(o.items[0].id,Number(id));
@@ -78,7 +85,8 @@ test('events calendar: additive migration, seed, read function and link check',a
  await t.test('link check flags dead links into staging only',async()=>{
   const before=(await one(db,`select md5(string_agg(e::text,'|' order by id)) h from public.events e`)).h;
   const sent=(await one(db,`select staging.event_links_dispatch() n`)).n;
-  assert.ok(sent>=41);
+  const expected=(await one(db,`select count(*)::int n from public.events where ends_on>=current_date`)).n;
+  assert.equal(sent,expected,'one request per event that has not ended yet');
   await db.exec(`insert into net._http_response(id,status_code,timed_out) select id,case when url='https://old.example' then 404 else 200 end,false from net.requests`);
   assert.equal((await one(db,`select staging.event_links_collect() n`)).n,sent);
   const problems=(await db.query(`select name,status_code from staging.event_link_problems`)).rows;

@@ -63,6 +63,36 @@ Insert after step 4 (CHANNELS):
 
 > When asked to "Verify ID-EBP extras for run N", call `{"action":"extras_list","run_id":N}` and check EVERY item (not a sample) by opening its pages: the link works and is the item's own page; dates, organisation and country are right; for practice, the evidence page itself shows the stated use at the stated stage; for news, the story names the cited study; summaries are original and accurate. Send `{"action":"extras_verify","run_id":N,"verdicts":[{"type","id","verdict":"correct"|"wrong","note"}]}`. OSF trials staged by the weekly harvester appear in the list too: mark them correct only if the registration is a policing study.
 
+## Research in practice: content and filters (7 December 2026)
+
+**Entries.** 41 editor entries were added to `public.research_practice` (ids 6–46), taking the table from 5 to 46 rows across 22 countries and every inhabited continent:
+
+| Region | Countries (new entries) |
+|---|---|
+| Europe | United Kingdom (6), Sweden (2), Spain (1), Finland (1), Ukraine (1) |
+| Latin America and the Caribbean | Colombia (2), Brazil (2), Argentina (1), Chile (1), Mexico (1), Trinidad and Tobago (1) |
+| Africa | South Africa (2), Liberia (1), Uganda (1) |
+| Asia | India (2), Pakistan (1), Philippines (1) |
+| North America | United States (10), Canada (2) |
+| Oceania | Australia (1), New Zealand (1) |
+
+Stages after the additions: 18 tested in the field, 15 adopted, 7 scaled up, 6 written into policy. Spanish-language evidence is used for Colombia, Argentina, Chile, Mexico and Spain, and Ukrainian-language evidence for Ukraine.
+
+How they were made:
+
+- Every entry was checked against a primary or authoritative page (force, government or inspection document, the research itself, a published evaluation, or a reputable news or professional report) that shows the use. The evidence page is always different from the research page.
+- Summaries are original, neutral and descriptive ("X adopted…", "evaluated by…"); some report mixed or null results (for example the six-country community policing study). Nothing says "best practice" or "good work".
+- `record_id` links the entry to the catalogue where the research is already listed (26 of the 41). The year of implementation and status are written into the summary, because the table has no separate columns for them.
+- Inserted with `INSERT … WHERE NOT EXISTS` on `(research_url, evidence_url)` in three batches, with counts checked after each. No existing row, table or function was changed, and no migration was needed.
+- Left out because a use could not be confirmed from a source: Queensland "Tracker", the Danish and New Zealand crime harm indices, Oakland Ceasefire (no current source showing the programme in use), Ghana police ethics training (no separate evidence page), and the Colombia quadrant plan (evaluation found, but not that its findings changed the plan).
+
+**Page.** `/in-practice` now loads every entry once and filters in the page:
+
+- Stage, region and theme chips, and a country menu built from the entries in the current region and theme. Filters are in the URL (`?stage=&region=&country=&theme=`), so filtered views can be shared.
+- Regions come from the country code (`regionOf()` in `public/explore.js`). Themes are worked out from the entry's own words (`PRACTICE_THEMES`), so new entries, including crawler finds, are filed without extra data; an entry can carry several themes, shown as tags that link to the filtered list.
+- A short neutral note on what counts as research in practice, a "Find it in the ID-EBP catalogue" link when the entry has a `record_id`, and a "Suggest an example" button that opens an email to hello@thinkingaboutpolicing.org with prompts for the research, the force, the date and the evidence link.
+- Tests: `tests/explore-practice.test.mjs`.
+
 ## Events calendar (7 December 2026)
 
 **Page.** `/events` is now a calendar (`public/events.js`, styles in `public/explore.css`):

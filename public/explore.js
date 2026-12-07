@@ -50,6 +50,39 @@ const unavailable='<div class="notice"><p>This list could not be loaded just now
 const tellUs=(what)=>`<aside class="explore-tell"><h2>Know of ${what}?</h2><p>Email <a href="mailto:${EMAIL}">${EMAIL}</a> with a link to the source. Every entry is checked against the original before it is listed, and ID-EBP never takes credit for anyone's work.</p></aside>`;
 const STAGES={'policy':['Written into policy','Adopted as national or organisational policy or guidance.'],'scaled':['Scaled up','Rolled out beyond the place where it was first tested.'],'adopted':['Adopted','Kept as normal practice by the organisation that tested it.'],'field-tested':['Tested in the field','Tested by a police service in its own operations.']};
 
+// Research in practice: themes are worked out from each entry's own words, so a
+// new entry is filed without any extra data. An entry can have more than one.
+export const PRACTICE_THEMES=[
+ ['hot-spots','Hot spots and patrol',/hot ?spots?|puntos calientes|foot patrol|preventive patrol|patrol visits|patrullaje/i],
+ ['focused-deterrence','Focused deterrence and violence reduction',/focused deterrence|disuasi[oó]n focalizada|ceasefire|group violence|drug market|no violence alliance|initiative to reduce violence|fica vivo|alto al fuego|homicide reduction/i],
+ ['procedural-justice','Procedural justice and legitimacy',/procedural justice|legitimacy|community engagement trial|public assessment of the police|public trust/i],
+ ['community-policing','Community and problem-oriented policing',/community policing|problem-oriented|neighbourhood network|confidence patrols|iwi community panels/i],
+ ['domestic-abuse','Domestic abuse and violence against women',/domestic|intimate partner|gender-based|violencia de g[eé]nero|women|lethality|marac|relationship abuse/i],
+ ['diversion','Diversion and out-of-court disposals',/deferred prosecution|diversion|alternative to prosecution|conditional caution|out of court/i],
+ ['harm','Crime harm and targeting',/harm index/i],
+ ['body-worn-video','Body-worn video',/body[- ]worn/i],
+ ['risk-partnership','Risk assessment and partnership working',/risk assessment|risk-driven|hub model|situation table|multi-agency/i],
+ ['management','Police management and training',/training|transfers|police performance|measure of its performance/i]
+];
+export const practiceThemes=i=>{const text=[i.researchTitle,i.summary,i.organisation,i.evidenceTitle].join(' ');return PRACTICE_THEMES.filter(([,,re])=>re.test(text)).map(([k])=>k);};
+
+// Regions follow the UN geoscheme, with the Americas split as most readers expect.
+const REGION_CODES={
+ 'africa':'AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG EH ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RE RW SC SD SH SL SN SO SS ST SZ TD TG TN TZ UG YT ZA ZM ZW',
+ 'asia':'AE AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE',
+ 'europe':'AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM UA VA XK',
+ 'latin-america':'AG AI AR AW BB BL BO BQ BR BS BZ CL CO CR CU CW DM DO EC FK GD GF GP GT GY HN HT JM KN KY LC MF MQ MS MX NI PA PE PR PY SR SV SX TC TT UY VC VE VG VI',
+ 'north-america':'BM CA GL PM US',
+ 'oceania':'AS AU CK FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV VU WF WS'
+};
+export const PRACTICE_REGIONS={'africa':'Africa','asia':'Asia','europe':'Europe','latin-america':'Latin America and the Caribbean','north-america':'North America','oceania':'Oceania'};
+export const regionOf=code=>{const c=String(code||'').toUpperCase();return Object.keys(REGION_CODES).find(r=>REGION_CODES[r].split(' ').includes(c))||'';};
+const isCountry=c=>ISO_CODES.includes(String(c||'').toUpperCase());
+export const practiceFilters=params=>{const v=k=>String(params.get(k)||'');return {stage:Object.hasOwn(STAGES,v('stage'))?v('stage'):'',region:Object.hasOwn(PRACTICE_REGIONS,v('region'))?v('region'):'',theme:PRACTICE_THEMES.some(([k])=>k===v('theme'))?v('theme'):'',country:isCountry(v('country'))?v('country').toUpperCase():''};};
+const practiceUrl=(f,change={})=>{const next={...f,...change};const q=new URLSearchParams();for(const k of ['stage','region','country','theme'])if(next[k])q.set(k,k==='country'?next[k].toLowerCase():next[k]);const s=q.toString();return '/in-practice'+(s?'?'+s:'');};
+export const filterPractice=(items,f)=>items.filter(i=>(!f.stage||i.stage===f.stage)&&(!f.region||regionOf(i.country)===f.region)&&(!f.country||i.country===f.country)&&(!f.theme||practiceThemes(i).includes(f.theme)));
+const chipRow=(label,all,entries,current,key,f)=>`<nav class="explore-chips practice-chips" aria-label="${esc(label)}"><span class="practice-chips-label">${esc(label)}</span><a href="${esc(practiceUrl(f,{[key]:''}))}" ${current?'':'aria-current="true"'}>${esc(all)}</a>${entries.map(([k,text])=>`<a href="${esc(practiceUrl(f,{[key]:k,...(key==='region'?{country:''}:{})}))}" ${current===k?'aria-current="true"':''}>${esc(text)}</a>`).join('')}</nav>`;
+
 export function explorePage(path,params,ctx){
  if(path==='/explore')return exploreHub(ctx);
  if(path==='/countries')return countriesPage(ctx);
@@ -57,9 +90,13 @@ export function explorePage(path,params,ctx){
  const section=SECTIONS.find(s=>s.path===path);
  if(!section)return null;
  if(path==='/in-practice'){
-  const stage=params.get('stage')||'';
-  const chips=`<nav class="explore-chips" aria-label="Filter by stage"><a href="/in-practice" ${stage?'':'aria-current="true"'}>All</a>${Object.entries(STAGES).map(([k,[label]])=>`<a href="/in-practice?stage=${k}" ${stage===k?'aria-current="true"':''}>${esc(label)}</a>`).join('')}</nav>`;
-  return head(section,chips)+`<section class="container explore-body"><div class="explore-main">${slot('practice')}</div><aside class="explore-side"><h2>How entries are checked</h2><dl class="explore-stages">${Object.entries(STAGES).map(([,[l,d]])=>`<dt>${esc(l)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><p class="small muted">Each entry links to the research and to a separate source showing it was used, such as a force or government document, an inspection report or an evaluation. Listing records use, not effectiveness: follow the research link to judge the evidence yourself.</p>${tellUs('research being used')}</aside></section>`;
+  const f=practiceFilters(params);
+  const chips=chipRow('Stage','All stages',Object.entries(STAGES).map(([k,[label]])=>[k,label]),f.stage,'stage',f)
+   +chipRow('Region','All regions',Object.entries(PRACTICE_REGIONS),f.region,'region',f)
+   +chipRow('Theme','All themes',PRACTICE_THEMES.map(([k,label])=>[k,label]),f.theme,'theme',f)
+   +`<div class="practice-country" data-practice-country>${f.country?`<p class="small">Showing ${flag(f.country)} ${esc(countryName(f.country))} only. <a href="${esc(practiceUrl(f,{country:''}))}">Show all countries</a></p>`:''}</div>`;
+  const suggest=`mailto:${EMAIL}?subject=${encodeURIComponent('Research in practice: suggested example')}&body=${encodeURIComponent('Research (link or DOI):\nPolice force or agency, and country:\nWhat was done, and when:\nLink showing it was used (force, government or inspection document, evaluation or news report):\n')}`;
+  return head(section,chips)+`<section class="container explore-body"><div class="explore-main"><div class="practice-intro"><h2>What counts as research in practice</h2><p>An entry shows that a police service, government or partner agency tested, kept, extended or wrote into policy a practice drawn from a specific piece of research. Each one needs a source, separate from the research itself, that shows the use: a force or government document, an inspection or evaluation report, or a news report. Listing records that something was used. It does not mean ID-EBP endorses it or that it worked, and some entries report mixed or null results.</p></div>${slot('practice')}</div><aside class="explore-side"><h2>How entries are checked</h2><dl class="explore-stages">${Object.entries(STAGES).map(([,[l,d]])=>`<dt>${esc(l)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><p class="small muted">Each entry links to the research and to a separate source showing it was used, such as a force or government document, an inspection report or an evaluation. Listing records use, not effectiveness: follow the research link to judge the evidence yourself. Themes and regions are worked out from each entry's text and country.</p><aside class="explore-tell"><h2>Suggest an example</h2><p>Know of research that a police service has used? Send the research, the force or agency, and a link showing the use. Every suggestion is checked against the original before it is listed, and ID-EBP never takes credit for anyone's work.</p><p><a class="button button-outline" href="${esc(suggest)}">Suggest an example</a></p><p class="small muted"><a href="mailto:${EMAIL}">${EMAIL}</a></p></aside></aside></section>`;
  }
  if(path==='/widely-discussed')return head(section)+`<section class="container explore-narrow">${slot('discussed')}<p class="small muted explore-foot">Citation counts come from <a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a> and cover catalogue records that have a DOI. Being cited shows that other researchers are discussing a study; it does not show that the study is good or that its findings hold.</p></section>`;
  if(path==='/practitioner-research'){
@@ -102,12 +139,28 @@ function countryPage(code,ctx){
 // List renderers
 // ---------------------------------------------------------------------------
 
-function practiceList(data){
- if(!data.items.length)return `<div class="empty-state"><h2>No entries for this stage yet</h2><p>The nightly crawl looks for evidence of research being used, and each find is checked before it appears.</p><a class="button button-outline" href="/in-practice">Show all stages</a></div>`;
- return `<p class="explore-count">${n(data.items.length)} ${data.items.length===1?'example':'examples'}</p>`+data.items.map(i=>`<article class="practice-card stage-${esc(i.stage)}"><div class="practice-meta"><span class="stage-pill">${esc(STAGES[i.stage]?.[0]||i.stage)}</span><span>${flag(i.country)} ${esc(i.organisation)}, <a href="/countries/${esc(String(i.country).toLowerCase())}">${esc(countryName(i.country))}</a></span></div>
+function practiceCountries(items,f){
+ const counts=new Map();for(const i of filterPractice(items,{...f,country:''}))counts.set(i.country,(counts.get(i.country)||0)+1);
+ const list=[...counts].sort((a,b)=>countryName(a[0]).localeCompare(countryName(b[0])));
+ if(list.length<2&&!f.country)return '';
+ return `<label class="practice-country-select">Country <select data-practice-country-select><option value="">All countries (${n([...counts.values()].reduce((a,b)=>a+b,0))})</option>${list.map(([c,k])=>`<option value="${esc(c.toLowerCase())}" ${f.country===c?'selected':''}>${esc(countryName(c))} (${n(k)})</option>`).join('')}${f.country&&!counts.has(f.country)?`<option value="${esc(f.country.toLowerCase())}" selected>${esc(countryName(f.country))} (0)</option>`:''}</select></label> <button class="button button-outline practice-country-apply" type="button" data-practice-country-apply>Apply</button>`;
+}
+
+// Catalogue search accepts 100 characters; cut at a word boundary so an exact search
+// never ends in a partial word (the catalogue has no link-by-id page).
+export const catalogueQuery=title=>{const t=String(title||'').replace(/\s+/g,' ').trim();if(t.length<=100)return t;const cut=t.slice(0,101);const sp=cut.lastIndexOf(' ');return (sp>0?cut.slice(0,sp):t.slice(0,100)).replace(/[\s:;,.–—-]+$/,'');};
+
+export function practiceList(data,params=new URLSearchParams()){
+ const f=practiceFilters(params);
+ const items=filterPractice(data.items||[],f);
+ const filtered=Boolean(f.stage||f.region||f.theme||f.country);
+ if(!items.length)return `<div class="empty-state"><h2>${filtered?'No entries match these filters yet':'No entries yet'}</h2><p>New examples are added as they are found and checked. If you know of one, please suggest it.</p>${filtered?'<a class="button button-outline" href="/in-practice">Show all examples</a>':''}</div>`;
+ const themeLabel=Object.fromEntries(PRACTICE_THEMES.map(([k,l])=>[k,l]));
+ return `<p class="explore-count">${filtered?`${n(items.length)} of ${n(data.items.length)} examples`:`${n(items.length)} ${items.length===1?'example':'examples'}`} · ${n(new Set(items.map(i=>i.country)).size)} ${new Set(items.map(i=>i.country)).size===1?'country':'countries'}</p>`+items.map(i=>`<article class="practice-card stage-${esc(i.stage)}"><div class="practice-meta"><span class="stage-pill">${esc(STAGES[i.stage]?.[0]||i.stage)}</span><span>${flag(i.country)} ${esc(i.organisation)}${isCountry(i.country)?`, <a href="/countries/${esc(String(i.country).toLowerCase())}">${esc(countryName(i.country))}</a>`:''}</span></div>
  <p class="practice-summary">${esc(i.summary)}</p>
- <dl class="practice-links"><div><dt>Research</dt><dd>${ext(i.researchUrl,esc(i.researchTitle))}${i.year||i.source?` <span class="muted">(${[i.year,i.source].filter(Boolean).map(esc).join(', ')})</span>`:''}</dd></div>
+ <dl class="practice-links"><div><dt>Research</dt><dd>${ext(i.researchUrl,esc(i.researchTitle))}${i.year||i.source?` <span class="muted">(${[i.year,i.source].filter(Boolean).map(esc).join(', ')})</span>`:''}${i.recordId&&String(i.researchTitle||'').trim()?` <a class="practice-record" href="/research?${esc(new URLSearchParams({q:catalogueQuery(i.researchTitle),exact:'1'}))}">Find it in the ID-EBP catalogue</a>`:''}</dd></div>
  <div><dt>Evidence of use</dt><dd>${ext(i.evidenceUrl,esc(i.evidenceTitle))} <span class="muted">(${esc(i.evidenceKind)}${i.evidenceDate?', '+fmtDate(i.evidenceDate,{month:'short',year:'numeric'}):''})</span></dd></div></dl>
+ ${practiceThemes(i).length?`<p class="practice-themes">${practiceThemes(i).map(k=>`<a class="tag" href="${esc(practiceUrl({...f,theme:k}))}">${esc(themeLabel[k])}</a>`).join('')}</p>`:''}
  <p class="practice-checked small muted">Checked by ${esc(i.reviewedBy)}, ${fmtDate(i.publishedAt)}</p></article>`).join('');
 }
 
@@ -180,7 +233,19 @@ export function bindExplore(path,params,ctx){
   el.removeAttribute('aria-busy');
  };
  const q=new URLSearchParams();
- if(path==='/in-practice'){if(params.get('stage'))q.set('stage',params.get('stage'));void fill('practice','practice?'+q,practiceList);}
+ if(path==='/in-practice'){
+  // One request for every entry; stage, region, country and theme filter in the page.
+  void fill('practice','practice',data=>{
+   const box=document.querySelector('[data-practice-country]');
+   if(box){box.innerHTML=practiceCountries(data.items||[],practiceFilters(params));
+    const select=box.querySelector('[data-practice-country-select]');
+    // Navigate only when asked (Apply or Enter), so arrow keys can move through the list (WCAG 3.2.2).
+    const go=()=>{location.href=practiceUrl(practiceFilters(params),{country:isCountry(select.value)?select.value.toUpperCase():''});};
+    box.querySelector('[data-practice-country-apply]')?.addEventListener('click',go);
+    select?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();go();}});}
+   return practiceList(data,params);
+  });
+ }
  if(path==='/widely-discussed')void fill('discussed','discussed',discussedList);
  // The site's security policy blocks native form submission, so search navigates here.
  const searchForm=document.querySelector('.explore-search');
