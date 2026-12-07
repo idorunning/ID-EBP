@@ -12,7 +12,7 @@ IDEBP helps people locate external sources. It does not interpret research, rate
 
 ## Run and validate
 
-Member accounts use email verification codes or passwords. Source owners require independent administrator approval; profile changes are reviewed before publication. Administrators must replace the starter password and verify their email before accessing moderation.
+Members sign in with an email address and password. New accounts and password resets are confirmed through a single-use emailed link; source claims are confirmed with an emailed code. Source owners require independent administrator approval, and profile changes are reviewed before publication. Administrators must replace the starter password and verify their email before accessing moderation.
 
 ```sh
 npm ci
@@ -24,7 +24,7 @@ The build creates a self-contained Cloudflare Worker. Public files contain no se
 
 ## Code review and release checks
 
-The [17 October code/security review](docs/audits/2026-10-17-code-review.md) records the tested fixes, ratings and concurrency limitations. The [hosting audit](docs/audits/2026-10-17-hosting.md) records live configuration and the coordinated deployment runbook. GitHub Actions runs the build and tests on Node 22 and 24; this does not deploy the site. Database migrations, the Edge Function and the Worker must be released together after acceptance checks.
+The [17 October code/security review](docs/audits/2026-10-17-code-review.md) records the tested fixes, ratings and concurrency limitations. The [hosting audit](docs/audits/2026-10-17-hosting.md) records live configuration and the coordinated deployment runbook. GitHub Actions runs the build and tests on Node 22 and 24. Merging to `main` triggers a Cloudflare Workers build that deploys the website Worker, so only merge changes that are ready to go live. Database migrations and Edge Functions are not deployed by a merge: release them separately, together with the Worker when they depend on each other.
 
 ## Project guide
 
@@ -51,17 +51,19 @@ Preview Worker: `idebp-preview`, under Nathan's Cloudflare account. Published pr
 
 Nathan registered `id-ebp.org` on 14 October 2026. Cloudflare custom domains attach `id-ebp.org` and `www.id-ebp.org` to the preview Worker. The Worker redirects the apex hostname and plain HTTP to `https://www.id-ebp.org`, preserving paths and queries. TLS certificates are active. Public HTTPS checks on 14 October returned 200 for the main address and 308 to the main address for www. The workers.dev preview address also remains available.
 
+Pushing any other branch builds a Cloudflare preview of it. `wrangler.jsonc` runs the build itself (`build.command`), and its `previews` block disconnects previews from live accounts: with no account-service URL a preview serves the bundled catalogue only, so it cannot sign anyone in, change the database or send email. Research search in a preview stays read-only.
+
 The GitHub repository is the source of truth. A production Cloudflare build connection should run the build and tests before deployment. Configure deployment secrets in Cloudflare/GitHub, never in this repository.
 
 ## Account service
 
-The dedicated Supabase project is `hvwmystbqlocjixvwgfl`, with server-only account operations in `backend/api.mjs` and `supabase/functions/directory-api/index.ts`. The website Worker authenticates to this service using a rotated secret binding; only its hash is stored in the private database. Cloudflare Email Service sends sign-in codes from `sign-in@auth.id-ebp.org` with SPF, DKIM and DMARC configured.
+The dedicated Supabase project is `hvwmystbqlocjixvwgfl`, with server-only account operations in `backend/api.mjs` and `supabase/functions/directory-api/index.ts`. The website Worker authenticates to this service using a rotated secret binding; only its hash is stored in the private database. Cloudflare Email Service sends account emails (confirmation and password-reset links, and source-claim codes) from `sign-in@auth.id-ebp.org` with SPF, DKIM and DMARC configured.
 
-The initial administrator invitation belongs to `contact@id-ebp.org`. The one-use starter credential is never committed. First use requires email verification and a new password. No authenticator enrolment is required.
+Administrator access is granted only by a deliberate invitation, never inferred from registration details. The one-use starter credential is never committed. First use requires email verification and a new password.
 
 Published sources in the database are authoritative. Source suggestions require administrator approval and confer no ownership. Home counters derive from unique published listings and countries, refresh on return to the page and every minute, and update after moderation. Browser-held records remain readable during an account-service outage. Server rendering fails with HTTP 503 rather than re-publishing withdrawn listings.
 
-See `docs/source-ownership-process.md` for access rules and operational checks. Migrations are versioned in `supabase/migrations`; local PostgreSQL tests and API tests run through `npm test`.
+See `docs/source-ownership-process.md` for access rules and operational checks. Migrations are versioned in `supabase/migrations`; local PostgreSQL tests and API tests run through `npm test`. Some operational changes (the research pipeline, crawler and Explore sections) were made directly on the live database and are not yet in this folder.
 
 ## Current workflows
 
@@ -71,12 +73,12 @@ Owners and invited editors propose profile changes, including public contact/soc
 
 Administrators can hide/restore sources, reverse duplicate decisions, replace ownership after independent checks, and reinstate members. Duplicate handling redirects the hidden listing and adds the retained source to saved collections; ratings and source roles stay separate. Every decision retains audit history.
 
-Cloudflare checks the notification queue every five minutes and runs source maintenance every 30 minutes; each published source is checked weekly and after addition or website changes. Descriptions, published contacts, logo candidates and same-domain duplicates are suggestions for review, never automatic ownership evidence. Claim receipts/decisions and editor invitations use a leased outbox. Rolling 24-hour budgets reserve up to 150 code emails and 50 workflow notices within the observed account allowance of 200. Uncertain deliveries are held to avoid duplicate mail. No historical invitations or bulk source outreach are sent.
+Cloudflare checks the notification queue every five minutes and runs source maintenance every 30 minutes; each published source is checked weekly and after addition or website changes. Descriptions, published contacts, logo candidates and same-domain duplicates are suggestions for review, never automatic ownership evidence. Claim receipts/decisions and editor invitations use a leased outbox. Rolling 24-hour budgets reserve up to 150 account emails and 50 workflow notices within the observed account allowance of 200. Uncertain deliveries are held to avoid duplicate mail. No historical invitations or bulk source outreach are sent.
 
-The single completion checklist is https://chatgpt.com/space/page_ff709a1995908191a3d2dfcc18660533. Google reporting/search setup and full real-email mobile acceptance remain separately recorded there.
+Open launch tasks, including Google reporting setup and real-email mobile acceptance, are tracked privately by the editor.
 
 ## Source import
 
-Imported on 17 October 2026 from `idorunning/international_ebp-directory` at commit `bfd20b39a4613b7c3677e853a65adfa16c294677`, including the source-change submission confirmation. Existing folders and relative paths are preserved. The import passed the build and all 95 automated tests.
+Imported on 17 October 2026 from `idorunning/international_ebp-directory` at commit `bfd20b39a4613b7c3677e853a65adfa16c294677`, including the source-change submission confirmation. Existing folders and relative paths are preserved. The import passed the build and all 95 automated tests at the time; the suite has since grown to more than 260 tests.
 
 This repository contains application source and public assets, not production account data or runtime secrets. Copying the code does not change the live hosting connection or migrate the production database.

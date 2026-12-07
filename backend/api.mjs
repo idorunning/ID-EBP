@@ -312,6 +312,16 @@ export async function handleApi(request,env={},context={}){
     if(sourceMatch&&method==='GET'&&['community','profile'].includes(sourceMatch[2])){
       await authenticate(false);const found=await rpc(sourceMatch[2]==='profile'?'profile':'source_community',{slug:sourceMatch[1]},user);return reply(sourceMatch[2]==='community'?ownerOnlyRating(found):found);
     }
+    // Sign-out must always end the session on this device, even when Supabase is
+    // unreachable or the access token has expired. Revoking upstream is best effort.
+    if(path==='/api/auth/logout'&&method==='POST'){
+      const session=await open(cookies(request)[SESSION_COOKIE],config.sessionSecret);
+      if(session){
+        csrf(request,session);
+        try{await upstream('/auth/v1/logout?scope=local',undefined,{token:session.access});}catch{/* The cookie is still cleared below. */}
+      }
+      responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,'',0));return reply({user:null});
+    }
     const actor=await authenticate();
     if(method!=='GET'){csrf(request,current);await rate('member-write',actor.id,120,3600);}
     if(path.startsWith('/api/saved')&&request.headers.get('X-IDEBP-Account')!==actor.id)fail(409,'account_changed','Sign in again before synchronising this collection.');
@@ -359,10 +369,6 @@ export async function handleApi(request,env={},context={}){
       if(typeof body.password!=='string'||body.password.length<12||body.password.length>128)fail(400,'invalid_details','Use a password of at least 12 characters.');
       await upstream('/auth/v1/user',{password:body.password},{token:current.access,method:'PUT'});
       await rpc('password_changed',{},actor);current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));user=null;const after=await sessionAfterWrite();return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true});
-    }
-    if(path==='/api/auth/logout'&&method==='POST'){
-      await upstream('/auth/v1/logout?scope=local',undefined,{token:current.access});
-      responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,'',0));return reply({user:null});
     }
     if(path==='/api/research/submissions'&&method==='POST'){
       const body=await jsonBody(request);
