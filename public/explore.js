@@ -144,6 +144,10 @@ function practiceCountries(items,f){
  return `<label class="practice-country-select">Country <select data-practice-country-select><option value="">All countries (${n([...counts.values()].reduce((a,b)=>a+b,0))})</option>${list.map(([c,k])=>`<option value="${esc(c.toLowerCase())}" ${f.country===c?'selected':''}>${esc(countryName(c))} (${n(k)})</option>`).join('')}${f.country&&!counts.has(f.country)?`<option value="${esc(f.country.toLowerCase())}" selected>${esc(countryName(f.country))} (0)</option>`:''}</select></label>`;
 }
 
+// Catalogue search accepts 100 characters; cut at a word boundary so an exact search
+// never ends in a partial word (the catalogue has no link-by-id page).
+export const catalogueQuery=title=>{const t=String(title||'').replace(/\s+/g,' ').trim();if(t.length<=100)return t;const cut=t.slice(0,101);const sp=cut.lastIndexOf(' ');return (sp>0?cut.slice(0,sp):t.slice(0,100)).replace(/[\s:;,.–—-]+$/,'');};
+
 export function practiceList(data,params=new URLSearchParams()){
  const f=practiceFilters(params);
  const items=filterPractice(data.items||[],f);
@@ -152,7 +156,7 @@ export function practiceList(data,params=new URLSearchParams()){
  const themeLabel=Object.fromEntries(PRACTICE_THEMES.map(([k,l])=>[k,l]));
  return `<p class="explore-count">${filtered?`${n(items.length)} of ${n(data.items.length)} examples`:`${n(items.length)} ${items.length===1?'example':'examples'}`} · ${n(new Set(items.map(i=>i.country)).size)} ${new Set(items.map(i=>i.country)).size===1?'country':'countries'}</p>`+items.map(i=>`<article class="practice-card stage-${esc(i.stage)}"><div class="practice-meta"><span class="stage-pill">${esc(STAGES[i.stage]?.[0]||i.stage)}</span><span>${flag(i.country)} ${esc(i.organisation)}, <a href="/countries/${esc(String(i.country).toLowerCase())}">${esc(countryName(i.country))}</a></span></div>
  <p class="practice-summary">${esc(i.summary)}</p>
- <dl class="practice-links"><div><dt>Research</dt><dd>${ext(i.researchUrl,esc(i.researchTitle))}${i.year||i.source?` <span class="muted">(${[i.year,i.source].filter(Boolean).map(esc).join(', ')})</span>`:''}${i.recordId?` <a class="practice-record" href="/research?${esc(new URLSearchParams({q:String(i.researchTitle||'').slice(0,100),exact:'1'}))}">Find it in the ID-EBP catalogue</a>`:''}</dd></div>
+ <dl class="practice-links"><div><dt>Research</dt><dd>${ext(i.researchUrl,esc(i.researchTitle))}${i.year||i.source?` <span class="muted">(${[i.year,i.source].filter(Boolean).map(esc).join(', ')})</span>`:''}${i.recordId?` <a class="practice-record" href="/research?${esc(new URLSearchParams({q:catalogueQuery(i.researchTitle),exact:'1'}))}">Find it in the ID-EBP catalogue</a>`:''}</dd></div>
  <div><dt>Evidence of use</dt><dd>${ext(i.evidenceUrl,esc(i.evidenceTitle))} <span class="muted">(${esc(i.evidenceKind)}${i.evidenceDate?', '+fmtDate(i.evidenceDate,{month:'short',year:'numeric'}):''})</span></dd></div></dl>
  ${practiceThemes(i).length?`<p class="practice-themes">${practiceThemes(i).map(k=>`<a class="tag" href="${esc(practiceUrl({...f,theme:k}))}">${esc(themeLabel[k])}</a>`).join('')}</p>`:''}
  <p class="practice-checked small muted">Checked by ${esc(i.reviewedBy)}, ${fmtDate(i.publishedAt)}</p></article>`).join('');

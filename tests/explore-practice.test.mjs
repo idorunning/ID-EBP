@@ -57,3 +57,17 @@ test('the list shows counts, links to the catalogue record and escapes text',()=
  const none=practiceList(data,new URLSearchParams('region=oceania'));
  assert.match(none,/No entries match these filters yet/);
 });
+
+test('catalogue links never cut a title in the middle of a word',async()=>{
+ const {catalogueQuery}=await import('../public/explore.js');
+ const cara='Reducing the Harm of Intimate Partner Violence: Randomized Controlled Trial of the Hampshire Constabulary CARA Experiment';
+ const q=catalogueQuery(cara);
+ assert.ok(q.length<=100);
+ assert.ok(cara.startsWith(q));
+ assert.match(cara.slice(q.length),/^\s/,'cut falls on a space');
+ assert.ok(!q.endsWith('Constab'));
+ assert.equal(catalogueQuery('Short title'),'Short title');
+ assert.equal(catalogueQuery('A'.repeat(130)).length,100,'one long word falls back to 100 characters');
+ const html=practiceList({items:[item({recordId:'IDEBP-R1544',researchTitle:cara})]},new URLSearchParams());
+ assert.match(html,new RegExp('href="/research\\?'+new URLSearchParams({q,exact:'1'}).toString().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/&/g,'&amp;')+'"'));
+});
