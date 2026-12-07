@@ -193,6 +193,9 @@ test('member collaboration authorisation, review and rating integrity',async t=>
     const stamp=live.publicDetails.ownerVerified;assert.ok(stamp?.at,'owner-approved contacts are stamped as verified');
     assert.equal(stamp.contactEmail,'public@university.test');assert.equal(stamp.website,profile.url);assert.deepEqual(stamp.vendorLinks,['https://shop.university.test/books']);assert.deepEqual(stamp.social,['https://social.test/profile']);
     await assert.rejects(rpc('edit_profile',{slug:'university-fixture',profile:{...profile,publicDetails:{...profile.publicDetails,vendorLinks:['http://insecure.test']}}},'owner'),{code:'22023'});
+    const moved=await rpc('edit_profile',{slug:'university-fixture',profile:{...profile,url:'https://university.test/moved'}},'owner');
+    await rpc('moderate',{kind:'revision',id:moved.revisionId,decision:'approve',reason:'Website move confirmed by the source'},'admin');
+    live=(await rpc('community',{},null)).sources['university-fixture'].profile;assert.equal(live.publicDetails.ownerVerified.website,'https://university.test/moved','a website-only revision refreshes the stamp');
     assert.equal((await rpc('review_status',{kind:'revision',id:edited.revisionId},'admin')).state,'applied');
     await assert.rejects(rpc('edit_profile',{slug:'university-fixture',profile:{...profile,publicDetails:{logoUrl:'https://university.test/logo.png',imagePermission:false}}},'owner'),{code:'22023'});
   });

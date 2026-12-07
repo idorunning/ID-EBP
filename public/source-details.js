@@ -26,7 +26,9 @@ const VERIFY_COPY={
  es:{verifiedBy:'Verificado por la fuente',verifiedOn:'Confirmado el {date}',unverified:'Los enlaces sin marca los encontró ID-EBP y la fuente aún no los ha confirmado.',vendors:'Comprar, pedir o suscribirse',vendorLink:'Tienda oficial'}
 };
 const vcopy=lang=>VERIFY_COPY[lang]||VERIFY_COPY.en;
-const sameUrl=(a,b)=>Boolean(a&&b)&&String(a).replace(/\/+$/,'').toLowerCase()===String(b).replace(/\/+$/,'').toLowerCase();
+// Scheme and host are case-insensitive; path, query and fragment are not.
+function urlKey(value){try{const u=new URL(String(value));return u.protocol+'//'+u.host.toLowerCase()+(u.pathname.replace(/\/+$/,'')||'')+u.search+u.hash;}catch{return null;}}
+const sameUrl=(a,b)=>{const x=urlKey(a);return Boolean(x)&&x===urlKey(b);};
 function vendorLabel(url){try{return new URL(url).hostname.replace(/^www\./,'');}catch{return url;}}
 // The source confirmed a detail only while the live value still matches what
 // it confirmed; anything changed since then is shown as unconfirmed.

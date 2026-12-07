@@ -67,13 +67,15 @@ test('published community tags remain escaped and account requests use same-orig
   assert.equal(requests.every(request=>request.options.cache==='no-store'),true);
 });
 
-test('email sign-in remains clearly inactive if data service is connected before email delivery',async t=>{
+test('without email delivery, password sign-in still works but registration and resets are clearly inactive',async t=>{
   const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
   globalThis.fetch=async(url)=>Response.json(url==='/api/status'?{configured:true,email:false}:{user:null});
   await initialiseMembers({refresh:true});
   const html=renderMemberPage({path:'/login',lang:'es'});
   assert.match(html,/Se está conectando el acceso por correo/);
-  assert.match(html,/type="submit" disabled/);
+  assert.doesNotMatch(html,/type="submit" disabled/,'existing members and administrators can still sign in');
+  assert.match(renderMemberPage({path:'/register',lang:'es'}),/type="submit" disabled/);
+  assert.match(renderMemberPage({path:'/reset-password',lang:'es'}),/type="submit" disabled/);
   assert.equal(isMemberPath('/source-workspace'),true);
   assert.equal(isMemberPath('/admin'),true);
   assert.equal(isMemberPath('/directory'),false);

@@ -60,4 +60,6 @@ test('contact details show as verified only while they match what the source con
  assert.equal((html.match(/data-owner-verified/g)||[]).length,4);
  assert.doesNotMatch(contactMarkup({...source,contactEmail:'changed@example.org'},'en'),/data-owner-verified="true" href="mailto/);
  assert.doesNotMatch(contactMarkup({...source,ownerVerified:undefined},'en'),/Verified by the source|data-owner-verified/);
+ assert.equal(ownerVerification({...source,url:'https://EXAMPLE.org/'}).website,true,'host case is ignored');
+ assert.equal(ownerVerification({...source,url:'https://example.org/Team',ownerVerified:{...source.ownerVerified,website:'https://example.org/team'}}).website,false,'path case matters');
 });

@@ -44,7 +44,9 @@ declare
   details jsonb;
   revision_id bigint;
 begin
-  if new.public_details is not distinct from old.public_details then
+  -- A revision may change only the website, so check both columns.
+  if new.public_details is not distinct from old.public_details
+     and new.website_url is not distinct from old.website_url then
     return new;
   end if;
   details := coalesce(new.public_details, '{}'::jsonb) - 'summaryGenerated';
@@ -56,6 +58,7 @@ begin
      and r.state in ('review', 'applied')
      and jsonb_typeof(r.proposed_profile->'publicDetails') = 'object'
      and (r.proposed_profile->'publicDetails') - 'summaryGenerated' = details
+     and r.proposed_profile->>'url' is not distinct from new.website_url
    order by r.id desc
    limit 1;
   if revision_id is null then
@@ -78,5 +81,5 @@ revoke all on function private.stamp_owner_verified_contacts() from public, anon
 
 drop trigger if exists sources_owner_verified_contacts on public.sources;
 create trigger sources_owner_verified_contacts
-  before update of public_details on public.sources
+  before update of public_details, website_url on public.sources
   for each row execute function private.stamp_owner_verified_contacts();
