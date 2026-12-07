@@ -29,7 +29,7 @@ const KIND_LABEL={'conference':'Conference','symposium':'Symposium','seminar':'S
 const LANGUAGES=(()=>{try{return new Intl.DisplayNames(['en-GB'],{type:'language'});}catch{return null;}})();
 
 export const eventRegion=e=>{const c=String(e.country||'').toUpperCase();if(!c)return e.format==='online'||e.online?'online':'';return Object.keys(REGION_CODES).find(r=>REGION_CODES[r].split(' ').includes(c))||'';};
-export const eventFormat=e=>EVENT_FORMATS[e.format]?e.format:(e.online&&!e.city?'online':e.online?'hybrid':'in person');
+export const eventFormat=e=>Object.hasOwn(EVENT_FORMATS,String(e.format))?e.format:(e.online&&!e.city?'online':e.online?'hybrid':'in person');
 export const cfpOpen=(e,today)=>Boolean(e.cfpDeadline)&&day(e.cfpDeadline)>=day(today);
 
 export function eventFilters(params){
@@ -37,10 +37,10 @@ export function eventFilters(params){
  return {
   when:get('when')==='past'?'past':'upcoming',
   month:/^\d{4}-(0[1-9]|1[0-2])$/.test(get('month'))?get('month'):'',
-  region:EVENT_REGIONS[get('region')]?get('region'):'',
+  region:Object.hasOwn(EVENT_REGIONS,get('region'))?get('region'):'',
   country:/^[A-Za-z]{2}$/.test(get('country'))?get('country').toUpperCase():'',
-  format:EVENT_FORMATS[get('format')]?get('format'):'',
-  type:EVENT_TYPES[get('type')]?get('type'):''
+  format:Object.hasOwn(EVENT_FORMATS,get('format'))?get('format'):'',
+  type:Object.hasOwn(EVENT_TYPES,get('type'))?get('type'):''
  };
 }
 export const eventsUrl=(f,change={})=>{const next={...f,...change};const q=new URLSearchParams();for(const k of ['when','month','region','country','format','type']){const v=next[k];if(v&&!(k==='when'&&v==='upcoming'))q.set(k,k==='country'?v.toLowerCase():v);}const s=q.toString();return '/events'+(s?'?'+s:'');};
@@ -63,7 +63,7 @@ const submitHref=`mailto:${EMAIL}?subject=${encodeURIComponent('ID-EBP events: e
 export function eventsPage(section,params){
  const f=eventFilters(params);
  const tabs=`<nav class="explore-chips events-tabs" aria-label="Upcoming or past"><a href="${esc(eventsUrl(f,{when:'upcoming',month:''}))}" ${f.when==='upcoming'?'aria-current="true"':''}>Upcoming</a><a href="${esc(eventsUrl(f,{when:'past',month:'',type:f.type==='cfp'?'':f.type}))}" ${f.when==='past'?'aria-current="true"':''}>Past events</a></nav>`;
- return `<section class="container page-head explore-head"><a class="breadcrumb" href="/explore">Explore</a><p class="eyebrow">${esc(section.eyebrow)}</p><h1>${esc(section.title)}</h1><p>${esc(section.intro)}</p>${tabs}<div class="events-filters" data-events-filters aria-live="polite"></div></section>
+ return `<section class="container page-head explore-head"><a class="breadcrumb" href="/explore">Explore</a><p class="eyebrow">${esc(section.eyebrow)}</p><h1>${esc(section.title)}</h1><p>${esc(section.intro)}</p>${tabs}<div class="events-filters" data-events-filters></div></section>
  <section class="container explore-body"><div class="explore-main"><div class="explore-slot" data-explore="events" aria-live="polite" aria-busy="true"><p class="explore-loading">Loading…</p></div></div>
  <aside class="explore-side"><h2>About this calendar</h2><p class="small muted">Conferences, seminars, webinars, workshops and calls for papers on evidence-based policing and police research, worldwide. Each entry is checked against the organiser's own page. ID-EBP signposts events and does not endorse them: always check dates, costs and eligibility with the organiser.</p><p class="small muted">Past events stay on the “Past events” tab for two years.</p>
  <div class="explore-tell"><h2>Submit an event</h2><p>Organising or attending an event we should list? Email <a href="mailto:${EMAIL}">${EMAIL}</a> with a link to the organiser's page. Listing is free.</p><p class="events-submit"><a class="button button-small" href="${esc(submitHref)}">Submit an event</a></p></div></aside></section>`;
@@ -80,7 +80,7 @@ export function eventsFilterBar(items,f){
  if(f.country&&!countries.includes(f.country))countries.unshift(f.country);
  const types=Object.entries(EVENT_TYPES).filter(([k])=>!(f.when==='past'&&k==='cfp'));
  const active=Boolean(f.month||f.region||f.country||f.format||f.type);
- return `<form class="events-filter-form" data-events-form role="search" aria-label="Filter events">${select('month','Month','Any month',months.map(m=>[m,fmtDate(m+'-01',{month:'long',year:'numeric'})]),f.month)}${select('region','Region','All regions',Object.entries(EVENT_REGIONS),f.region)}${select('country','Country','All countries',countries.map(c=>[c.toLowerCase(),countryName(c)]),f.country.toLowerCase())}${select('format','Format','Any format',Object.entries(EVENT_FORMATS),f.format)}${select('type','Type','All types',types,f.type)}${active?`<a class="text-link events-clear" href="${esc(eventsUrl({when:f.when}))}">Clear filters</a>`:''}</form>`;
+ return `<form class="events-filter-form" data-events-form role="search" aria-label="Filter events">${select('month','Month','Any month',months.map(m=>[m,fmtDate(m+'-01',{month:'long',year:'numeric'})]),f.month)}${select('region','Region','All regions',Object.entries(EVENT_REGIONS),f.region)}${select('country','Country','All countries',countries.map(c=>[c.toLowerCase(),countryName(c)]),f.country.toLowerCase())}${select('format','Format','Any format',Object.entries(EVENT_FORMATS),f.format)}${select('type','Type','All types',types,f.type)}<button class="button button-small events-apply" type="submit">Apply filters</button>${active?`<a class="text-link events-clear" href="${esc(eventsUrl({when:f.when}))}">Clear filters</a>`:''}</form>`;
 }
 
 const dateRange=e=>{const s=day(e.startsOn),t=day(e.endsOn||e.startsOn);if(s===t)return fmtDate(s,{weekday:'short',day:'numeric',month:'long',year:'numeric'});if(s.slice(0,7)===t.slice(0,7))return `${fmtDate(s,{day:'numeric'})}–${fmtDate(t,{day:'numeric',month:'long',year:'numeric'})}`;return `${fmtDate(s,{day:'numeric',month:'short'})} – ${fmtDate(t,{day:'numeric',month:'short',year:'numeric'})}`;};
@@ -122,6 +122,15 @@ async function loadCalendar(when){
  catch{if(when==='past')throw Error('unavailable');const data=await loadJson('events');return {items:(data.items||[]).map(e=>({...e,id:null})),today:new Date().toISOString().slice(0,10)};}
 }
 
+// Read the chosen values; a new region clears a country that is not in it.
+export function filtersFromForm(form,f){
+ const change={};
+ for(const el of form.querySelectorAll('[data-events-filter]'))change[el.dataset.eventsFilter]=el.value;
+ const next=eventFilters(new URLSearchParams(Object.entries({...f,...change}).filter(([,v])=>v)));
+ if(next.region&&next.country&&eventRegion({country:next.country})!==next.region)next.country='';
+ return next;
+}
+
 export function bindEvents(params){
  const slot=document.querySelector('[data-explore="events"]');if(!slot)return;
  const bar=document.querySelector('[data-events-filters]');
@@ -130,9 +139,10 @@ export function bindEvents(params){
   if(!slot.isConnected)return;
   slot.innerHTML=eventsList(data,params);
   if(bar){bar.innerHTML=eventsFilterBar(data.items||[],f);
-   // The site's security policy blocks native form submission, so filters navigate here.
-   bar.querySelectorAll('[data-events-filter]').forEach(el=>el.addEventListener('change',()=>{const key=el.dataset.eventsFilter;const change={[key]:el.value};if(key==='region')change.country='';location.href=eventsUrl(f,change);}));
-   bar.querySelector('form')?.addEventListener('submit',ev=>ev.preventDefault());}
+   // Nothing changes until "Apply filters" is pressed (WCAG 3.2.2). The site's security
+   // policy blocks native form submission, so the form navigates here instead.
+   const form=bar.querySelector('form');
+   form?.addEventListener('submit',ev=>{ev.preventDefault();location.href=eventsUrl(f,filtersFromForm(form,f));});}
  }).catch(()=>{if(slot.isConnected)slot.innerHTML='<div class="notice"><p>This list could not be loaded just now. Please try again shortly.</p></div>';})
  .finally(()=>slot.removeAttribute('aria-busy'));
 }

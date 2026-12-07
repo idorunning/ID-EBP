@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {eventFilters,eventsUrl,filterEvents,eventRegion,eventFormat,eventsList,eventsFilterBar,eventsPage,cfpOpen} from '../public/events.js';
+import {eventFilters,eventsUrl,filterEvents,eventRegion,eventFormat,eventsList,eventsFilterBar,eventsPage,cfpOpen,filtersFromForm} from '../public/events.js';
 import {explorePage} from '../public/explore.js';
 import {eventIcs,handleExplore} from '../backend/research.mjs';
 
@@ -85,5 +85,33 @@ test('the seed only inserts, with original descriptions and no links in them',as
  const code=seed.replace(/'(?:[^']|'')*'/g,"''");
  assert.doesNotMatch(code,/\b(update|delete|drop|alter|truncate)\b/i);
  assert.match(code,/on conflict \(name, starts_on\) do nothing/);
- assert.equal((seed.match(/,'editor',/g)||[]).length,41);
+ assert.equal((seed.match(/,'editor',/g)||[]).length,40);
+ assert.doesNotMatch(seed,/x\.com\//,'evidence comes from organiser pages, not social posts');
+});
+
+test('inherited object keys are not accepted as filters',()=>{
+ const f=eventFilters(new URLSearchParams('region=constructor&format=toString&type=__proto__'));
+ assert.deepEqual([f.region,f.format,f.type],['','','']);
+ assert.equal(eventFormat({format:'hasOwnProperty',online:false}),'in person');
+});
+
+test('filters wait for the Apply button, and a new region drops a country outside it',()=>{
+ const bar=eventsFilterBar(items,eventFilters(new URLSearchParams()));
+ assert.match(bar,/<button class="button button-small events-apply" type="submit">Apply filters<\/button>/);
+ assert.doesNotMatch(eventsPage({eyebrow:'Calendar',title:'Events',intro:'x'},new URLSearchParams()),/data-events-filters aria-live/);
+ const form={querySelectorAll:()=>[{dataset:{eventsFilter:'region'},value:'asia'},{dataset:{eventsFilter:'country'},value:'ua'},{dataset:{eventsFilter:'month'},value:''}]};
+ const next=filtersFromForm(form,eventFilters(new URLSearchParams('country=ua')));
+ assert.equal(next.region,'asia');assert.equal(next.country,'');
+ assert.equal(eventsUrl(next),'/events?region=asia');
+});
+
+test('.ics folding never splits an emoji or a multi-byte character',()=>{
+ const ics=eventIcs({id:9,name:'😀'.repeat(30)+' Київ',organiser:'O',startsOn:'2027-01-01',endsOn:'2027-01-01',url:'https://a.example',format:'online'});
+ for(const line of ics.split('\r\n')){
+  assert.ok(new TextEncoder().encode(line).length<=75,line);
+  assert.doesNotMatch(line,/[\uD800-\uDBFF]$|^ ?[\uDC00-\uDFFF]/,'surrogate pair split');
+  assert.doesNotMatch(line,/\uFFFD/);
+ }
+ const summary=ics.split('\r\n').filter((l,i,a)=>l.startsWith('SUMMARY:')||(l.startsWith(' ')&&a.slice(0,i).some(x=>x.startsWith('SUMMARY:'))&&!a.slice(0,i).some(x=>x.startsWith('LOCATION:')))).map((l,i)=>i?l.slice(1):l.slice(8)).join('');
+ assert.equal(summary,'😀'.repeat(30)+' Київ');
 });

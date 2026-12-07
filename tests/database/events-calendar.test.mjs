@@ -48,7 +48,7 @@ test('events calendar: additive migration, seed, read function and link check',a
   const n=(await one(db,`select count(*)::int n from public.events`)).n;
   await db.exec(seed);
   assert.equal((await one(db,`select count(*)::int n from public.events`)).n,n,'second run adds nothing');
-  assert.equal(n,2+41);
+  assert.equal(n,2+40);
   const bad=(await one(db,`select count(*)::int n from public.events where added_by='editor' and name<>'Old row conference' and name<>'Past seminar' and (description is null or format is null)`)).n;
   assert.equal(bad,0,'every new row has a description and a format');
  });
@@ -83,14 +83,24 @@ test('events calendar: additive migration, seed, read function and link check',a
  });
 
  await t.test('link check flags dead links into staging only',async()=>{
+  let sent;
+  await db.exec(`insert into public.events(name,organiser,starts_on,ends_on,kind,url,evidence_url,added_by) values
+   ('Unsafe 1','O',current_date+1,current_date+1,'other','http://plain.example','https://a.example','editor'),
+   ('Unsafe 2','O',current_date+1,current_date+1,'other','https://127.0.0.1/x','https://a.example','editor'),
+   ('Unsafe 3','O',current_date+1,current_date+1,'other','https://localhost/x','https://a.example','editor'),
+   ('Unsafe 4','O',current_date+1,current_date+1,'other','https://user@evil.example/x','https://a.example','editor')`);
   const before=(await one(db,`select md5(string_agg(e::text,'|' order by id)) h from public.events e`)).h;
-  const sent=(await one(db,`select staging.event_links_dispatch() n`)).n;
-  const expected=(await one(db,`select count(*)::int n from public.events where ends_on>=current_date`)).n;
-  assert.equal(sent,expected,'one request per event that has not ended yet');
+  const expected=(await one(db,`select count(*)::int n from public.events where ends_on>=current_date and name not like 'Unsafe %'`)).n;
+  assert.equal(sent=(await one(db,`select staging.event_links_dispatch() n`)).n,expected,'one request per safe event that has not ended');
+  assert.equal((await one(db,`select count(*)::int n from net.requests where url ~ '(localhost|127\\.0|@|^http:)'`)).n,0,'unsafe addresses are never requested');
+  assert.equal((await one(db,`select count(*)::int n from staging.event_link_checks where flagged and error like 'not checked%'`)).n,4);
+  assert.equal((await one(db,`select staging.event_links_dispatch(2) n`)).n,2,'per-run limit');
+  await db.exec(`delete from staging.event_link_checks; delete from net.requests`);
+  sent=(await one(db,`select staging.event_links_dispatch() n`)).n;
   await db.exec(`insert into net._http_response(id,status_code,timed_out) select id,case when url='https://old.example' then 404 else 200 end,false from net.requests`);
   assert.equal((await one(db,`select staging.event_links_collect() n`)).n,sent);
   const problems=(await db.query(`select name,status_code from staging.event_link_problems`)).rows;
-  assert.deepEqual(problems,[{name:'Old row conference',status_code:404}]);
+  assert.deepEqual(problems.filter(p=>p.status_code),[{name:'Old row conference',status_code:404}]);
   const after=(await one(db,`select md5(string_agg(e::text,'|' order by id)) h from public.events e`)).h;
   assert.equal(after,before,'public.events is not changed by the link check');
  });

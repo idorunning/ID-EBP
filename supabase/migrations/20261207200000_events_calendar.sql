@@ -5,6 +5,9 @@
 --    to staging.event_link_checks.
 -- No existing row, column, constraint, function, policy or cron job is changed.
 
+-- Give up rather than queue behind live traffic if public.events is busy.
+set local lock_timeout = '5s';
+
 alter table public.events
   add column if not exists description text,
   add column if not exists format text,
@@ -81,17 +84,36 @@ alter table staging.event_link_checks enable row level security;
 revoke all on staging.event_link_checks from anon, authenticated;
 comment on table staging.event_link_checks is 'Weekly link checks for upcoming events. flagged = no response or HTTP 4xx/5xx. Review only; public.events is never changed by this job.';
 
-create or replace function staging.event_links_dispatch()
+-- Only public https pages are requested: no localhost, IP literals or internal host
+-- names, at most 200 per run, and one failed request never stops the others.
+create or replace function staging.event_links_dispatch(p_limit integer default 200)
 returns integer language plpgsql security definer set search_path='' as $$
-declare r record; n integer := 0;
+declare r record; n integer := 0; host text;
 begin
-  for r in select id, url from public.events where ends_on >= current_date order by id loop
-    insert into staging.event_link_checks(event_id, url, request_id)
-    values (r.id, r.url, net.http_get(
-      url := r.url,
-      headers := jsonb_build_object('User-Agent','Mozilla/5.0 (compatible; ID-EBP link check; +https://www.id-ebp.org)'),
-      timeout_milliseconds := 20000));
-    n := n + 1;
+  for r in select id, url from public.events where ends_on >= current_date order by id
+           limit greatest(0, least(coalesce(p_limit, 200), 500)) loop
+    host := lower(substring(r.url from '^https://([^/:?#@]+)'));
+    if host is null
+       or r.url ~ '^https://[^/?#]*@'
+       or host !~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
+       or host ~ '^[0-9.]+$'
+       or host ~ '(^|\.)(localhost|local|internal|intranet|lan|home|corp|localdomain)$'
+       or host ~ '\.(supabase\.co|supabase\.in)$' then
+      insert into staging.event_link_checks(event_id, url, checked_at, flagged, error)
+      values (r.id, r.url, now(), true, 'not checked: only public https addresses are requested');
+      continue;
+    end if;
+    begin
+      insert into staging.event_link_checks(event_id, url, request_id)
+      values (r.id, r.url, net.http_get(
+        url := r.url,
+        headers := jsonb_build_object('User-Agent','Mozilla/5.0 (compatible; ID-EBP link check; +https://www.id-ebp.org)'),
+        timeout_milliseconds := 20000));
+      n := n + 1;
+    exception when others then
+      insert into staging.event_link_checks(event_id, url, checked_at, flagged, error)
+      values (r.id, r.url, now(), true, left('request not sent: ' || sqlerrm, 300));
+    end;
   end loop;
   return n;
 end $$;
@@ -114,7 +136,7 @@ begin
   delete from staging.event_link_checks where requested_at < now() - interval '180 days';
   return n;
 end $$;
-revoke all on function staging.event_links_dispatch(), staging.event_links_collect() from public, anon, authenticated;
+revoke all on function staging.event_links_dispatch(integer), staging.event_links_collect() from public, anon, authenticated;
 
 -- Latest result per upcoming event, problems only.
 create or replace view staging.event_link_problems as

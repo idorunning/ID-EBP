@@ -98,7 +98,9 @@ const EXPLORE={
 // One event as an iCalendar file (RFC 5545): an all-day entry from the first to the
 // last day, so it shows on the right days in every time zone.
 const icsText=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
-const icsFold=line=>{const out=[];let rest=line;while(new TextEncoder().encode(rest).length>74){let cut=74;while(new TextEncoder().encode(rest.slice(0,cut)).length>74)cut--;out.push(rest.slice(0,cut));rest=' '+rest.slice(cut);}out.push(rest);return out.join('\r\n');};
+// Lines longer than 75 octets are folded (RFC 5545 3.1), counting whole code points so
+// that a multi-byte character or a surrogate pair is never split.
+const icsFold=line=>{const enc=new TextEncoder(),out=[];let cur='',size=0,limit=75;for(const ch of line){const n=enc.encode(ch).length;if(size+n>limit){out.push(cur);cur=' ';size=1;limit=75;}cur+=ch;size+=n;}out.push(cur);return out.join('\r\n');};
 const icsDate=d=>String(d).slice(0,10).replaceAll('-','');
 const icsNextDay=d=>{const t=new Date(String(d).slice(0,10)+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10).replaceAll('-','');};
 export function eventIcs(e,now=new Date()){
