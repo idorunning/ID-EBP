@@ -38,7 +38,7 @@ export const BLOG_POSTS=[
 <p>One rule: introductions are personal and posts are public. No cold emails and no contact lists.</p>
 <h2>Technical volunteers</h2>
 <p>I would also like help with the website itself: web developers, database specialists, security testers, accessibility and design specialists, search people, research librarians and anyone with data protection experience.</p>
-<p>The code is <a href="${REPO}" target="_blank" rel="noopener noreferrer">public on GitHub</a>. Changes come in as pull requests and are reviewed before they go live, and volunteers do not get access to the live database or anyone’s account by default. Advice is as welcome as code. If you look at the database design and wince, tell me why.</p>
+<p>The code is <a href="${REPO}" target="_blank" rel="noopener noreferrer">public on GitHub</a>. Changes come in as pull requests and are reviewed before they go live, and volunteers do not get access to the live database or anyone’s account by default. Advice is as welcome as code. If you can see a better way to design the database or the site, I would like to hear it.</p>
 <h2>What still needs building</h2>
 <p>Some basics are in place: who <a href="/ownership">owns and runs the site</a>, a <a href="/privacy">privacy notice</a>, <a href="/terms">terms of use</a> and a <a href="/listing-policy">listing and contact policy</a>. Still to do: a page explaining how AI is used, a clear statement of what gets listed and why, a “report a problem” link on every record, an accessibility statement, a page for website owners about the tools that check links, open data with a proper licence, and a security contact.</p>
 <p>I want those done before I ask a university or a force to link to the site.</p>
