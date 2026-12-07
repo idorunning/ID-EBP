@@ -230,7 +230,20 @@ export async function handleApi(request,env={},context={}){
       const displayName=String(body.displayName||'').trim();if(displayName.length<1||displayName.length>120)fail(400,'invalid_details','Enter your name (up to 120 characters).');
       await mailboxChecks(address);
       let delivery;
-      try{delivery={email:address,link:actionLink(await upstream('/auth/v1/admin/generate_link',{type:'signup',email:address,password,data:{display_name:displayName}},{service:true}),'/confirm-email'),purpose:'confirm'};}
+      try{
+        const generated=await upstream('/auth/v1/admin/generate_link',{type:'signup',email:address,password,data:{display_name:displayName}},{service:true});
+        // If this address already had an unconfirmed account (someone else may have
+        // registered it first), Auth can keep that earlier password. Install this
+        // registrant's password before the confirmation link is sent, so whoever
+        // pre-registered an address cannot sign in once its owner confirms it.
+        const accountId=generated.id||generated.user?.id;
+        if(typeof accountId!=='string'||!/^[0-9a-f-]{36}$/i.test(accountId))fail(503,'auth_email_unavailable','Account emails are temporarily unavailable.');
+        await upstream('/auth/v1/admin/users/'+encodeURIComponent(accountId),{password,user_metadata:{display_name:displayName}},{service:true,method:'PUT'});
+        // Generate the link again after the password change, so the emailed link is
+        // always the newest one for this account. No email is sent by either call.
+        const fresh=await upstream('/auth/v1/admin/generate_link',{type:'signup',email:address,password,data:{display_name:displayName}},{service:true});
+        delivery={email:address,link:actionLink(fresh,'/confirm-email'),purpose:'confirm'};
+      }
       catch(error){
         if(!(error instanceof ApiError)||error.code!=='email_exists')throw error;
         // Say the same thing either way; the mailbox owner learns the account exists.
@@ -367,6 +380,18 @@ export async function handleApi(request,env={},context={}){
     if(path==='/api/auth/password-change'&&method==='POST'){
       const body=await jsonBody(request);
       if(typeof body.password!=='string'||body.password.length<12||body.password.length>128)fail(400,'invalid_details','Use a password of at least 12 characters.');
+      // Outside a password-reset session (opened by an emailed link within the last
+      // 15 minutes), the current password must be proved, so someone at an unlocked
+      // signed-in device cannot quietly take over the account.
+      if(!((current.recoveryUntil||0)>Date.now())){
+        if(typeof body.currentPassword!=='string'||!body.currentPassword||body.currentPassword.length>200)fail(400,'current_password_incorrect','Your current password is incorrect.');
+        await rate('password-email',String(actor.email||'').toLowerCase(),8,600);
+        let proof;
+        try{proof=await upstream('/auth/v1/token?grant_type=password',{email:actor.email,password:body.currentPassword});}
+        catch(error){if(error instanceof ApiError&&error.code==='invalid_credentials')fail(400,'current_password_incorrect','Your current password is incorrect.');throw error;}
+        // The check opens a second Auth session; end it straight away.
+        if(typeof proof?.access_token==='string')try{await upstream('/auth/v1/logout?scope=local',undefined,{token:proof.access_token});}catch{/* It expires on its own. */}
+      }
       await upstream('/auth/v1/user',{password:body.password},{token:current.access,method:'PUT'});
       await rpc('password_changed',{},actor);current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));user=null;const after=await sessionAfterWrite();return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true});
     }
