@@ -80,3 +80,28 @@ export async function authorisedResearchIndex(request,env){
  const hashes=await Promise.all([supplied,'Bearer '+env.RESEARCH_INDEX_TOKEN].map(t=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))));
  const a=new Uint8Array(hashes[0]),b=new Uint8Array(hashes[1]);return a.reduce((d,v,i)=>d|(v^b[i]),0)===0;
 }
+// Explore pages: read-only public functions, one per page. Inputs are validated here
+// and again by the database functions.
+const EXPLORE={
+ practice:p=>({rpc:'explore_practice',body:{p_stage:['field-tested','adopted','scaled','policy'].includes(p.get('stage'))?p.get('stage'):'',p_country:/^[A-Za-z]{2}$/.test(p.get('country')||'')?p.get('country').toUpperCase():''}}),
+ discussed:()=>({rpc:'explore_discussed',body:{p_limit:40}}),
+ practitioner:p=>({rpc:'explore_practitioner',body:{p_page:Math.max(1,Math.min(500,parseInt(p.get('page'),10)||1)),p_q:(p.get('q')||'').slice(0,100)}}),
+ news:p=>({rpc:'explore_news',body:{p_weeks:Math.max(1,Math.min(52,parseInt(p.get('weeks'),10)||8)),p_language:/^[a-z]{2}$/.test(p.get('language')||'')?p.get('language'):''}}),
+ trials:()=>({rpc:'explore_trials',body:{}}),
+ events:()=>({rpc:'explore_events',body:{}}),
+ gaps:()=>({rpc:'explore_gaps',body:{}}),
+ countries:()=>({rpc:'explore_countries',body:{}}),
+ country:p=>/^[A-Za-z]{2}$/.test(p.get('code')||'')?{rpc:'explore_country',body:{p_code:p.get('code').toUpperCase()}}:null
+};
+export async function handleExplore(request,security={}){
+ const u=new URL(request.url),name=u.pathname.slice('/api/explore/'.length);
+ if(!['GET','HEAD'].includes(request.method))return Response.json({error:'Read-only endpoint'},{status:405,headers:{...security,Allow:'GET, HEAD'}});
+ const plan=Object.hasOwn(EXPLORE,name)?EXPLORE[name](u.searchParams):null;
+ if(!plan)return Response.json({error:'Not found'},{status:404,headers:{...security,'Cache-Control':'no-store'}});
+ try{
+  const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+plan.rpc,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(12000)});
+  if(!reply.ok)throw Error('Catalogue unavailable');
+  const text=await reply.text();
+  return new Response(request.method==='HEAD'?null:text,{headers:{...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=300'}});
+ }catch{return Response.json({error:'This list is temporarily unavailable. Please try again.'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
+}
