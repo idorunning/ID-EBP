@@ -187,6 +187,9 @@ export function bindExplore(path,params,ctx){
  const q=new URLSearchParams();
  if(path==='/in-practice'){if(params.get('stage'))q.set('stage',params.get('stage'));void fill('practice','practice?'+q,practiceList);}
  if(path==='/widely-discussed')void fill('discussed','discussed',discussedList);
+ // The site's security policy blocks native form submission, so search navigates here.
+ const searchForm=document.querySelector('.explore-search');
+ if(searchForm)searchForm.addEventListener('submit',event=>{event.preventDefault();const value=String(new FormData(searchForm).get('q')||'').trim().slice(0,100);location.href=searchForm.getAttribute('action')+(value?'?'+new URLSearchParams({q:value}):'');});
  if(path==='/practitioner-research'){for(const k of ['q','page'])if(params.get(k))q.set(k,params.get(k));void fill('practitioner','practitioner?'+q,d=>practitionerList(d,params));}
  if(path==='/news')void fill('news','news',newsList);
  if(path==='/trials')void fill('trials','trials',trialsList);

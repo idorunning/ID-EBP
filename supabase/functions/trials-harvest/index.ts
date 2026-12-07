@@ -102,11 +102,11 @@ Deno.serve(async (req) => {
     }
     // A study that has left the open statuses has reported or stopped: take it off the page.
     // Only after reading every page, and only rows this harvester added.
-    if (ct.length && complete) {
+    if (complete) {
       const ids = ct.map((r) => r.registry_id);
-      const gone = await sql`delete from public.trials where registry = 'ClinicalTrials.gov' and added_by = 'harvester' and not (registry_id = any(${ids})) returning registry_id`;
+      const gone = await sql`delete from public.trials where registry = 'ClinicalTrials.gov' and added_by = 'harvester' and not (registry_id = any(${ids}::text[])) returning registry_id`;
       result.clinicaltrials = { listed: ct.length, removed: gone.length };
-    } else result.clinicaltrials = { listed: 0 };
+    } else result.clinicaltrials = { listed: ct.length, removed: 0, note: "more than 10 pages; nothing removed" };
   } catch (e) { result.clinicaltrials = { error: String(e).slice(0, 200) }; }
 
   try {
