@@ -40,3 +40,4 @@
 .auth-icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#eef1f5;color:#2b3240;margin-bottom:.6rem}.auth-icon svg{width:22px;height:22px}
 .auth-working{margin:0;font-weight:600}
 @media(max-width:620px){.auth-single{max-width:none}.auth-card{padding:1.3rem 1.1rem 1.1rem}}
+.member-human-check{max-width:min(25rem,calc(100vw - 2rem));padding:1.5rem;border:1px solid #d7d4d0;border-radius:.6rem;background:#fff;color:#20242b}.member-human-check::backdrop{background:#20242b99}.member-human-check h2{font-size:1.2rem;margin-top:0}.member-human-check [data-human-widget]{margin:1rem 0;min-height:65px}

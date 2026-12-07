@@ -8,18 +8,18 @@ const id='10000000-0000-4000-8000-000000000001',sid='20000000-0000-4000-8000-000
 const jwt=aal=>['fixture',btoa(JSON.stringify({sub:id,session_id:sid,aal})), 'signature-validated-by-the-auth-fixture'].join('.');
 const user={id,email:'researcher@university.test',email_confirmed_at:'2026-10-14T00:00:00Z',user_metadata:{display_name:'Researcher',admin:true},factors:[]};
 function fixture(options={}){
-  const calls=[];let claimSaved=false;
+  const calls=[];let claimSaved=false,linkCount=0;
   const fetch=async(address,request)=>{
     const url=new URL(address),body=request.body?JSON.parse(request.body):null;calls.push({url:url.pathname,query:url.search,body,headers:request.headers});
     const data=(value,status=200)=>Response.json(value,{status});
     if(options.outage?.down)throw Error('Simulated network outage');
-    if(url.pathname==='/auth/v1/admin/generate_link'){if(options.unknownAccount)return data({message:'User not found'},404);if(options.existingAccount&&body.type==='signup')return data({code:422,error_code:'email_exists',msg:'A user with this email address has already been registered'},422);if(options.weakPassword&&body.type==='signup')return data({code:422,error_code:'weak_password'},422);return data({email_otp:'123456',hashed_token:'a'.repeat(56),verification_type:body.type});}
+    if(url.pathname==='/auth/v1/admin/generate_link'){if(options.unknownAccount)return data({message:'User not found'},404);if(options.existingAccount&&body.type==='signup')return data({code:422,error_code:'email_exists',msg:'A user with this email address has already been registered'},422);if(options.weakPassword&&body.type==='signup')return data({code:422,error_code:'weak_password'},422);linkCount++;return data({id,email:user.email,email_otp:'123456',hashed_token:options.distinctLinks?String(linkCount).repeat(56):'a'.repeat(56),verification_type:body.type});}
     if(url.pathname==='/auth/v1/admin/users/'+id)return data({...user,email:body.email});
     if(url.pathname==='/auth/v1/recover')return data({});
     if(url.pathname==='/auth/v1/user'&&request.method==='PUT')return data(user);
     if(url.pathname==='/auth/v1/otp')return options.otpError?data({message:'User not found'},400):data({});
     if(url.pathname==='/auth/v1/verify'&&body.token_hash&&body.token_hash!=='a'.repeat(56))return data({code:403,error_code:'otp_expired'},403);
-    if(url.pathname==='/auth/v1/token'&&url.search.includes('grant_type=password')&&options.wrongPassword)return data({code:400,error_code:'invalid_credentials'},400);
+    if(url.pathname==='/auth/v1/token'&&url.search.includes('grant_type=password')&&(options.wrongPassword||options.passwordCheck?.wrong))return data({code:400,error_code:'invalid_credentials'},400);
     if(url.pathname==='/auth/v1/token'&&url.search.includes('grant_type=password')&&options.unconfirmedLogin)return data({code:400,error_code:'email_not_confirmed'},400);
     if(url.pathname==='/auth/v1/verify'||url.pathname==='/auth/v1/token')return data({access_token:jwt('aal1'),refresh_token:'private-refresh-token',expires_in:options.shortExpiry?1:3600,user:options.proofEmail&&url.pathname==='/auth/v1/verify'?{...user,email:body.email}:user});
     if(url.pathname==='/auth/v1/user')return data(options.unconfirmed?{...user,email_confirmed_at:null}:user);
@@ -212,4 +212,31 @@ test('sign-out clears the session on this device even when the account service i
   const logout=await f.call('/api/auth/logout',{});
   assert.equal(logout.response.status,200);assert.equal(logout.result.user,null);assert.equal(f.jar.has('__Host-idebp_session'),false);
   const again=await f.call('/api/auth/logout',{});assert.equal(again.response.status,200);
+});
+test('registering installs this registrant’s password before the confirmation link is sent, so a pre-registered account cannot be taken over',async()=>{
+  const f=fixture({distinctLinks:true}),active={...env,AUTH_MAIL_TRANSPORT:'worker'};
+  const r=await f.call('/api/auth/register',{email:user.email,password:'the rightful owner password',displayName:'Owner'},{env:active});
+  assert.equal(r.response.status,200);
+  const order=f.calls.filter(c=>c.url==='/auth/v1/admin/generate_link'||c.url==='/auth/v1/admin/users/'+id).map(c=>c.url==='/auth/v1/admin/generate_link'?'link':'password');
+  assert.deepEqual(order,['link','password','link']);
+  const put=f.calls.find(c=>c.url==='/auth/v1/admin/users/'+id);
+  assert.equal(put.body.password,'the rightful owner password');assert.equal(put.body.user_metadata.display_name,'Owner');
+  // The emailed link is the one generated after the password change.
+  assert.match(r.result.internalDelivery.link,/#token=2{56}&type=signup$/);
+});
+test('changing a password in a normal session needs the current password; a reset-link session does not',async()=>{
+  const passwordCheck={wrong:false},f=fixture({passwordCheck});
+  await f.signIn();
+  const changes=()=>f.calls.filter(c=>c.url==='/auth/v1/user'&&c.body?.password).length;
+  let r=await f.call('/api/auth/password-change',{password:'a-long-new-password'});
+  assert.equal(r.response.status,400);assert.equal(r.result.error.code,'current_password_incorrect');assert.equal(changes(),0);
+  passwordCheck.wrong=true;
+  r=await f.call('/api/auth/password-change',{password:'a-long-new-password',currentPassword:'not my password'});
+  assert.equal(r.response.status,400);assert.equal(r.result.error.code,'current_password_incorrect');assert.equal(changes(),0);
+  passwordCheck.wrong=false;const before=f.calls.length;
+  r=await f.call('/api/auth/password-change',{password:'a-long-new-password',currentPassword:'a fixture password value'});
+  assert.equal(r.response.status,200);assert.equal(changes(),1);
+  const proof=f.calls.slice(before).find(c=>c.url==='/auth/v1/token'&&c.query.includes('grant_type=password'));
+  assert.equal(proof.body.email,user.email);
+  assert.ok(f.calls.slice(before).some(c=>c.url==='/auth/v1/logout'),'the extra session opened by the check is ended');
 });

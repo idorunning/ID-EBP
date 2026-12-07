@@ -5,11 +5,28 @@ import {handleApi} from '../backend/api.mjs';
 import {publicDocument,catalogueFromCommunity,sitemap} from '../backend/seo.mjs';
 import {CATALOGUE} from './catalogue.generated.mjs';
 
-// Each request reads the published catalogue itself. Workers cannot share an
-// in-flight promise between requests: once the request that created it ends,
-// every other request awaiting it fails ("can never settle"), which served 503s
-// to overlapping visitors and crawlers. No published record is retained.
-function readCommunity(env){
+// The published catalogue is public and changes rarely, so pages reuse a copy for
+// up to COMMUNITY_CACHE_SECONDS from this data centre's Cloudflare cache instead of
+// each page view calling the database. Only the public payload is cached: no
+// cookie, member data or request detail is ever stored. Workers cannot share an
+// in-flight promise between requests (it fails "can never settle"), so a cache
+// miss still reads directly.
+const COMMUNITY_CACHE_SECONDS=30;
+const COMMUNITY_CACHE_KEY='https://community-cache.id-ebp.internal/v1';
+async function readCommunity(env,context){
+ const cache=globalThis.caches?.default;
+ if(cache){
+  try{const hit=await cache.match(COMMUNITY_CACHE_KEY);if(hit){const data=await hit.json();if(data?.sources&&typeof data.sources==='object')return data;}}
+  catch{/* A cache fault falls back to a direct read. */}
+ }
+ const data=await readCommunityDirect(env);
+ if(cache){
+  const store=cache.put(COMMUNITY_CACHE_KEY,new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json','Cache-Control':`public, max-age=${COMMUNITY_CACHE_SECONDS}`}})).catch(()=>{});
+  if(context?.waitUntil)context.waitUntil(store);else await store;
+ }
+ return data;
+}
+function readCommunityDirect(env){
  return timedOperation(async signal=>{
   const endpoint=directoryEndpoint(env.DIRECTORY_API_URL);
   if(!env.DIRECTORY_PROXY_SECRET)throw Error('Account service proxy is not configured');
@@ -19,6 +36,28 @@ function readCommunity(env){
   if(!data||typeof data!=='object'||Array.isArray(data)||!data.sources||typeof data.sources!=='object'||Array.isArray(data.sources))throw Error('Invalid directory response');
   return data;
  },10000);
+}
+// Requests that send an email must pass Cloudflare Turnstile first, so nobody can
+// use up the daily email allowance with automated requests. The token is checked
+// here, before the request reaches the account service, and never forwarded.
+const HUMAN_CHECK_ROUTE=path=>path==='/api/auth/register'||path==='/api/auth/request'||path==='/api/account/verification'||/^\/api\/sources\/[a-z0-9-]+\/claim-code$/.test(path);
+async function verifyEmailRequest(request,env){
+ const path=new URL(request.url).pathname;
+ if(env.AUTH_HUMAN_CHECK_REQUIRED!=='true'||request.method!=='POST'||!HUMAN_CHECK_ROUTE(path))return null;
+ const error=(status,code,message)=>Response.json({error:{code,message}},{status});
+ if(request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return error(403,'origin_denied','Submit changes from this website.');
+ if(!env.TURNSTILE_SECRET||!env.TURNSTILE_SITE_KEY)return error(503,'auth_email_unavailable','Account emails are temporarily unavailable.');
+ const token=request.headers.get('X-IDEBP-Human-Token');
+ if(!token||token.length>2048)return error(400,'human_check_failed','Complete the quick check and try again.');
+ try{
+  const data=await timedOperation(async signal=>{
+   const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:token,remoteip:request.headers.get('CF-Connecting-IP')||undefined}),signal});
+   if(!response.ok){await response.body?.cancel();throw Error('Turnstile unavailable');}
+   return JSON.parse(new TextDecoder().decode(await boundedBody(response,8192,signal)));
+  },8000);
+  if(data?.success!==true||data.hostname!==new URL(request.url).hostname||data.action!=='auth_email')return error(400,'human_check_failed','Complete the quick check and try again.');
+  return null;
+ }catch{return error(503,'auth_email_unavailable','Account emails are temporarily unavailable.');}
 }
 // Record Cloudflare Email Routing provider acceptance separately from code
 // generation. Provider acceptance is not proof of inbox delivery.
@@ -41,6 +80,8 @@ async function processApiResponse(response,request,env,signal,context){
  // at the public boundary for both the proxied and direct backend paths.
  const data=JSON.parse(new TextDecoder().decode(await boundedBody(response,4194304,signal)));
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid account response');
+ // Tell the browser whether email requests need the Turnstile check, and which site key to use.
+ if(new URL(request.url).pathname==='/api/status'&&response.ok)data.humanCheck={required:env.AUTH_HUMAN_CHECK_REQUIRED==='true',sitekey:env.TURNSTILE_SITE_KEY||null};
  if(Object.hasOwn(data,'internalDelivery')){
   const delivery=data.internalDelivery;delete data.internalDelivery;
   const path=new URL(request.url).pathname;
@@ -96,7 +137,7 @@ export default {
       'Referrer-Policy':'strict-origin-when-cross-origin',
       'X-Frame-Options':'DENY',
       'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
-      'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+      'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
       'X-Robots-Tag':'noindex, nofollow',
     };
     // Keep the purchased domain canonical; leave the workers.dev preview usable.
@@ -113,14 +154,16 @@ export default {
     }
     if(url.pathname.startsWith('/api/internal/'))return new Response('Not found',{status:404,headers:{...security,'Cache-Control':'no-store'}});
     if(url.pathname.startsWith('/api/')){
+      const denied=await verifyEmailRequest(request,env);
+      if(denied){const headers=new Headers(denied.headers);for(const [name,value] of Object.entries(security))headers.set(name,value);headers.set('Cache-Control','no-store');return new Response(denied.body,{status:denied.status,headers});}
       try{
         let response;
         if(env.DIRECTORY_API_URL){
-          if(url.pathname==='/api/community'&&request.method==='GET')response=Response.json(await readCommunity(env));
+          if(url.pathname==='/api/community'&&request.method==='GET')response=Response.json(await readCommunity(env,context));
           else response=await timedOperation(async signal=>{
             const endpoint=directoryEndpoint(env.DIRECTORY_API_URL);
             if(!env.DIRECTORY_PROXY_SECRET)throw Error('Account service proxy is not configured');
-            const headers=new Headers(request.headers);headers.delete('Host');headers.delete('Authorization');headers.delete('X-IDEBP-Internal');
+            const headers=new Headers(request.headers);headers.delete('Host');headers.delete('Authorization');headers.delete('X-IDEBP-Internal');headers.delete('X-IDEBP-Human-Token');
             headers.set('X-IDEBP-Mail-Ready',env.AUTH_EMAIL_ENABLED==='true'&&env.EMAIL?'true':'false');
             headers.set('X-IDEBP-Proxy-Key',env.DIRECTORY_PROXY_SECRET);
             headers.set('X-IDEBP-Client-IP',request.headers.get('CF-Connecting-IP')||'unknown');
@@ -164,7 +207,7 @@ export default {
     if(documentRoute||mediaMatch){
       let community=null;
       if(env.DIRECTORY_API_URL){
-        try{community=await readCommunity(env);}
+        try{community=await readCommunity(env,context);}
         catch(error){console.error('directory_read_failed',error.name,error.message);return new Response('The directory is temporarily unavailable. Please try again shortly.',{status:503,headers:{...security,'Retry-After':'60'}});}
       }
       if(mediaMatch){const response=await serveSourceMedia(mediaMatch[1],mediaMatch[2],community);const headers=new Headers(response.headers);for(const [name,value] of Object.entries(security))if(!headers.has(name))headers.set(name,value);return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});}
