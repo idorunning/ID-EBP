@@ -47,15 +47,31 @@ async function processApiResponse(response,request,env,signal,context){
  if(Object.hasOwn(data,'internalDelivery')){
   const delivery=data.internalDelivery;delete data.internalDelivery;
   const path=new URL(request.url).pathname;
-  const deliveryRoute=path==='/api/auth/request'||path==='/api/account/verification'||/^\/api\/sources\/[a-z0-9-]+\/claim-code$/.test(path);
+  const deliveryRoute=path==='/api/auth/request'||path==='/api/auth/register'||path==='/api/account/verification'||/^\/api\/sources\/[a-z0-9-]+\/claim-code$/.test(path);
   if(response.ok&&request.method==='POST'&&deliveryRoute){
-   const {email,code,purpose}=delivery||{};
-   if(env.AUTH_EMAIL_ENABLED!=='true'||!env.EMAIL||typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof code!=='string'||!/^\d{6,10}$/.test(code))throw Error('Mail unavailable');
-   const reset=purpose==='reset',claim=purpose==='claim',account=purpose==='account',label=account?'account verification':reset?'password-reset':claim?'source claim':'verification';
-   const instruction=account?'Return to your account settings on id-ebp.org and enter this code for the action you requested.':reset?'Return to the password-reset screen to choose a new password.':claim?'Return to your claim form on id-ebp.org and enter this code, then press Send claim.':'Enter it on id-ebp.org to sign in.';
+   const {email,code,link,purpose}=delivery||{};
+   // Sign-up and password emails carry a single-use link to this site only.
+   const validLink=typeof link==='string'&&link.length<=700&&/^https:\/\/(www\.id-ebp\.org|idebp-preview\.[a-z0-9-]+\.workers\.dev)\/(confirm-email|reset-password)#token=[A-Za-z0-9_-]{20,200}&type=(signup|recovery|magiclink|email)$/.test(link);
+   if(env.AUTH_EMAIL_ENABLED!=='true'||!env.EMAIL||typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!(validLink||(typeof code==='string'&&/^\d{6,10}$/.test(code))))throw Error('Mail unavailable');
    const audit=accepted=>{const report=recordMailOutcome(env,purpose,accepted);if(context?.waitUntil)context.waitUntil(report);else void report;};
+   let message;
+   if(validLink){
+    const safe=link.replace(/&/g,'&amp;');
+    const kinds={
+     confirm:['Confirm your ID-EBP account','Confirm your email address to finish creating your ID-EBP account.','Confirm my email address'],
+     reset:['Reset your ID-EBP password','We received a request to reset the password for your ID-EBP account.','Choose a new password'],
+     existing:['You already have an ID-EBP account','Someone tried to create a new ID-EBP account with this email address. You already have an account, so no new one was created. If you have forgotten your password, you can choose a new one.','Choose a new password']
+    };
+    const [subject,intro,action]=kinds[purpose]||kinds.reset;
+    const note='This link works once and expires within an hour. If you did not ask for this, ignore this email and nothing will change.';
+    message={subject,text:`${intro}\n\n${action}: ${link}\n\n${note}\n\nID-EBP, a Thinking About Policing project`,html:`<p>${intro}</p><p><a href="${safe}" style="display:inline-block;background:#2b3240;color:#ffffff;padding:12px 18px;border-radius:3px;text-decoration:none;font-weight:600">${action}</a></p><p style="font-size:13px;color:#555555">If the button does not work, copy this address into your browser:<br>${safe}</p><p style="font-size:13px;color:#555555">${note}</p><p style="font-size:13px;color:#555555">ID-EBP, a Thinking About Policing project</p>`};
+   }else{
+    const claim=purpose==='claim',account=purpose==='account',label=account?'account verification':claim?'source claim':'verification';
+    const instruction=account?'Return to your account settings on id-ebp.org and enter this code for the action you requested.':claim?'Return to your claim form on id-ebp.org and enter this code, then press Send claim.':'Enter it on id-ebp.org.';
+    message={subject:`Your ID-EBP ${label} code`,text:`Your ID-EBP ${label} code is ${code}. ${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.`,html:`<p>Your ID-EBP ${label} code is:</p><h2>${code}</h2><p>${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.</p>`};
+   }
    try {
-   await timedOperation(()=>env.EMAIL.send({to:email,from:{email:'sign-in@auth.id-ebp.org',name:'ID-EBP'},subject:`Your ID-EBP ${label} code`,text:`Your ID-EBP ${label} code is ${code}. ${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.`,html:`<p>Your ID-EBP ${label} code is:</p><h2>${code}</h2><p>${instruction} This code expires in 10 minutes. Do not share it. If you did not request it, ignore this email.</p>`}));
+   await timedOperation(()=>env.EMAIL.send({to:email,from:{email:'sign-in@auth.id-ebp.org',name:'ID-EBP'},...message}));
     audit(true);
    } catch(error) {
     audit(false);

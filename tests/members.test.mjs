@@ -91,9 +91,12 @@ test('an expired session still lets the member request a fresh sign-in code',asy
   assert.doesNotMatch(html,/Account activation required/);
 });
 
-test('password recovery has an email-code screen and no authenticator controls',()=>{
- const page=renderMemberPage({path:'/reset-password',lang:'en'});assert.match(page,/Send password-reset email/);assert.doesNotMatch(page,/authenticator|enrol-mfa|member-form="mfa"/i);
+test('sign-in is email and password only, ready for password managers, with an emailed reset link',()=>{
+ const page=renderMemberPage({path:'/reset-password',lang:'en'});assert.match(page,/Email me a reset link/);assert.doesNotMatch(page,/authenticator|enrol-mfa|member-form="mfa"|one-time-code/i);
  const login=renderMemberPage({path:'/login',lang:'en'});assert.match(login,/href="\/reset-password"/);
+ assert.match(login,/<form data-member-form="password"/);assert.match(login,/name="email" type="email" autocomplete="username"/);assert.match(login,/name="password" type="password" autocomplete="current-password"/);assert.match(login,/type="checkbox" name="remember"/);
+ assert.doesNotMatch(login,/sign-in code|one-time-code|data-member-form="request"|data-member-form="verify"/i);
+ const register=renderMemberPage({path:'/register',lang:'en'});assert.match(register,/data-member-form="register"/);assert.match(register,/autocomplete="new-password" minlength="12"/);assert.match(register,/autocomplete="name"/);
 });
 
 test('claim form requires only source, email and code, with no required supporting text',()=>{

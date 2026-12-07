@@ -184,12 +184,15 @@ test('member collaboration authorisation, review and rating integrity',async t=>
     await assert.rejects(rpc('review_status',{kind:'claim',id:'00000000-0000-4000-8000-000000000000'}),{code:'42501'});
   });
   await t.test('extended source changes stay private until scoped review and preserve core revision integrity',async()=>{
-    const profile={name:'University research',about:'A reviewed source description with public professional information.',publisher:'University',topics:[],methods:[],contentTypes:['Original research'],url:'https://university.test/new',country:'FR',languages:['fr','en'],publicDetails:{contactName:'Public editor',contactEmail:'public@university.test',social:['https://social.test/profile'],logoUrl:'https://university.test/logo.png',portraitUrl:'https://university.test/person.jpg',portraitSourceUrl:'https://university.test/team',imagePermission:true}};
+    const profile={name:'University research',about:'A reviewed source description with public professional information.',publisher:'University',topics:[],methods:[],contentTypes:['Original research'],url:'https://university.test/new',country:'FR',languages:['fr','en'],publicDetails:{contactName:'Public editor',contactEmail:'public@university.test',social:['https://social.test/profile'],vendorLinks:['https://shop.university.test/books'],logoUrl:'https://university.test/logo.png',portraitUrl:'https://university.test/person.jpg',portraitSourceUrl:'https://university.test/team',imagePermission:true}};
     await assert.rejects(rpc('edit_profile',{slug:'university-fixture',profile}),{code:'42501'});
     const edited=await rpc('edit_profile',{slug:'university-fixture',profile},'owner');assert.ok(edited.revisionId);
     let live=(await rpc('community',{},null)).sources['university-fixture'].profile;assert.notEqual(live.country,'FR');assert.equal(live.publicDetails.contactEmail,undefined);
     await rpc('moderate',{kind:'revision',id:edited.revisionId,decision:'approve',reason:'Public fields and permission independently checked'},'admin');
     live=(await rpc('community',{},null)).sources['university-fixture'].profile;assert.equal(live.country,'FR');assert.equal(live.url,profile.url);assert.deepEqual(live.languages,['fr','en']);assert.equal(live.publicDetails.contactEmail,'public@university.test');assert.equal(live.publicDetails.summaryGenerated,false);
+    const stamp=live.publicDetails.ownerVerified;assert.ok(stamp?.at,'owner-approved contacts are stamped as verified');
+    assert.equal(stamp.contactEmail,'public@university.test');assert.equal(stamp.website,profile.url);assert.deepEqual(stamp.vendorLinks,['https://shop.university.test/books']);assert.deepEqual(stamp.social,['https://social.test/profile']);
+    await assert.rejects(rpc('edit_profile',{slug:'university-fixture',profile:{...profile,publicDetails:{...profile.publicDetails,vendorLinks:['http://insecure.test']}}},'owner'),{code:'22023'});
     assert.equal((await rpc('review_status',{kind:'revision',id:edited.revisionId},'admin')).state,'applied');
     await assert.rejects(rpc('edit_profile',{slug:'university-fixture',profile:{...profile,publicDetails:{logoUrl:'https://university.test/logo.png',imagePermission:false}}},'owner'),{code:'22023'});
   });

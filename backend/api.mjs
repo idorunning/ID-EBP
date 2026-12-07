@@ -12,7 +12,13 @@ function cookies(request){return Object.fromEntries((request.headers.get('Cookie
 async function key(secret){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',encoder.encode('ID-EBP session v1\0'+secret)),{name:'AES-GCM'},false,['encrypt','decrypt']);}
 async function seal(data,secret){const iv=crypto.getRandomValues(new Uint8Array(12));const value=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(secret),encoder.encode(JSON.stringify(data)));return b64(iv)+'.'+b64(new Uint8Array(value));}
 async function open(value,secret){try{if(!value||value.length>7000)return null;const [iv,body]=value.split('.');const data=JSON.parse(decoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},await key(secret),unb64(body))));return data.until>Date.now()?data:null;}catch{return null;}}
-function cookie(name,value,age=604800){return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;}
+function cookie(name,value,age=604800){return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax`+(age===null?'':`; Max-Age=${age}`);}
+// Remembered sessions last 30 days; others end when the browser closes (and within 24 hours at most).
+const REMEMBER_SECONDS=2592000,BROWSER_SESSION_MS=86400000;
+const sessionAge=session=>session?.remember===true?REMEMBER_SECONDS:null;
+const LINK_ORIGINS=new Set(['https://www.id-ebp.org','https://idebp-preview.ntracey.workers.dev']);
+function linkOrigin(request){const origin=new URL(request.url).origin;return LINK_ORIGINS.has(origin)?origin:'https://www.id-ebp.org';}
+function strongPassword(value){if(typeof value!=='string'||value.length<12||value.length>128)fail(400,'weak_password','Use a password of 12 to 128 characters.');return value;}
 async function jsonBody(request){
   if(!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||''))fail(415,'json_required','Send a JSON request.');
   const reader=request.body?.getReader(),chunks=[];let size=0;
@@ -90,7 +96,15 @@ export async function handleApi(request,env={},context={}){
     try{response=await fetcher(config.base+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000)});}catch{fail(503,'service_unavailable','The account service is temporarily unavailable. Please try again.');}
     const data=await upstreamJson(response,{allowArray:path.startsWith('/rest/v1/research_submissions')||path.startsWith('/rest/v1/research_records')});
     if(!response.ok){
+      const authCode=String(data.error_code||data.code||'');
+      if(path==='/auth/v1/admin/generate_link'&&authCode==='weak_password')fail(400,'weak_password','Choose a stronger password that is not commonly used.');
+      if(path==='/auth/v1/admin/generate_link'&&['email_exists','user_already_exists'].includes(authCode))fail(409,'email_exists','This email address already has an account.');
       if(path==='/auth/v1/admin/generate_link'&&[400,404,422].includes(response.status))fail(400,'invalid_details','The account request could not be accepted.');
+      if(path.startsWith('/auth/v1/token?grant_type=password')&&[400,401,422].includes(response.status)){
+        if(authCode==='email_not_confirmed')fail(403,'email_not_confirmed','Confirm your email address using the link we sent, then sign in.');
+        fail(400,'invalid_credentials','The email address or password is incorrect.');
+      }
+      if(path==='/auth/v1/verify'&&[400,401,403,422].includes(response.status))fail(400,body?.token_hash?'invalid_link':'invalid_code',body?.token_hash?'This link is invalid or has expired. Request a new one.':'That code is invalid or has expired.');
       if(data.code==='42501'||response.status===403){
         const reason=String(data.message||'');
         const code=reason==='password_change_required'?reason:/suspend/i.test(reason)?'account_suspended':/ownership conflict|email changed/i.test(reason)?'ownership_conflict':/admin/i.test(reason)?'admin_required':/cannot rate.*own|representatives cannot rate/i.test(reason)?'own_source_rating':/manager|source owner|representative/i.test(reason)?'source_access_required':'forbidden';
@@ -100,7 +114,6 @@ export async function handleApi(request,env={},context={}){
       if(response.status===401)fail(401,'sign_in_required','Please sign in again.');
       if(data.code==='P0002')fail(404,'not_found','This source could not be found.');
       if(data.code==='23505')fail(409,'already_submitted','This contribution has already been submitted.');
-      if(path==='/auth/v1/verify'&&[400,422].includes(response.status))fail(400,'invalid_code','That code is invalid or has expired.');
       if(['23514','22023','22P02','23502'].includes(data.code)||response.status===400||response.status===422)fail(400,'invalid_details',path.startsWith('/auth/')?'The email or verification code could not be accepted.':'Check the submitted details and try again.');
       fail(503,'service_unavailable','The account service is temporarily unavailable. Please try again.');
     }
@@ -121,17 +134,18 @@ export async function handleApi(request,env={},context={}){
     const reserved=await rpc('reserve_auth_email',{limit:config.emailDailyLimit});
     if(reserved.allowed!==true)fail(503,'auth_email_unavailable','Email verification is temporarily unavailable.');
   }
-  async function writeSession(data){
+  async function writeSession(data,options={}){
     if(typeof data.access_token!=='string'||!data.access_token||typeof data.refresh_token!=='string'||!data.refresh_token)fail(503,'service_unavailable','The account service returned an incomplete session. Please try again.');
-    current={access:data.access_token,refresh:data.refresh_token,expires:Date.now()+(data.expires_in||3600)*1000,csrf:random(),until:Date.now()+604800000};
-    responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));
+    const remember=options.remember===true;
+    current={access:data.access_token,refresh:data.refresh_token,expires:Date.now()+(data.expires_in||3600)*1000,csrf:random(),remember,until:options.until??(Date.now()+(remember?REMEMBER_SECONDS*1000:BROWSER_SESSION_MS))};
+    responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));
   }
   async function authenticate(required=true){
     if(user)return user;
     current=current||await open(cookies(request)[SESSION_COOKIE],config.sessionSecret);
     if(!current){if(required)fail(401,'sign_in_required','Sign in to contribute.');return null;}
     if(current.expires<Date.now()+30000){
-      try{const refreshed=await upstream('/auth/v1/token?grant_type=refresh_token',{refresh_token:current.refresh});const oldCsrf=current.csrf,recoveryUntil=current.recoveryUntil;await writeSession(refreshed);current.csrf=oldCsrf;current.recoveryUntil=recoveryUntil;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));}catch(error){
+      try{const refreshed=await upstream('/auth/v1/token?grant_type=refresh_token',{refresh_token:current.refresh});const oldCsrf=current.csrf,recoveryUntil=current.recoveryUntil;await writeSession(refreshed,{remember:current.remember===true,until:current.until});current.csrf=oldCsrf;current.recoveryUntil=recoveryUntil;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));}catch(error){
         // A timeout, provider outage or temporary throttle is retryable. Only
         // discard a browser session when Auth rejects its credentials.
         if(error instanceof ApiError&&[400,401,403].includes(error.status))responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,'',0));
@@ -193,57 +207,68 @@ export async function handleApi(request,env={},context={}){
     }
     if(path==='/api/session'&&method==='GET')return reply(await sessionData());
     if(path==='/api/community'&&method==='GET')return reply(publicCommunity(await rpc('community')));
-    if(path==='/api/auth/request'&&method==='POST'){
-      if(!config.emailEnabled)fail(503,'auth_email_unavailable','Email sign-in is being connected. Please try again later.');
-      const body=await jsonBody(request), address=email(body.email),recovery=body.purpose==='reset';
+    // Email and password only. The emails we send carry a single-use link,
+    // never a sign-in code. The trusted Worker delivers the link and strips it
+    // from the browser reply.
+    const mailboxChecks=async address=>{
+      if(!config.emailEnabled||env.AUTH_MAIL_TRANSPORT!=='worker')fail(503,'auth_email_unavailable','Account emails are temporarily unavailable. Please try again later.');
       await rate('email-send-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.emailIpLimit,3600);
       await rate('otp-email',address,3,600);
       await emailDeliveryBudget();
-      const displayName=String(body.displayName||'').trim();if(displayName.length>120)fail(400,'invalid_details','Use a shorter display name.');
-      // Supabase issues the one-time code; the trusted Worker delivers it.
-      // This internal payload is consumed and stripped before the browser reply.
-      let delivery=null,otpType=recovery?'recovery':'email';
-      if(env.AUTH_MAIL_TRANSPORT==='worker') {
-        let generated;
-        try { generated=await upstream('/auth/v1/admin/generate_link',{type:recovery?'recovery':'magiclink',email:address},{service:true}); }
-        catch(error) {
-          if(error.status!==400)throw error;
-          if(!recovery&&body.createAccount===true){generated=await upstream('/auth/v1/admin/generate_link',{type:'signup',email:address,password:random()+random(),data:{display_name:displayName}},{service:true});otpType='signup';}
-        }
-        if(generated){const code=generated.email_otp||generated.properties?.email_otp;if(!/^\d{6,10}$/.test(code||''))fail(503,'auth_email_unavailable','Email sign-in is temporarily unavailable.');delivery={email:address,code,purpose:recovery?'reset':'signin'};otpType=recovery?'recovery':generated.verification_type||generated.properties?.verification_type||otpType;}
-      } else {
-        try{if(recovery)await upstream('/auth/v1/recover',{email:address});else await upstream('/auth/v1/otp',{email:address,create_user:body.createAccount===true,data:{display_name:displayName}});}catch(error){if(!(error instanceof ApiError)||error.status!==400)throw error;}
+    };
+    const actionLink=(generated,page)=>{
+      const token=generated.hashed_token||generated.properties?.hashed_token,type=generated.verification_type||generated.properties?.verification_type;
+      if(typeof token!=='string'||!/^[A-Za-z0-9_-]{20,200}$/.test(token)||!['signup','recovery','magiclink','email'].includes(type))fail(503,'auth_email_unavailable','Account emails are temporarily unavailable.');
+      return linkOrigin(request)+page+'#'+new URLSearchParams({token,type});
+    };
+    async function resetDelivery(address){
+      try{return {email:address,link:actionLink(await upstream('/auth/v1/admin/generate_link',{type:'recovery',email:address},{service:true}),'/reset-password'),purpose:'reset'};}
+      catch(error){if(error instanceof ApiError&&error.status===400)return null;throw error;}
+    }
+    if(path==='/api/auth/register'&&method==='POST'){
+      const body=await jsonBody(request),address=email(body.email),password=strongPassword(body.password);
+      const displayName=String(body.displayName||'').trim();if(displayName.length<1||displayName.length>120)fail(400,'invalid_details','Enter your name (up to 120 characters).');
+      await mailboxChecks(address);
+      let delivery;
+      try{delivery={email:address,link:actionLink(await upstream('/auth/v1/admin/generate_link',{type:'signup',email:address,password,data:{display_name:displayName}},{service:true}),'/confirm-email'),purpose:'confirm'};}
+      catch(error){
+        if(!(error instanceof ApiError)||error.code!=='email_exists')throw error;
+        // Say the same thing either way; the mailbox owner learns the account exists.
+        delivery=await resetDelivery(address);if(delivery)delivery.purpose='existing';
       }
-      responseHeaders.append('Set-Cookie',cookie(LOGIN_COOKIE,await seal({email:address,type:otpType,purpose:recovery?'reset':'signin',until:Date.now()+600000},config.sessionSecret),600));
-      if(body.createAccount===true&&!recovery)await recordFunnel('register_code_issued');
-      return reply({sent:true,message:recovery?'If this address has an account, a password-reset code is on its way. Check your email.':'If this address can sign in, a verification code is on its way. Check your email.',...(delivery?{internalDelivery:delivery}:{})});
+      await recordFunnel('register_code_issued');
+      return reply({sent:true,message:'Check your email for a link to confirm your address. The link expires in one hour.',...(delivery?{internalDelivery:delivery}:{})});
+    }
+    if(path==='/api/auth/request'&&method==='POST'){
+      const body=await jsonBody(request),address=email(body.email);
+      if(body.purpose!=='reset')fail(410,'code_sign_in_removed','Sign in with your email address and password.');
+      await mailboxChecks(address);
+      const delivery=await resetDelivery(address);
+      return reply({sent:true,message:'If this address has an account, a password-reset link is on its way. Check your email.',...(delivery?{internalDelivery:delivery}:{})});
+    }
+    if(path==='/api/auth/confirm'&&method==='POST'){
+      const body=await jsonBody(request);
+      if(typeof body.token!=='string'||!/^[A-Za-z0-9_-]{20,200}$/.test(body.token)||!['signup','recovery','magiclink','email'].includes(body.type))fail(400,'invalid_link','This link is invalid or has expired. Request a new one.');
+      await rate('mailbox-verify-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.verifyIpLimit,600);
+      const recovery=body.type==='recovery';
+      const data=await upstream('/auth/v1/verify',{type:body.type,token_hash:body.token});
+      if(!data.access_token||!data.refresh_token)fail(400,'invalid_link','This link is invalid or has expired. Request a new one.');
+      await writeSession(data,{remember:!recovery});user=null;
+      if(recovery){current.recoveryUntil=Date.now()+900000;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));}
+      const after=await sessionAfterWrite(data.user);
+      if(!recovery)await recordFunnel('signin_code_verified');
+      return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true,recovery});
     }
     if(path==='/api/auth/password'&&method==='POST'){
       const body=await jsonBody(request),address=email(body.email);
       await rate('password-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.passwordIpLimit,600);
       await rate('password-email',address,8,600);
-      if(typeof body.password!=='string'||body.password.length>200)fail(400,'invalid_details','Check your sign-in details.');
+      if(typeof body.password!=='string'||!body.password||body.password.length>200)fail(400,'invalid_credentials','The email address or password is incorrect.');
       const data=await upstream('/auth/v1/token?grant_type=password',{email:address,password:body.password});
-      if(!data.access_token||!data.refresh_token)fail(401,'sign_in_required','Check your sign-in details.');
-      await writeSession(data);user=null;const after=await sessionAfterWrite(data.user);return reply(after.session||{signedIn:true,sessionRefreshPending:true});
+      if(!data.access_token||!data.refresh_token)fail(400,'invalid_credentials','The email address or password is incorrect.');
+      await writeSession(data,{remember:body.remember===true});user=null;const after=await sessionAfterWrite(data.user);return reply(after.session||{signedIn:true,sessionRefreshPending:true});
     }
-    if(path==='/api/auth/verify'&&method==='POST'){
-      const body=await jsonBody(request),address=email(body.email),login=await open(cookies(request)[LOGIN_COOKIE],config.sessionSecret);
-      if(!login||login.email!==address)fail(400,'request_code_first','Request a new code from this browser first.');
-      if(typeof body.token!=='string'||!/^\d{6,10}$/.test(body.token))fail(400,'invalid_code','Enter the verification code from your email.');
-      await rate('mailbox-verify-ip',context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown',config.verifyIpLimit,600);
-      // The mailbox limit is shared with source-claim verification, so changing
-      // IP addresses or switching forms cannot multiply guesses for one code.
-      await rate('mailbox-verify',address,10,600);
-      const data=await upstream('/auth/v1/verify',{type:login.type||'email',email:address,token:body.token});
-      if(!data.access_token||!data.refresh_token)fail(401,'invalid_code','Request a new verification code.');
-      await writeSession(data);user=null;
-      if(login.purpose==='reset'){current.recoveryUntil=Date.now()+600000;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));}
-      responseHeaders.append('Set-Cookie',cookie(LOGIN_COOKIE,'',0));
-      const after=await sessionAfterWrite(data.user);
-      if(login.purpose!=='reset')await recordFunnel('signin_code_verified');
-      return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true,recovery:login.purpose==='reset'});
-    }
+    if(path==='/api/auth/verify'&&method==='POST')fail(410,'code_sign_in_removed','Sign in with your email address and password.');
     const sourceMatch=path.match(/^\/api\/sources\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(community|profile|rating|tags|claim|claim-code|team|invite-editor|accept-editor|revoke-editor)$/);
     if(sourceMatch&&['team','invite-editor','accept-editor','revoke-editor'].includes(sourceMatch[2])){
       const allowed=sourceMatch[2]==='team'?'GET':'POST';
@@ -333,7 +358,7 @@ export async function handleApi(request,env={},context={}){
       const body=await jsonBody(request);
       if(typeof body.password!=='string'||body.password.length<12||body.password.length>128)fail(400,'invalid_details','Use a password of at least 12 characters.');
       await upstream('/auth/v1/user',{password:body.password},{token:current.access,method:'PUT'});
-      await rpc('password_changed',{},actor);current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret)));user=null;const after=await sessionAfterWrite();return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true});
+      await rpc('password_changed',{},actor);current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));user=null;const after=await sessionAfterWrite();return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true});
     }
     if(path==='/api/auth/logout'&&method==='POST'){
       await upstream('/auth/v1/logout?scope=local',undefined,{token:current.access});

@@ -49,3 +49,15 @@ test('every attributed portrait is packaged as a working first-party image',asyn
   assert.equal(new TextDecoder().decode((await response.arrayBuffer()).slice(0,4)),'RIFF',source.id);
  }
 });
+
+test('contact details show as verified only while they match what the source confirmed',async()=>{
+ const {contactMarkup,ownerVerification}=await import('../public/source-details.js');
+ const source={url:'https://example.org',contactEmail:'office@example.org',social:['https://bsky.app/profile/example.org','https://www.youtube.com/@example'],vendorLinks:['https://shop.example.org/books'],
+  ownerVerified:{at:'2026-12-07T10:00:00Z',website:'https://example.org/',contactEmail:'office@example.org',social:['https://bsky.app/profile/example.org'],vendorLinks:['https://shop.example.org/books']}};
+ const v=ownerVerification(source);assert.equal(v.website,true);assert.equal(v.contactEmail,true);assert.equal(v.link('https://www.youtube.com/@example'),false);
+ const html=contactMarkup(source,'en');
+ assert.match(html,/Verified by the source/);assert.match(html,/Buy, order or subscribe/);
+ assert.equal((html.match(/data-owner-verified/g)||[]).length,4);
+ assert.doesNotMatch(contactMarkup({...source,contactEmail:'changed@example.org'},'en'),/data-owner-verified="true" href="mailto/);
+ assert.doesNotMatch(contactMarkup({...source,ownerVerified:undefined},'en'),/Verified by the source|data-owner-verified/);
+});
