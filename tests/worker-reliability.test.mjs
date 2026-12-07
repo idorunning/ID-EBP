@@ -46,12 +46,12 @@ test('proxy strips client authentication overrides and strips secret delivery da
  assert.equal(response.status,400);assert.doesNotMatch(await response.text(),/internalDelivery|123456|secret@/);assert.equal(sent,0);
 });
 
-test('direct backend transport delivers codes internally without returning them to the caller',async t=>{
+test('direct backend transport delivers reset links internally without returning them to the caller',async t=>{
  const original=globalThis.fetch;t.after(()=>globalThis.fetch=original);const sent=[];
- globalThis.fetch=async url=>Response.json(String(url).endsWith('/admin/generate_link')?{email_otp:'123456',verification_type:'recovery'}:{allowed:true});
+ globalThis.fetch=async url=>Response.json(String(url).endsWith('/admin/generate_link')?{email_otp:'123456',hashed_token:'b'.repeat(56),verification_type:'recovery'}:{allowed:true});
  const env={SUPABASE_URL:'https://direct-fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'fixture-public',SUPABASE_SECRET_KEY:'fixture-private',SESSION_SECRET:'fixture-long-session-secret-used-only-for-tests',AUTH_EMAIL_ENABLED:'true',AUTH_MAIL_TRANSPORT:'worker',EMAIL:{send:async message=>sent.push(message)}};
  const response=await worker.fetch(post('/api/auth/request',{email:'member@fixture.test',purpose:'reset'}),env);
- assert.equal(response.status,200);assert.doesNotMatch(await response.text(),/internalDelivery|123456/);assert.equal(sent.length,1);assert.match(sent[0].text,/123456/);assert.match(response.headers.get('Set-Cookie'),/HttpOnly/);
+ assert.equal(response.status,200);assert.doesNotMatch(await response.text(),/internalDelivery|bbbbbbbb/);assert.equal(sent.length,1);assert.ok(sent[0].text.includes('#token='+'b'.repeat(56)+'&type=recovery'));assert.doesNotMatch(sent[0].text,/123456/);
 });
 
 test('claim mail provider outcomes are recorded without codes or recipient identifiers',async t=>{

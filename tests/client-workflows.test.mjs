@@ -92,7 +92,7 @@ test('a delayed rating write cannot populate the account that signs in afterward
   assert.doesNotMatch(renderContributionWidget({id:'changing-source'}),/aria-pressed="true"/);
 });
 
-test('duplicate resend clicks issue one request while delivery is pending',async t=>{
+test('duplicate reset-link clicks issue one request while delivery is pending',async t=>{
   let release,deliveries=0;
   installFetch(t,async path=>{
     if(path==='/api/status')return Response.json({configured:true,email:true});
@@ -100,13 +100,18 @@ test('duplicate resend clicks issue one request while delivery is pending',async
     deliveries++;await new Promise(resolve=>{release=resolve;});return Response.json({sent:true});
   });
   await initialiseMembers({refresh:true});
-  const page=host({memberPath:'/login'});bindMemberPage({root:{querySelector:()=>page}});await turn();
-  const button={dataset:{memberAction:'resend'},disabled:false};
-  const event={target:{closest:()=>button}};
-  const first=page.handlers.get('click')(event);
-  await page.handlers.get('click')(event);
-  assert.equal(deliveries,1);assert.equal(button.disabled,true);
-  release();await first;assert.equal(button.disabled,false);
+  const page=host({memberPath:'/reset-password'});bindMemberPage({root:{querySelector:()=>page}});await turn();
+  const data=new Map([['email','member@example.test']]);
+  const buttons=[{disabled:false}];
+  const form={dataset:{memberForm:'reset-request'},querySelectorAll:()=>buttons,closest:()=>form};
+  globalThis.FormData??=class{};
+  const OriginalFormData=globalThis.FormData;globalThis.FormData=class{constructor(){}get(key){return data.get(key);}getAll(){return [];}};
+  t.after(()=>{globalThis.FormData=OriginalFormData;});
+  const event={target:form,preventDefault(){},submitter:null};
+  const first=page.handlers.get('submit')(event);
+  await page.handlers.get('submit')(event);
+  assert.equal(deliveries,1);assert.equal(buttons[0].disabled,true);
+  release();await first;
 });
 
 test('a source edit keeps its confirmation and blocks an identical repeat submission',async t=>{
