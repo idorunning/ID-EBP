@@ -3,6 +3,7 @@
 // profiles. Each page is its own URL. Data comes from /api/explore/* (read-only
 // public functions); the page shell renders at once and the lists fill in.
 import {countryFlagEmoji} from './initial-profile.js';
+import {eventsPage,bindEvents} from './events.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMAIL='hello@thinkingaboutpolicing.org';
@@ -26,7 +27,7 @@ export const SECTIONS=[
  {path:'/practitioner-research',title:'Practitioner-led research',eyebrow:'Research by police',intro:'Studies with at least one author working for a police or law enforcement organisation.',icon:'people'},
  {path:'/news',title:'This week in EBP',eyebrow:'In the news',intro:'News and magazine stories from around the world that report a specific study, trial or evaluation.',icon:'globe'},
  {path:'/trials',title:'Trials in progress',eyebrow:'Coming soon',intro:'Registered policing trials and studies that have not reported yet, so you can see what is coming and avoid running the same study twice.',icon:'replay'},
- {path:'/events',title:'Events',eyebrow:'Calendar',intro:'Upcoming conferences, symposia and seminars on evidence-based policing and policing research.',icon:'list'},
+ {path:'/events',title:'Events',eyebrow:'Calendar',intro:'Conferences, seminars, webinars, workshops and calls for papers on evidence-based policing and police research around the world.',icon:'list'},
  {path:'/countries',title:'Countries',eyebrow:'Around the world',intro:'Every country’s sources, research, events and trials, and the countries where we are still looking.',icon:'globe'}
 ];
 export const EXPLORE_PATHS=new Set(['/explore',...SECTIONS.map(s=>s.path)]);
@@ -103,7 +104,7 @@ export function explorePage(path,params,ctx){
  }
  if(path==='/news')return head(section)+`<section class="container explore-narrow">${slot('news')}<p class="small muted explore-foot">Only stories that name the research they report are included. ID-EBP lists the headline, outlet and link, plus a short note in its own words; read the full story on the publisher's site. Stories are found and checked each night, in English, Spanish, Ukrainian and other languages.</p></section>`;
  if(path==='/trials')return head(section)+`<section class="container explore-narrow">${slot('trials')}<p class="small muted explore-foot">From public trial registries: <a href="https://clinicaltrials.gov" target="_blank" rel="noopener noreferrer">ClinicalTrials.gov</a> (checked weekly), <a href="https://osf.io/registries" target="_blank" rel="noopener noreferrer">OSF Registries</a> and others found by the nightly crawl. A study leaves this page when its registry shows it has finished. ${tellUs('a registered policing trial')}</p></section>`;
- if(path==='/events')return head(section)+`<section class="container explore-narrow">${slot('events')}${tellUs('an event we should list')}</section>`;
+ if(path==='/events')return eventsPage(section,params);
  return null;
 }
 
@@ -188,12 +189,6 @@ function trialsList(data){
  return `<p class="explore-count">${n(data.items.length)} studies · checked ${fmtDate(data.checked)}</p>`+data.items.map(i=>`<article class="explore-row"><p class="small muted"><span class="status-pill">${esc(TRIAL_STATUS[i.status]||i.status)}</span> ${esc(i.registry)} ${esc(i.registryId)}${i.country?` · ${flag(i.country)} ${esc(countryName(i.country))}`:''}</p><h3>${ext(i.url,esc(i.title))}</h3><p class="small muted">${[i.organisation,i.startOn&&'Started '+fmtDate(i.startOn,{month:'short',year:'numeric'}),i.registeredOn&&!i.startOn&&'Registered '+fmtDate(i.registeredOn),i.expectedEndOn&&'Expected to finish '+fmtDate(i.expectedEndOn,{month:'short',year:'numeric'})].filter(Boolean).map(esc).join(' · ')}</p></article>`).join('');
 }
 
-function eventsList(data){
- if(!data.items.length)return `<div class="empty-state"><h2>No upcoming events listed</h2><p>The nightly crawl looks for new events, and you can send one in.</p></div>`;
- const months=new Map();for(const e of data.items){const m=fmtDate(e.startsOn,{month:'long',year:'numeric'});if(!months.has(m))months.set(m,[]);months.get(m).push(e);}
- return [...months].map(([m,items])=>`<section class="news-week"><h2>${esc(m)}</h2>${items.map(e=>`<article class="explore-row event-row"><div class="event-date"><strong>${fmtDate(e.startsOn,{day:'numeric'})}${e.endsOn!==e.startsOn?'–'+fmtDate(e.endsOn,{day:'numeric'}):''}</strong><span>${fmtDate(e.startsOn,{month:'short'})}</span></div><div><h3>${ext(e.url,esc(e.name))}</h3><p class="small muted">${esc(e.organiser)}${e.sourceSlug?` · <a href="/source/${esc(e.sourceSlug)}">Directory listing</a>`:''}</p><p class="small">${e.online?'Online':`${flag(e.country)} ${[e.city,e.country&&countryName(e.country)].filter(Boolean).map(esc).join(', ')}`}${e.online&&e.city?' and in person':''} · ${esc(e.kind)}</p></div></article>`).join('')}</section>`).join('');
-}
-
 function countriesList(data,ctx){
  const counts=new Map(Object.entries(data||{}));
  for(const s of ctx.sources){const c=ctx.countryCodeOf(s);if(c&&!counts.has(c))counts.set(c,{sources:1,research:0});}
@@ -250,7 +245,7 @@ export function bindExplore(path,params,ctx){
  if(path==='/practitioner-research'){for(const k of ['q','page'])if(params.get(k))q.set(k,params.get(k));void fill('practitioner','practitioner?'+q,d=>practitionerList(d,params));}
  if(path==='/news')void fill('news','news',newsList);
  if(path==='/trials')void fill('trials','trials',trialsList);
- if(path==='/events')void fill('events','events',eventsList);
+ if(path==='/events')bindEvents(params);
  if(path==='/countries')void fill('countries','countries',d=>countriesList(d,ctx));
  if(path.startsWith('/countries/')){
   const code=path.slice(11).toUpperCase();

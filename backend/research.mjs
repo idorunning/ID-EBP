@@ -89,9 +89,28 @@ const EXPLORE={
  news:p=>({rpc:'explore_news',body:{p_weeks:Math.max(1,Math.min(52,parseInt(p.get('weeks'),10)||8)),p_language:/^[a-z]{2}$/.test(p.get('language')||'')?p.get('language'):''}}),
  trials:()=>({rpc:'explore_trials',body:{}}),
  events:()=>({rpc:'explore_events',body:{}}),
+ calendar:p=>({rpc:'explore_events_calendar',body:{p_scope:p.get('scope')==='past'?'past':'upcoming'}}),
+ 'event.ics':p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_events_calendar',body:{p_scope:'upcoming',p_id:Number(p.get('id'))},ics:true}:null,
  countries:()=>({rpc:'explore_countries',body:{}}),
  country:p=>/^[A-Za-z]{2}$/.test(p.get('code')||'')?{rpc:'explore_country',body:{p_code:p.get('code').toUpperCase()}}:null
 };
+// One event as an iCalendar file (RFC 5545): an all-day entry from the first to the
+// last day, so it shows on the right days in every time zone.
+const icsText=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
+// Lines longer than 75 octets are folded (RFC 5545 3.1), counting whole code points so
+// that a multi-byte character or a surrogate pair is never split.
+const icsFold=line=>{const enc=new TextEncoder(),out=[];let cur='',size=0,limit=75;for(const ch of line){const n=enc.encode(ch).length;if(size+n>limit){out.push(cur);cur=' ';size=1;limit=75;}cur+=ch;size+=n;}out.push(cur);return out.join('\r\n');};
+const icsDate=d=>String(d).slice(0,10).replaceAll('-','');
+const icsNextDay=d=>{const t=new Date(String(d).slice(0,10)+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10).replaceAll('-','');};
+export function eventIcs(e,now=new Date()){
+ const place=e.format==='online'?'Online':[e.city,e.country].filter(Boolean).join(', ')+(e.format==='hybrid'?' and online':'');
+ const notes=[e.description,'Organiser: '+e.organiser,e.cost?'Cost: '+e.cost:'',e.cfpDeadline?'Call for papers closes '+String(e.cfpDeadline).slice(0,10):'','Check details on the organiser\'s page before making plans. Listed by ID-EBP (www.id-ebp.org), which signposts events and does not endorse them.'].filter(Boolean).join('\n\n');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ID-EBP//Events calendar//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+  'UID:event-'+e.id+'@id-ebp.org','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),
+  'DTSTART;VALUE=DATE:'+icsDate(e.startsOn),'DTEND;VALUE=DATE:'+icsNextDay(e.endsOn||e.startsOn),
+  'SUMMARY:'+icsText(e.name),'LOCATION:'+icsText(place),'DESCRIPTION:'+icsText(notes),'URL:'+String(e.url||'').replace(/[\r\n]/g,''),'TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR'];
+ return lines.map(icsFold).join('\r\n')+'\r\n';
+}
 export async function handleExplore(request,security={}){
  const u=new URL(request.url),name=u.pathname.slice('/api/explore/'.length);
  if(!['GET','HEAD'].includes(request.method))return Response.json({error:'Read-only endpoint'},{status:405,headers:{...security,Allow:'GET, HEAD'}});
@@ -101,6 +120,11 @@ export async function handleExplore(request,security={}){
   const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+plan.rpc,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(12000)});
   if(!reply.ok)throw Error('Catalogue unavailable');
   const text=await reply.text();
+  if(plan.ics){
+   const event=JSON.parse(text)?.items?.[0];
+   if(!event)return Response.json({error:'Not found'},{status:404,headers:{...security,'Cache-Control':'no-store'}});
+   return new Response(request.method==='HEAD'?null:eventIcs(event),{headers:{...security,'Content-Type':'text/calendar; charset=utf-8','Content-Disposition':`attachment; filename="id-ebp-event-${event.id}.ics"`,'Cache-Control':'public, max-age=3600'}});
+  }
   return new Response(request.method==='HEAD'?null:text,{headers:{...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=300'}});
  }catch{return Response.json({error:'This list is temporarily unavailable. Please try again.'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
 }
