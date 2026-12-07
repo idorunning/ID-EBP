@@ -201,7 +201,7 @@ function renderCards(){
   <div class="bar"><i data-w="${w}" data-c="${col(c.n)}"></i></div>
   <ul>${c.src.slice(0,3).map(srcLi).join('')}</ul>
   ${c.src.length>3?`<details><summary>Show all ${c.src.length} sources</summary><ul>${c.src.slice(3).map(srcLi).join('')}</ul></details>`:''}
-  <div class="go"><button class="button" type="button" data-fly="${c.cc}">Show on map</button><a class="button out" href="${SITE}/research?sourceCountry=${encodeURIComponent(c.name)}">Search research</a></div></article>`}).join('')
+  <div class="go"><button class="button" type="button" data-fly="${c.cc}">Show on map</button><a class="button out" href="${SITE}/research?scope=sources&sourceCountry=${encodeURIComponent(c.name)}">Search its sources</a></div></article>`}).join('')
   :'<p class="empty">No countries match. Try another name or region.</p>';
  for(const i of $('cards').querySelectorAll('.bar i')){i.style.width=i.dataset.w+'%';i.style.background=i.dataset.c}
 }

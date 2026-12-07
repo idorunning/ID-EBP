@@ -40,3 +40,12 @@ test('every mapped source has a country, coordinates and a record count',async()
  }
  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length,'slugs are unique');
 });
+
+test('map links go to the right workflows',async()=>{
+ const html=await (await get('/map')).text();
+ assert.match(html,/href="\/source-workspace">Verify your source</);
+ const script=await readFile(new URL('../public/map.js',import.meta.url),'utf8');
+ // research records have no country filter, so country links search sources, where the filter applies
+ assert.match(script,/\/research\?scope=sources&sourceCountry=/);
+ assert.match(script,/\/research\?source=\$\{encodeURIComponent\(s\.slug\)\}/);
+});
