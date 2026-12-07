@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research map | ID-EBP</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/map.css">
+<meta name="description" content="Interactive map of evidence-based policing research sources around the world, by country and city.">
+<link rel="canonical" href="/map">
+</head>
+<body>
+
+<div class="tap"><div class="wrap">
+ <a href="/ownership"><img src="/assets/brand/tap-mark.webp" width="22" height="22" alt=""><span>A <strong>Thinking About Policing</strong> project</span></a>
+ <ul>
+  <li><a href="https://www.linkedin.com/in/nathan-tracey-3b85a9427" aria-label="Thinking About Policing on LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a></li>
+  <li><a href="https://x.com/ta_policing" aria-label="Thinking About Policing on X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a></li>
+  <li><a href="https://bsky.app/profile/thinkpolicing.bsky.social" aria-label="Thinking About Policing on Bluesky"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg></a></li>
+ </ul>
+</div></div>
+<header class="site-header"><div class="wrap">
+ <a href="/"><img src="/assets/brand/id-ebp-approved.webp" width="1536" height="768" alt="ID-EBP — International Directory of Evidence-Based Policing"></a>
+ <nav class="main-nav" aria-label="Main">
+  <a href="/research">Search research</a>
+  <a href="/directory">Research sources</a>
+  <a href="#map" data-tab="map" aria-current="page">Research map</a>
+  <a href="#countries" data-tab="countries">Browse by country</a>
+  <a href="/sources/societies">EBP societies</a>
+  <a class="button" href="/">Verify your source</a>
+ </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+ <div>
+  <p class="eyebrow">International Directory of Evidence-Based Policing</p>
+  <h1>Research from across the Globe</h1>
+  <p class="hero-copy">Countries are shaded by the research they hold in the directory. Each red circle holds a country's sources: pinch or scroll to zoom in and they glide apart to their home cities. Tap one to open its research.</p>
+ </div>
+ <div class="stats" aria-label="Directory totals">
+  <div><strong id="sSrc">–</strong><span>sources mapped</span></div>
+  <div><strong id="sCty">–</strong><span>countries</span></div>
+  <div><strong id="sRec">–</strong><span>research records</span></div>
+ </div>
+ <div class="tabs" role="tablist" aria-label="View">
+  <button role="tab" id="t-map" aria-controls="map" aria-selected="true" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Map</button>
+  <button role="tab" id="t-countries" aria-controls="countries" aria-selected="false" data-tab="countries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4m0 0h11l-2 4 2 4H4"/></svg>Browse by country</button>
+ </div>
+</div></section>
+
+<section id="map" role="tabpanel" aria-labelledby="t-map"><div class="mapgrid">
+ <div>
+  <div class="fig" id="fig">
+   <canvas id="cv" role="img" aria-label="World map of evidence-based policing sources. Countries are shaded by research records; red circles mark sources and split into cities as you zoom."></canvas>
+   <div class="hint" id="hint">Pinch or scroll to zoom in</div>
+   <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view">⟲</button></div>
+   <div class="tip" id="tip"></div>
+   <div class="pop" id="pop" role="dialog" aria-live="polite"></div>
+  </div>
+  <div class="legend"><span>Research records</span><span class="ramp"></span><span>fewer → more</span><span><i class="c"></i>a country's sources</span><span><i class="dot1"></i>one source</span></div>
+ </div>
+ <aside class="side" aria-label="Sources">
+  <header><h2 id="pTitle">All sources</h2><p class="sub" id="pSub">Tap a country, a circle or a name</p>
+   <label class="sr" for="q">Filter sources</label><input id="q" type="search" placeholder="Filter by name, city or country" autocomplete="off"></header>
+  <ul class="list" id="list"></ul>
+ </aside>
+</div></section>
+
+<section id="countries" role="tabpanel" aria-labelledby="t-countries" hidden><div class="wrap browse">
+ <p class="eyebrow">Browse by country</p>
+ <h2>Every country in the directory</h2>
+ <div class="cbar">
+  <div><label class="sr" for="cq">Find a country</label><input id="cq" type="search" placeholder="Find a country" autocomplete="off"></div>
+  <div><label class="sr" for="csort">Sort countries</label><select id="csort"><option value="n">Most research</option><option value="s">Most sources</option><option value="a">A to Z</option></select></div>
+ </div>
+ <div class="chips" id="chips" aria-label="Region"></div>
+ <div class="cards" id="cards"></div>
+</div></section>
+
+<div class="wrap"><p class="note">Locations are the base city of each listed source, not where each study took place. Sources that work nationally or online, such as societies, networks and personal blogs, are placed at the centre of their country. ID-EBP signposts research; all work belongs to its publishers. Figures from the ID-EBP database, 7 December 2026.</p></div>
+<footer><div class="wrap">ID-EBP — International Directory of Evidence-Based Policing · A Thinking About Policing project</div></footer>
+
+<script src="/vendor/d3.min.js"></script>
+<script src="/vendor/topojson-client.min.js"></script>
+<script src="/map-sources.js"></script>
+<script src="/map.js"></script>
+</body>
+</html>
