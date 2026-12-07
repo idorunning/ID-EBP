@@ -147,6 +147,8 @@ export default {
       url.port='';
       return new Response(null,{status:308,headers:{...security,Location:url.href,'Cache-Control':'public, max-age=3600'}});
     }
+    // The evidence gaps page was removed (Dec 2026); old links go to Explore.
+    if(url.pathname==='/evidence-gaps'){url.pathname='/explore';url.search='';return new Response(null,{status:301,headers:{...security,Location:url.href,'Cache-Control':'public, max-age=86400'}});}
     if(['/api/research','/api/research/tags','/api/research/stats','/api/research/filters'].includes(url.pathname))return handleResearch(request,security,env);
     if(url.pathname.startsWith('/api/explore/'))return handleExplore(request,security);
     if(url.pathname==='/api/internal/research-index'&&await authorisedResearchIndex(request,env)){
