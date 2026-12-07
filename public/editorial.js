@@ -13,47 +13,39 @@ export const BLOG_AUTHOR='Nathan Tracey, editor';
 export const BLOG_POSTS=[
  {
   slug:'building-id-ebp-in-the-open',
-  title:'Know your patch: why ID-EBP needs regional volunteers',
+  title:'Why ID-EBP needs regional volunteers',
   date:'2026-12-07',displayDate:'7 December 2026',tags:['Build notes','Volunteering'],
-  summary:'Nathan argues that some of the most useful policing research is done by people who would never call themselves researchers, and that a directory can only find it with help from people who know their own patch. He asks for passionate regional volunteers and technical volunteers, and sets out what ID-EBP still needs to build.',
+  summary:'Nathan explains that a lot of useful policing research is written up by practitioners, students and bloggers and is hard to find from outside their country. He asks for regional volunteers who know what is going on where they live, and for technical volunteers, and lists what ID-EBP still needs to build.',
   body:`
-<p><strong>Some of the most useful work in evidence-based policing is done by people who would never call themselves researchers.</strong></p>
-<p>It is the response sergeant who tries a new briefing format for three months and writes up what happened. The analyst who maps repeat calls and finds that a handful of addresses drive most of the demand. The student who spends a summer asking PCSOs what actually works on their ward. The practitioner who blogs about it on a Sunday evening because they think someone else might find it useful.</p>
-<p>That work matters. Most of it is almost impossible to find.</p>
+<p><strong>A lot of useful policing research never appears in a journal, and most of it is hard to find.</strong></p>
+<p>A response sergeant tries a new briefing format for three months and writes up what happened. An analyst maps repeat calls and finds that a handful of addresses drive most of the demand. A student spends a summer asking PCSOs what works on their ward. Someone blogs about it on a Sunday evening. None of them would call themselves researchers, and you will not find their work through a normal search.</p>
 <h2>Why I started ID-EBP</h2>
-<p>I am a serving police officer. I read research on my rest days because I want to know whether the things we do actually work, and I keep asking the question every copper asks at some point: <em>“Why do we do it like that?”</em></p>
-<p>Too often the answer already exists. It is sitting in a dissertation, on a blog, in a society newsletter on the other side of the world, or in a language I cannot read. Nobody has joined the dots.</p>
-<p>ID-EBP is my attempt to join them: one free place to find evidence-based policing research from every country. It now lists sources from more than 60 countries. I run it in my own time and pay for it myself. I am not complaining. I would do it anyway.</p>
-<p>But one person cannot know every patch.</p>
-<h2>Every patch needs someone who knows it</h2>
-<p>Any good beat officer will tell you that local knowledge beats a database. They know where the community meetings happen, who runs the residents’ group and who to ring when something changes. A search engine does not know any of that.</p>
-<p>People do.</p>
-<p>The same is true of research. In every country there is someone who knows the local society, the university doing interesting work, the force that quietly tried something new, and the blogger everyone in the area reads. That person is worth more to this directory than any amount of automated searching.</p>
-<blockquote><p><strong>Know your patch. Share your patch.</strong></p></blockquote>
-<h2>Passion, not credentials</h2>
-<p>I am not looking for professors. You do not need a PhD, a published paper or a job title with “research” in it.</p>
-<p>You need to care about policing that works, and be willing to tell people about it.</p>
-<p>You might be a constable, a PCSO, a member of police staff, a student, a librarian, a writer or a member of an evidence-based policing society. If you get a little excited when you find a good study, and you cannot help telling colleagues about it, you are exactly who I am looking for.</p>
+<p>I am a serving police officer. I read research on my rest days, mostly because I keep asking the same question: <em>“Why do we do it like that?”</em></p>
+<p>Often someone has already looked at it. The answer is in a dissertation, a blog, a society newsletter in another country, or a language I cannot read.</p>
+<p>ID-EBP is a free directory that tries to bring that work into one place. It lists sources from more than 60 countries. I run it in my own time and pay the costs myself.</p>
+<p>From here I can only find so much, especially outside the UK and outside English. That is where I need help.</p>
+<h2>What a regional volunteer does</h2>
+<p>Someone who lives and works in a country knows things a search engine does not: the national society, the university doing policing work, the force that tried something and wrote it up internally, the blogger people there actually read.</p>
+<p>You do not need a PhD or a research job. Constables, PCSOs, police staff, students, librarians and writers are all welcome. If you read policing research and pass it on to colleagues, that is enough.</p>
 <p>As a regional volunteer you would:</p>
 <ul>
-<li><strong>be ID-EBP’s point of contact for your region or country</strong>, the person people there can come to with questions and ideas;</li>
-<li><strong>keep an eye out</strong> for research, blogs and projects from your patch, especially work in your own language, and suggest them for the directory;</li>
+<li><strong>be ID-EBP’s point of contact for your region or country</strong>, so people there have someone to ask;</li>
+<li><strong>suggest research, blogs and projects</strong> from your area for the directory, especially work in your own language;</li>
 <li><strong>encourage the people behind that work</strong> to list it and claim their listing;</li>
-<li><strong>mention ID-EBP wherever you can</strong>: seminars, training days, society meetings, lectures and your own posts.</li>
+<li><strong>mention ID-EBP</strong> at seminars, training days, society meetings, lectures and in your own posts.</li>
 </ul>
-<p>An hour a month makes a real difference. More if you catch the bug.</p>
-<p>One rule matters. Introductions are personal and posts are public: no cold emails and no contact lists. People should hear about ID-EBP from someone they trust, not from a mailing list. That is how it should work anyway.</p>
+<p>An hour a month is plenty to start with.</p>
+<p>One rule: introductions are personal and posts are public. No cold emails and no contact lists.</p>
 <h2>Technical volunteers</h2>
-<p>I would also love help with the website itself: web developers, database specialists, security testers, accessibility and design specialists, search people, research librarians and anyone with data protection experience.</p>
-<p>The code is <a href="${REPO}" target="_blank" rel="noopener noreferrer">public on GitHub</a>. Changes come in as pull requests and are reviewed before they go live, and volunteers do not get access to the live database or anyone’s account by default. Advice is just as welcome as code. If you look at the database design and wince, I want to hear why.</p>
+<p>I would also like help with the website itself: web developers, database specialists, security testers, accessibility and design specialists, search people, research librarians and anyone with data protection experience.</p>
+<p>The code is <a href="${REPO}" target="_blank" rel="noopener noreferrer">public on GitHub</a>. Changes come in as pull requests and are reviewed before they go live, and volunteers do not get access to the live database or anyone’s account by default. Advice is as welcome as code. If you look at the database design and wince, tell me why.</p>
 <h2>What still needs building</h2>
-<p>The basics are in place: who <a href="/ownership">owns and runs the site</a>, a <a href="/privacy">privacy notice</a>, <a href="/terms">terms of use</a> and a <a href="/listing-policy">listing and contact policy</a>. Next on my list is a page explaining exactly how AI is used, a clear statement of what gets listed and why, a “report a problem” link on every record, an accessibility statement, a page for website owners about the tools that check links, open data with a proper licence, and a security contact.</p>
-<p>None of it is glamorous. It is the plumbing. But it is the difference between a hobby site and something a university or a force can point people to with confidence.</p>
-<h2>A word on money</h2>
-<p>ID-EBP is not a charity. I pay the running costs myself. <a href="/support">Contributions</a> are welcome, and so are donated computing or AI credits, which are often more useful than cash. Neither buys any influence over listings or results. That will not change.</p>
+<p>Some basics are in place: who <a href="/ownership">owns and runs the site</a>, a <a href="/privacy">privacy notice</a>, <a href="/terms">terms of use</a> and a <a href="/listing-policy">listing and contact policy</a>. Still to do: a page explaining how AI is used, a clear statement of what gets listed and why, a “report a problem” link on every record, an accessibility statement, a page for website owners about the tools that check links, open data with a proper licence, and a security contact.</p>
+<p>I want those done before I ask a university or a force to link to the site.</p>
+<h2>Money</h2>
+<p>ID-EBP is not a charity and I pay the running costs myself. <a href="/support">Contributions</a> are welcome, and so are donated computing or AI credits, which are often more useful than cash. Neither buys any influence over listings or results.</p>
 <h2>Get in touch</h2>
-<p>The <a href="/volunteer">volunteer page</a> explains both roles and how to get involved. Or just email ${mail} and tell me which patch you know.</p>
-<p>I know mine. I need your help with yours.</p>`
+<p>The <a href="/volunteer">volunteer page</a> explains both roles. Or email ${mail} and tell me which country or region you could help with.</p>`
  }
 ];
 
