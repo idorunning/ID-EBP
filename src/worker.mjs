@@ -5,12 +5,12 @@ import {handleApi} from '../backend/api.mjs';
 import {publicDocument,catalogueFromCommunity,sitemap} from '../backend/seo.mjs';
 import {CATALOGUE} from './catalogue.generated.mjs';
 
-// Share only simultaneous anonymous catalogue reads. No member response, cookie,
-// or stale published record is retained after the upstream request finishes.
-const communityReads=new WeakMap();
+// Each request reads the published catalogue itself. Workers cannot share an
+// in-flight promise between requests: once the request that created it ends,
+// every other request awaiting it fails ("can never settle"), which served 503s
+// to overlapping visitors and crawlers. No published record is retained.
 function readCommunity(env){
- if(communityReads.has(env))return communityReads.get(env);
- const reading=timedOperation(async signal=>{
+ return timedOperation(async signal=>{
   const endpoint=directoryEndpoint(env.DIRECTORY_API_URL);
   if(!env.DIRECTORY_PROXY_SECRET)throw Error('Account service proxy is not configured');
   const reply=await fetch(endpoint+'/api/community',{redirect:'manual',headers:{'X-IDEBP-Proxy-Key':env.DIRECTORY_PROXY_SECRET},signal});
@@ -19,9 +19,6 @@ function readCommunity(env){
   if(!data||typeof data!=='object'||Array.isArray(data)||!data.sources||typeof data.sources!=='object'||Array.isArray(data.sources))throw Error('Invalid directory response');
   return data;
  },10000);
- communityReads.set(env,reading);
- void reading.finally(()=>{if(communityReads.get(env)===reading)communityReads.delete(env);}).catch(()=>{});
- return reading;
 }
 // Record Cloudflare Email Routing provider acceptance separately from code
 // generation. Provider acceptance is not proof of inbox delivery.
