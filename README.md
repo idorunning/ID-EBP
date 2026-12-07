@@ -75,6 +75,13 @@ Cloudflare checks the notification queue every five minutes and runs source main
 
 The single completion checklist is https://chatgpt.com/space/page_ff709a1995908191a3d2dfcc18660533. Google reporting/search setup and full real-email mobile acceptance remain separately recorded there.
 
+## Contributing, security and licence
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a bug, suggest an improvement or send a pull request.
+- [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately. Please do not open a public issue for a security problem.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) sets out how people are expected to treat each other here.
+- The code is released under the [MIT License](LICENSE). [NOTICE.md](NOTICE.md) lists what the licence does not cover: the ID-EBP and Thinking About Policing names and logos, third-party logos and images, and the directory content.
+
 ## Source import
 
 Imported on 17 October 2026 from `idorunning/international_ebp-directory` at commit `bfd20b39a4613b7c3677e853a65adfa16c294677`, including the source-change submission confirmation. Existing folders and relative paths are preserved. The import passed the build and all 95 automated tests.

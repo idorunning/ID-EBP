@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/idorunning/ID-EBP/security/advisories/new
+    about: Please do not open a public issue for a vulnerability. See SECURITY.md.
+  - name: Correct, claim or remove a listing
+    url: https://www.id-ebp.org/listing-policy
+    about: Listings are managed on the website, not in this repository.
