@@ -76,7 +76,8 @@ const REGION_CODES={
 };
 export const PRACTICE_REGIONS={'africa':'Africa','asia':'Asia','europe':'Europe','latin-america':'Latin America and the Caribbean','north-america':'North America','oceania':'Oceania'};
 export const regionOf=code=>{const c=String(code||'').toUpperCase();return Object.keys(REGION_CODES).find(r=>REGION_CODES[r].split(' ').includes(c))||'';};
-const practiceFilters=params=>({stage:STAGES[params.get('stage')]?params.get('stage'):'',region:PRACTICE_REGIONS[params.get('region')]?params.get('region'):'',theme:PRACTICE_THEMES.some(([k])=>k===params.get('theme'))?params.get('theme'):'',country:/^[A-Za-z]{2}$/.test(params.get('country')||'')?params.get('country').toUpperCase():''});
+const isCountry=c=>ISO_CODES.includes(String(c||'').toUpperCase());
+export const practiceFilters=params=>{const v=k=>String(params.get(k)||'');return {stage:Object.hasOwn(STAGES,v('stage'))?v('stage'):'',region:Object.hasOwn(PRACTICE_REGIONS,v('region'))?v('region'):'',theme:PRACTICE_THEMES.some(([k])=>k===v('theme'))?v('theme'):'',country:isCountry(v('country'))?v('country').toUpperCase():''};};
 const practiceUrl=(f,change={})=>{const next={...f,...change};const q=new URLSearchParams();for(const k of ['stage','region','country','theme'])if(next[k])q.set(k,k==='country'?next[k].toLowerCase():next[k]);const s=q.toString();return '/in-practice'+(s?'?'+s:'');};
 export const filterPractice=(items,f)=>items.filter(i=>(!f.stage||i.stage===f.stage)&&(!f.region||regionOf(i.country)===f.region)&&(!f.country||i.country===f.country)&&(!f.theme||practiceThemes(i).includes(f.theme)));
 const chipRow=(label,all,entries,current,key,f)=>`<nav class="explore-chips practice-chips" aria-label="${esc(label)}"><span class="practice-chips-label">${esc(label)}</span><a href="${esc(practiceUrl(f,{[key]:''}))}" ${current?'':'aria-current="true"'}>${esc(all)}</a>${entries.map(([k,text])=>`<a href="${esc(practiceUrl(f,{[key]:k,...(key==='region'?{country:''}:{})}))}" ${current===k?'aria-current="true"':''}>${esc(text)}</a>`).join('')}</nav>`;
@@ -141,7 +142,7 @@ function practiceCountries(items,f){
  const counts=new Map();for(const i of filterPractice(items,{...f,country:''}))counts.set(i.country,(counts.get(i.country)||0)+1);
  const list=[...counts].sort((a,b)=>countryName(a[0]).localeCompare(countryName(b[0])));
  if(list.length<2&&!f.country)return '';
- return `<label class="practice-country-select">Country <select data-practice-country-select><option value="">All countries (${n([...counts.values()].reduce((a,b)=>a+b,0))})</option>${list.map(([c,k])=>`<option value="${esc(c.toLowerCase())}" ${f.country===c?'selected':''}>${esc(countryName(c))} (${n(k)})</option>`).join('')}${f.country&&!counts.has(f.country)?`<option value="${esc(f.country.toLowerCase())}" selected>${esc(countryName(f.country))} (0)</option>`:''}</select></label>`;
+ return `<label class="practice-country-select">Country <select data-practice-country-select><option value="">All countries (${n([...counts.values()].reduce((a,b)=>a+b,0))})</option>${list.map(([c,k])=>`<option value="${esc(c.toLowerCase())}" ${f.country===c?'selected':''}>${esc(countryName(c))} (${n(k)})</option>`).join('')}${f.country&&!counts.has(f.country)?`<option value="${esc(f.country.toLowerCase())}" selected>${esc(countryName(f.country))} (0)</option>`:''}</select></label> <button class="button button-outline practice-country-apply" type="button" data-practice-country-apply>Apply</button>`;
 }
 
 // Catalogue search accepts 100 characters; cut at a word boundary so an exact search
@@ -154,9 +155,9 @@ export function practiceList(data,params=new URLSearchParams()){
  const filtered=Boolean(f.stage||f.region||f.theme||f.country);
  if(!items.length)return `<div class="empty-state"><h2>${filtered?'No entries match these filters yet':'No entries yet'}</h2><p>New examples are added as they are found and checked. If you know of one, please suggest it.</p>${filtered?'<a class="button button-outline" href="/in-practice">Show all examples</a>':''}</div>`;
  const themeLabel=Object.fromEntries(PRACTICE_THEMES.map(([k,l])=>[k,l]));
- return `<p class="explore-count">${filtered?`${n(items.length)} of ${n(data.items.length)} examples`:`${n(items.length)} ${items.length===1?'example':'examples'}`} · ${n(new Set(items.map(i=>i.country)).size)} ${new Set(items.map(i=>i.country)).size===1?'country':'countries'}</p>`+items.map(i=>`<article class="practice-card stage-${esc(i.stage)}"><div class="practice-meta"><span class="stage-pill">${esc(STAGES[i.stage]?.[0]||i.stage)}</span><span>${flag(i.country)} ${esc(i.organisation)}, <a href="/countries/${esc(String(i.country).toLowerCase())}">${esc(countryName(i.country))}</a></span></div>
+ return `<p class="explore-count">${filtered?`${n(items.length)} of ${n(data.items.length)} examples`:`${n(items.length)} ${items.length===1?'example':'examples'}`} · ${n(new Set(items.map(i=>i.country)).size)} ${new Set(items.map(i=>i.country)).size===1?'country':'countries'}</p>`+items.map(i=>`<article class="practice-card stage-${esc(i.stage)}"><div class="practice-meta"><span class="stage-pill">${esc(STAGES[i.stage]?.[0]||i.stage)}</span><span>${flag(i.country)} ${esc(i.organisation)}${isCountry(i.country)?`, <a href="/countries/${esc(String(i.country).toLowerCase())}">${esc(countryName(i.country))}</a>`:''}</span></div>
  <p class="practice-summary">${esc(i.summary)}</p>
- <dl class="practice-links"><div><dt>Research</dt><dd>${ext(i.researchUrl,esc(i.researchTitle))}${i.year||i.source?` <span class="muted">(${[i.year,i.source].filter(Boolean).map(esc).join(', ')})</span>`:''}${i.recordId?` <a class="practice-record" href="/research?${esc(new URLSearchParams({q:catalogueQuery(i.researchTitle),exact:'1'}))}">Find it in the ID-EBP catalogue</a>`:''}</dd></div>
+ <dl class="practice-links"><div><dt>Research</dt><dd>${ext(i.researchUrl,esc(i.researchTitle))}${i.year||i.source?` <span class="muted">(${[i.year,i.source].filter(Boolean).map(esc).join(', ')})</span>`:''}${i.recordId&&String(i.researchTitle||'').trim()?` <a class="practice-record" href="/research?${esc(new URLSearchParams({q:catalogueQuery(i.researchTitle),exact:'1'}))}">Find it in the ID-EBP catalogue</a>`:''}</dd></div>
  <div><dt>Evidence of use</dt><dd>${ext(i.evidenceUrl,esc(i.evidenceTitle))} <span class="muted">(${esc(i.evidenceKind)}${i.evidenceDate?', '+fmtDate(i.evidenceDate,{month:'short',year:'numeric'}):''})</span></dd></div></dl>
  ${practiceThemes(i).length?`<p class="practice-themes">${practiceThemes(i).map(k=>`<a class="tag" href="${esc(practiceUrl({...f,theme:k}))}">${esc(themeLabel[k])}</a>`).join('')}</p>`:''}
  <p class="practice-checked small muted">Checked by ${esc(i.reviewedBy)}, ${fmtDate(i.publishedAt)}</p></article>`).join('');
@@ -242,7 +243,11 @@ export function bindExplore(path,params,ctx){
   void fill('practice','practice',data=>{
    const box=document.querySelector('[data-practice-country]');
    if(box){box.innerHTML=practiceCountries(data.items||[],practiceFilters(params));
-    box.querySelector('[data-practice-country-select]')?.addEventListener('change',event=>{location.href=practiceUrl(practiceFilters(params),{country:event.target.value});});}
+    const select=box.querySelector('[data-practice-country-select]');
+    // Navigate only when asked (Apply or Enter), so arrow keys can move through the list (WCAG 3.2.2).
+    const go=()=>{location.href=practiceUrl(practiceFilters(params),{country:isCountry(select.value)?select.value.toUpperCase():''});};
+    box.querySelector('[data-practice-country-apply]')?.addEventListener('click',go);
+    select?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();go();}});}
    return practiceList(data,params);
   });
  }

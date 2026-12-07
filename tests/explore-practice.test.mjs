@@ -71,3 +71,29 @@ test('catalogue links never cut a title in the middle of a word',async()=>{
  const html=practiceList({items:[item({recordId:'IDEBP-R1544',researchTitle:cara})]},new URLSearchParams());
  assert.match(html,new RegExp('href="/research\\?'+new URLSearchParams({q,exact:'1'}).toString().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/&/g,'&amp;')+'"'));
 });
+
+test('filter values must be real stages, regions and ISO country codes',async()=>{
+ const {practiceFilters}=await import('../public/explore.js');
+ for(const bad of ['__proto__','constructor','toString','hasOwnProperty']){
+  const f=practiceFilters(new URLSearchParams({stage:bad,region:bad,theme:bad}));
+  assert.deepEqual([f.stage,f.region,f.theme],['','',''],bad);
+ }
+ assert.equal(practiceFilters(new URLSearchParams('country=gb')).country,'GB');
+ assert.equal(practiceFilters(new URLSearchParams('country=zz')).country,'','not an ISO code');
+ assert.equal(practiceFilters(new URLSearchParams('country=GBR')).country,'');
+ const html=explorePage('/in-practice',new URLSearchParams('stage=__proto__&region=constructor&country=zz'),ctx);
+ assert.doesNotMatch(html,/__proto__|constructor|Showing .* only/);
+});
+
+test('catalogue and country links appear only when they can work',()=>{
+ const html=practiceList({items:[item({recordId:'IDEBP-R1',researchTitle:''}),item({id:2,recordId:null}),item({id:3,country:''})]},new URLSearchParams());
+ assert.doesNotMatch(html,/Find it in the ID-EBP catalogue/);
+ assert.doesNotMatch(html,/href="\/countries\/"/);
+ assert.match(html,/href="\/countries\/gb"/);
+});
+
+test('the country menu waits for Apply or Enter instead of navigating on change',async()=>{
+ const src=await (await import('node:fs/promises')).readFile(new URL('../public/explore.js',import.meta.url),'utf8');
+ assert.match(src,/data-practice-country-apply/);
+ assert.doesNotMatch(src,/data-practice-country-select\]'\)\?\.addEventListener\('change'/);
+});
