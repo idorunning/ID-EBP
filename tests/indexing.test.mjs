@@ -28,3 +28,9 @@ test('overlapping page requests each read the catalogue and never share a promis
  const res=await Promise.all(['/source/a','/directory','/about'].map(get));
  assert.deepEqual(res.map(r=>r.status),[200,200,200]);assert.equal(calls,3);
 });
+test('browser topic filter merges case and punctuation variants, matching the server hub',async()=>{
+ const {searchSources}=await import('../public/ranking.js');
+ const base={about:'',url:'https://example.test',types:['University'],content:[],languages:['English'],coverage:[],country:'United Kingdom',methods:[]};
+ const sources=[{...base,id:'a',name:'Alpha',topics:['Policing']},{...base,id:'b',name:'Beta',topics:['policing']},{...base,id:'c',name:'Gamma',topics:['Forensics']}];
+ assert.deepEqual(searchSources(sources,{topic:'Policing'}).map(s=>s.id).sort(),['a','b']);
+});
