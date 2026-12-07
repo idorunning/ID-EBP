@@ -1,5 +1,5 @@
 // Explore pages: research in practice, widely discussed research, practitioner-led
-// research, This week in EBP, trials in progress, evidence gaps, events and country
+// research, This week in EBP, trials in progress, events and country
 // profiles. Each page is its own URL. Data comes from /api/explore/* (read-only
 // public functions); the page shell renders at once and the lists fill in.
 import {countryFlagEmoji} from './initial-profile.js';
@@ -27,7 +27,6 @@ export const SECTIONS=[
  {path:'/practitioner-research',title:'Practitioner-led research',eyebrow:'Research by police',intro:'Studies with at least one author working for a police or law enforcement organisation.',icon:'people'},
  {path:'/news',title:'This week in EBP',eyebrow:'In the news',intro:'News and magazine stories from around the world that report a specific study, trial or evaluation.',icon:'globe'},
  {path:'/trials',title:'Trials in progress',eyebrow:'Coming soon',intro:'Registered policing trials and studies that have not reported yet, so you can see what is coming and avoid running the same study twice.',icon:'replay'},
- {path:'/evidence-gaps',title:'Evidence gaps',eyebrow:'What is missing',intro:'Policing topics with the least research in the catalogue, worked out from the catalogue itself.',icon:'search'},
  {path:'/events',title:'Events',eyebrow:'Calendar',intro:'Conferences, seminars, webinars, workshops and calls for papers on evidence-based policing and police research around the world.',icon:'list'},
  {path:'/countries',title:'Countries',eyebrow:'Around the world',intro:'Every country’s sources, research, events and trials, and the countries where we are still looking.',icon:'globe'}
 ];
@@ -105,7 +104,6 @@ export function explorePage(path,params,ctx){
  }
  if(path==='/news')return head(section)+`<section class="container explore-narrow">${slot('news')}<p class="small muted explore-foot">Only stories that name the research they report are included. ID-EBP lists the headline, outlet and link, plus a short note in its own words; read the full story on the publisher's site. Stories are found and checked each night, in English, Spanish, Ukrainian and other languages.</p></section>`;
  if(path==='/trials')return head(section)+`<section class="container explore-narrow">${slot('trials')}<p class="small muted explore-foot">From public trial registries: <a href="https://clinicaltrials.gov" target="_blank" rel="noopener noreferrer">ClinicalTrials.gov</a> (checked weekly), <a href="https://osf.io/registries" target="_blank" rel="noopener noreferrer">OSF Registries</a> and others found by the nightly crawl. A study leaves this page when its registry shows it has finished. ${tellUs('a registered policing trial')}</p></section>`;
- if(path==='/evidence-gaps')return head(section)+`<section class="container explore-narrow"><div class="notice"><p>Useful if you are choosing a dissertation, a force research project or a funding priority. A thin topic here may still have research elsewhere: this counts only what ID-EBP lists, matched by topic words in titles and tags.</p></div>${slot('gaps')}</section>`;
  if(path==='/events')return eventsPage(section,params);
  return null;
 }
@@ -191,12 +189,6 @@ function trialsList(data){
  return `<p class="explore-count">${n(data.items.length)} studies · checked ${fmtDate(data.checked)}</p>`+data.items.map(i=>`<article class="explore-row"><p class="small muted"><span class="status-pill">${esc(TRIAL_STATUS[i.status]||i.status)}</span> ${esc(i.registry)} ${esc(i.registryId)}${i.country?` · ${flag(i.country)} ${esc(countryName(i.country))}`:''}</p><h3>${ext(i.url,esc(i.title))}</h3><p class="small muted">${[i.organisation,i.startOn&&'Started '+fmtDate(i.startOn,{month:'short',year:'numeric'}),i.registeredOn&&!i.startOn&&'Registered '+fmtDate(i.registeredOn),i.expectedEndOn&&'Expected to finish '+fmtDate(i.expectedEndOn,{month:'short',year:'numeric'})].filter(Boolean).map(esc).join(' · ')}</p></article>`).join('');
 }
 
-function gapsList(data){
- if(!data.items.length)return `<div class="empty-state"><h2>Being worked out</h2><p>The topic counts are refreshed each night.</p></div>`;
- const max=Math.max(...data.items.map(i=>i.records),1);
- return `<p class="explore-count">${n(data.items.length)} topics, fewest records first · refreshed ${fmtDate(data.checked)}</p><div class="table-wrap"><table class="gaps-table"><caption class="sr-only">Research in the catalogue by topic</caption><thead><tr><th scope="col">Topic</th><th scope="col">Records</th><th scope="col">Last 5 years</th><th scope="col">Evaluations and trials</th><th scope="col">Countries</th></tr></thead><tbody>${data.items.map(i=>`<tr class="${i.evaluations<10?'is-thin':''}"><th scope="row"><a href="/research?q=${encodeURIComponent(i.label)}">${esc(i.label)}</a>${i.evaluations<10?' <span class="thin-label">Thin evidence</span>':''}<span class="gap-bar" aria-hidden="true"><i style="width:${Math.max(2,Math.round(i.records/max*100))}%"></i></span></th><td>${n(i.records)}</td><td>${n(i.recent)}</td><td>${n(i.evaluations)}</td><td>${n(i.countries)}</td></tr>`).join('')}</tbody></table></div><p class="small muted">“Evaluations and trials” counts records labelled as evaluations or systematic reviews, or whose titles mention a trial, experiment, evaluation or systematic review. “Thin evidence” marks topics with fewer than ten.</p>`;
-}
-
 function countriesList(data,ctx){
  const counts=new Map(Object.entries(data||{}));
  for(const s of ctx.sources){const c=ctx.countryCodeOf(s);if(c&&!counts.has(c))counts.set(c,{sources:1,research:0});}
@@ -253,7 +245,6 @@ export function bindExplore(path,params,ctx){
  if(path==='/practitioner-research'){for(const k of ['q','page'])if(params.get(k))q.set(k,params.get(k));void fill('practitioner','practitioner?'+q,d=>practitionerList(d,params));}
  if(path==='/news')void fill('news','news',newsList);
  if(path==='/trials')void fill('trials','trials',trialsList);
- if(path==='/evidence-gaps')void fill('gaps','gaps',gapsList);
  if(path==='/events')bindEvents(params);
  if(path==='/countries')void fill('countries','countries',d=>countriesList(d,ctx));
  if(path.startsWith('/countries/')){

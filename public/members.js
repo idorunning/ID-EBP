@@ -2,6 +2,7 @@ import {TYPES, CONTENT, TOPICS, METHODS, BASE_COUNTRIES, LANGUAGES, COUNTRY_CODE
 import {LABELS} from './i18n.js';
 import {renderAdminTraffic} from './admin-traffic.js';
 import {ENRICHMENT_PATH, enrichmentPanel, bindEnrichmentDashboard} from './admin-enrichment.js';
+import {verifyHuman, needsHumanCheck} from './human-check.js';
 
 // Account data stays in an HttpOnly, same-origin session. This module never stores
 // credentials or pretends a local form submission has reached the service.
@@ -186,6 +187,8 @@ export async function accountApi(path,{method='GET',body,accountId,timeoutMs=500
   if(accountId)headers['X-IDEBP-Account']=accountId;
   if (body !== undefined) headers['Content-Type']='application/json';
   if (method !== 'GET' && state.session.csrfToken) headers['X-CSRF-Token']=state.session.csrfToken;
+  // Requests that send an email first pass a Turnstile check when it is switched on.
+  if(state.status?.humanCheck?.required&&needsHumanCheck(method,path))headers['X-IDEBP-Human-Token']=await verifyHuman(state.status.humanCheck.sitekey);
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(Object.assign(new Error('request_timeout'),{code:'request_timeout'})),timeoutMs);
   try {
@@ -271,7 +274,7 @@ function benefits(lang) {
   return `<div class="member-benefits"><h2>${esc(tr(lang,'memberBenefits'))}</h2>${[['tag','tagsBenefit'],['star','ratingsBenefit'],['source','sourcesBenefit']].map(([icon,key])=>`<p><span>${i(icon)}</span>${esc(tr(lang,key))}</p>`).join('')}</div>`;
 }
 
-function passwordChangeView(recovery=false){return `<section class="member-panel"><h2>${recovery?'Reset your password':'Choose your new password'}</h2><p>${recovery?'Your email has been verified. Choose a unique password of at least 12 characters.':'Before using administration, replace the temporary password with a unique password of at least 12 characters.'}</p>${messageRegion()}<form data-member-form="password-change" method="post" action="/reset-password"><input type="email" name="username" autocomplete="username" value="${esc(state.session.user?.email||'')}" readonly hidden>${passwordInput('en',{id:'new-password',autocomplete:'new-password',label:'New password',hint:'At least 12 characters. A password manager can create and save one for you.',min:12})}${passwordInput('en',{id:'confirm-password',name:'confirmation',autocomplete:'new-password',label:'Confirm new password',min:12})}<button class="button member-full">Save new password</button></form></section>`;}
+function passwordChangeView(recovery=false){return `<section class="member-panel"><h2>${recovery?'Reset your password':'Choose your new password'}</h2><p>${recovery?'Your email has been verified. Choose a unique password of at least 12 characters.':'Before using administration, replace the temporary password with a unique password of at least 12 characters.'}</p>${messageRegion()}<form data-member-form="password-change" method="post" action="/reset-password"><input type="email" name="username" autocomplete="username" value="${esc(state.session.user?.email||'')}" readonly hidden>${recovery?'':passwordInput('en',{id:'current-password',name:'currentPassword',autocomplete:'current-password',label:'Current password'})}${passwordInput('en',{id:'new-password',autocomplete:'new-password',label:'New password',hint:'At least 12 characters. A password manager can create and save one for you.',min:12})}${passwordInput('en',{id:'confirm-password',name:'confirmation',autocomplete:'new-password',label:'Confirm new password',min:12})}<button class="button member-full">Save new password</button></form></section>`;}
 
 function sourceResourceForm(source) {
  const slug=sourceSlug(source), rows=state.resources.get(slug)?.resources||[];
@@ -485,7 +488,7 @@ export function renderMemberPage({path='/account',params=new URLSearchParams(),l
 
 function errorText(lang,error) {
   const code=error.code || '';
-  const denied={own_source_rating:'Source representatives cannot rate their own source.',account_suspended:'Your account is suspended. Contact hello@thinkingaboutpolicing.org to have access reviewed.',admin_required:'This action requires an active administrator account.',source_access_required:'Your account does not have approved management access to this source.',ownership_conflict:'This claim conflicts with existing ownership, or the account email has changed. An administrator must resolve it first.',password_change_required:'Choose a new account password before using administration.',account_changed:'The signed-in account has changed. Sign in again before synchronising your saved sources.'};
+  const denied={own_source_rating:'Source representatives cannot rate their own source.',account_suspended:'Your account is suspended. Contact hello@thinkingaboutpolicing.org to have access reviewed.',admin_required:'This action requires an active administrator account.',source_access_required:'Your account does not have approved management access to this source.',ownership_conflict:'This claim conflicts with existing ownership, or the account email has changed. An administrator must resolve it first.',password_change_required:'Choose a new account password before using administration.',human_check_failed:'Complete the quick check and try again.',current_password_incorrect:'Your current password is incorrect.',account_changed:'The signed-in account has changed. Sign in again before synchronising your saved sources.'};
   if(denied[code])return denied[code];
   if(['invalid_credentials','weak_password','email_not_confirmed','invalid_link'].includes(code))return at(lang,code);
   if(code==='code_sign_in_removed')return at(lang,'signInIntro');
@@ -681,7 +684,7 @@ export function bindMemberPage({root=globalThis.document,lang='en',sources=[],on
         state.authSent={path:context.path,email};refresh();
       }else if(kind==='password-change'){
         if(data.get('password')!==data.get('confirmation')){showMessage(host,'The passwords do not match.',true);return;}
-        const recovered=state.resetVerified;await finish(async()=>{replaceSession(await api('/auth/password-change',{method:'POST',body:{password:String(data.get('password'))}}));state.resetVerified=false;state.recovering=false;},'Your new password has been saved.');
+        const recovered=state.resetVerified;await finish(async()=>{replaceSession(await api('/auth/password-change',{method:'POST',body:{password:String(data.get('password')),...(data.has('currentPassword')?{currentPassword:String(data.get('currentPassword'))}:{})}}));state.resetVerified=false;state.recovering=false;},'Your new password has been saved.');
         await offerToPasswordManager(form,state.session.user?.email||'',String(data.get('password')||''));if(recovered)globalThis.location.href=state.session.user?.admin?'/admin':'/account';
       }else if(kind==='invite-editor'||kind==='accept-editor'){
         await finish(()=>api(`/sources/${safeId(form.dataset.source)}/${kind}`,{method:'POST',body:{email:String(data.get('email')||'').trim(),invitationId:form.dataset.invitationId}}),kind==='invite-editor'?'Invitation recorded. A service email is queued for your colleague, with instructions to sign in using this exact address and accept it.':'Invitation accepted. Open Your sources to propose changes.',{update:async()=>{await refreshSession();if(kind==='invite-editor')state.team.set(form.dataset.source,await api(`/sources/${safeId(form.dataset.source)}/team`));}});
@@ -786,5 +789,10 @@ Object.assign(COPY.es,{rateSource:"Valorar esta fuente"});
 Object.assign(COPY.en,{sourceIntro:'Claim a source using an email code. Supporting information is optional; an administrator reviews ownership.',claimHint:'Use an email you can access to represent the source. Suggested supporting details help the review.',claimRequested:'Your email has been verified and your claim has been sent for administrator review.'});
 Object.assign(COPY.fr,{sourceIntro:'Demandez la gestion d’une source avec un code reçu par courriel. Les justificatifs sont facultatifs ; une personne administratrice vérifie votre autorité.',claimHint:'Utilisez une adresse accessible pour représenter la source. Des informations complémentaires facilitent la vérification.',claimRequested:'Votre courriel a été vérifié et votre demande a été transmise pour examen administratif.',setupBody:'Le service de comptes est temporairement indisponible. Vous pouvez consulter le répertoire. Aucune saisie n’est envoyée tant que le service est inactif.'});
 Object.assign(COPY.es,{sourceIntro:'Solicita gestionar una fuente con un código por correo. La información de apoyo es opcional; la administración revisa la titularidad.',claimHint:'Usa un correo al que tengas acceso para representar la fuente. La información adicional facilita la revisión.',claimRequested:'Tu correo se ha verificado y tu solicitud se ha enviado a revisión administrativa.',setupBody:'El servicio de cuentas no está disponible temporalmente. Puedes consultar el directorio. No se envía ningún dato mientras está inactivo.'});
+
+// Ratings are private to source managers and do not affect ordering.
+Object.assign(COPY.en,{ratingRank:'Verified source ownership helps order equally relevant sources. Star ratings are private to the people who manage a source and do not affect the order. Neither establishes the quality of individual research studies.'});
+Object.assign(COPY.fr,{ratingRank:'La vérification des responsables aide à classer les sources également pertinentes. Les notes sont privées, visibles seulement des responsables de la source, et ne modifient pas le classement. Ni l’une ni l’autre n’établit la qualité des études.'});
+Object.assign(COPY.es,{ratingRank:'La verificación de responsables ayuda a ordenar las fuentes igual de pertinentes. Las valoraciones son privadas, solo las ven los responsables de la fuente, y no cambian el orden. Ninguna de las dos determina la calidad de los estudios.'});
 
 Object.assign(COPY.en,{resetPassword:'Reset password'});Object.assign(COPY.fr,{resetPassword:'Réinitialiser le mot de passe'});Object.assign(COPY.es,{resetPassword:'Restablecer contraseña'});

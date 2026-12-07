@@ -91,7 +91,6 @@ const EXPLORE={
  events:()=>({rpc:'explore_events',body:{}}),
  calendar:p=>({rpc:'explore_events_calendar',body:{p_scope:p.get('scope')==='past'?'past':'upcoming'}}),
  'event.ics':p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_events_calendar',body:{p_scope:'upcoming',p_id:Number(p.get('id'))},ics:true}:null,
- gaps:()=>({rpc:'explore_gaps',body:{}}),
  countries:()=>({rpc:'explore_countries',body:{}}),
  country:p=>/^[A-Za-z]{2}$/.test(p.get('code')||'')?{rpc:'explore_country',body:{p_code:p.get('code').toUpperCase()}}:null
 };

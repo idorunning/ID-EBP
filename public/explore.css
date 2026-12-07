@@ -75,17 +75,6 @@
 .discussed-bar{height:6px;background:var(--pale);margin:8px 0;max-width:420px}
 .discussed-bar i{display:block;height:100%;background:var(--blue)}
 
-/* Evidence gaps */
-.gaps-table{border-collapse:collapse;width:100%;font-size:13px}
-.gaps-table th,.gaps-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-.gaps-table thead th{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.05em;background:#F7F7F8}
-.gaps-table tbody th{font-weight:400;min-width:220px}
-.gaps-table td{font-variant-numeric:tabular-nums;white-space:nowrap}
-.thin-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--copper);margin-left:6px}
-.gap-bar{display:block;height:4px;background:var(--pale);margin-top:8px;max-width:260px}
-.gap-bar i{display:block;height:100%;background:var(--blue)}
-.is-thin .gap-bar i{background:var(--copper)}
-
 /* Events */
 .event-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:18px}
 .event-date{border:1px solid var(--line);text-align:center;padding:8px 4px;align-self:start}
@@ -132,4 +121,4 @@
 
 @media(max-width:1100px){.explore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:950px){.explore-body{grid-template-columns:1fr;gap:30px}.explore-stat-row{grid-template-columns:repeat(3,minmax(0,1fr))}.footer-main{grid-template-columns:1.5fr 1fr 1fr}}
-@media(max-width:680px){.explore-grid{grid-template-columns:1fr}.explore-tile{padding:16px}.practice-links>div{grid-template-columns:1fr;gap:2px}.explore-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.discussed-list>li{grid-template-columns:30px minmax(0,1fr)}.discussed-rank{font-size:1.3rem}.event-row{grid-template-columns:56px minmax(0,1fr);gap:12px}.missing-countries{columns:2 140px}.gaps-table th,.gaps-table td{padding:10px 8px}.gaps-table tbody th{min-width:150px}.footer-main{grid-template-columns:1fr}}
+@media(max-width:680px){.explore-grid{grid-template-columns:1fr}.explore-tile{padding:16px}.practice-links>div{grid-template-columns:1fr;gap:2px}.explore-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.discussed-list>li{grid-template-columns:30px minmax(0,1fr)}.discussed-rank{font-size:1.3rem}.event-row{grid-template-columns:56px minmax(0,1fr);gap:12px}.missing-countries{columns:2 140px}.footer-main{grid-template-columns:1fr}}
