@@ -62,3 +62,47 @@ Insert after step 4 (CHANNELS):
 ## Verifier prompt: extras
 
 > When asked to "Verify ID-EBP extras for run N", call `{"action":"extras_list","run_id":N}` and check EVERY item (not a sample) by opening its pages: the link works and is the item's own page; dates, organisation and country are right; for practice, the evidence page itself shows the stated use at the stated stage; for news, the story names the cited study; summaries are original and accurate. Send `{"action":"extras_verify","run_id":N,"verdicts":[{"type","id","verdict":"correct"|"wrong","note"}]}`. OSF trials staged by the weekly harvester appear in the list too: mark them correct only if the registration is a policing study.
+
+## Events calendar (7 December 2026)
+
+**Page.** `/events` is now a calendar (`public/events.js`, styles in `public/explore.css`):
+
+- "Upcoming" and "Past events" tabs. Past events leave the upcoming list automatically when their end date passes (nothing is deleted) and stay on the past tab for two years.
+- Filters for month, region, country, format (in person, online, hybrid) and type (conference, symposium, seminar, webinar, workshop or summer school, open calls for papers). Filters live in the URL (`?when=&month=&region=&country=&format=&type=`), so a filtered view can be shared. A month matches any event that runs during it; "open calls for papers" shows events whose `cfp_deadline` has not passed.
+- Each upcoming event has an "Add to calendar" link: `/api/explore/event.ics?id=N` returns an all-day iCalendar entry (built by `eventIcs()` in `backend/research.mjs`).
+- "Submit an event" opens an email to hello@thinkingaboutpolicing.org with prompts for the details we need.
+- Until the migration below is applied, the page falls back to the old `explore_events()` function: upcoming events only, without descriptions, calendar links or the past tab.
+- Tests: `tests/events-calendar.test.mjs`, `tests/database/events-calendar.test.mjs`.
+
+**Database.** Two migrations, both additive and both still to be applied (the automatic apply was refused by the session's permission check, so nothing has been run):
+
+1. `supabase/migrations/20261207200000_events_calendar.sql` adds nullable columns to `public.events` (`description`, `format`, `cost`, `cfp_deadline`, `language`, with checks: descriptions 20–450 characters and no links), the read function `public.explore_events_calendar(p_scope, p_id)`, and the link-check objects in `staging` (`event_link_checks`, `event_links_dispatch()`, `event_links_collect()`, view `event_link_problems`). No existing row, column, function or job is changed. The five existing events keep null descriptions; the page works out their format from `online` and `city`.
+2. `supabase/migrations/20261207200100_events_seed_2027.sql` inserts 41 checked events with `on conflict (name, starts_on) do nothing`, so running it twice adds nothing. Apply it after the first.
+
+Expected counts after both: `select count(*) from public.events` = 46 (5 + 41).
+
+**Weekly link check (optional, free, no AI).** After migration 1, schedule:
+
+```sql
+select cron.schedule('events-link-check-weekly','17 5 * * 1',$$ select staging.event_links_dispatch() $$);
+select cron.schedule('events-link-collect-weekly','47 5 * * 1',$$ select staging.event_links_collect() $$);
+```
+
+It requests each upcoming event's page through `pg_net` and records the status in `staging.event_link_checks`; `select * from staging.event_link_problems` lists events whose latest check got no response or HTTP 4xx/5xx. It never edits `public.events`. Some sites refuse automated requests, so a flag means "check by hand", not "dead".
+
+**Content added (41 events).** Every event was checked against the organiser's own page (or the organiser's official booking page or announcement) on 7 December 2026. Descriptions are original and neutral; costs are given only where the organiser states them.
+
+| Month | Events |
+|---|---|
+| December 2026 | 9 (5 CEPOL webinars, EUCPN award conference and webinar, NAVS anti-corruption conference in Kyiv, ECPR organised crime conference in Naples) |
+| January 2027 | 6 (SEBP dissemination day, Policing in the Digital Society, Portsmouth winter symposium, Indian Society of Criminology in Kolkata, HMICFRS research conference, CCPR) |
+| February 2027 | 1 (Western Society of Criminology) |
+| March 2027 | 4 (AIC, ERA white-collar crime, UVA civilian leaders summit, ACJS) |
+| April 2027 | 2 (Asia-LSE in Singapore, Swedish Police Authority economic crime conference) |
+| May 2027 | 5 (NSfK, Nordic violent extremism conference, economics of crime in Chicago, Crimes Against Women, Chiapas criminology congress) |
+| June 2027 | 6 (N6, World Society of Victimology, Portsmouth cybercrime conference, SEIC symposium, ISRCL, CEBCP at Mason Korea) |
+| July–November 2027 | 8 (BSC Belfast, World Criminology Congress, Strathclyde summer school, IAWP, DHPol, IACP, Building Bridges, ASC) |
+
+By region: Europe 18, North America 10, online only 7, Asia 3, Oceania 2, Latin America 1. Languages other than English: Ukrainian 1, Spanish 2, Swedish 1, German 1. Open calls for papers with a stated deadline: NSfK (18 January 2027) and Portsmouth cybercrime conference (15 January 2027).
+
+**Gaps.** No upcoming African event with a confirmed date and an organiser page was found (CRIMSA 2027 is announced without dates; the ISS Evidence-Based Policing South Africa conference was in October 2026). Left out because dates were not confirmed or the event was cancelled: CRIMSA 2027, Pacific LEPH 2027, ANZSOC 2027 (Samoa), CRAVIIC 2027 (organiser page shows no dates), the Leiden "Policing and the Rule of Law" conference (cancelled), IACA 2027, and the Moldovan Police Academy conference (only a third-party notice found).
