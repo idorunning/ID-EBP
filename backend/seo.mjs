@@ -40,7 +40,7 @@ function pageInfo(path,sources,params){
  }else if(path==='/explore'||SECTIONS.some(s=>s.path===path)){
   const section=SECTIONS.find(s=>s.path===path);
   heading=section?section.title:'Explore the directory';
-  description=section?section.intro:'Research in practice, widely discussed research, practitioner-led research, news, trials in progress, evidence gaps, events and country profiles.';
+  description=section?section.intro:'Research in practice, widely discussed research, practitioner-led research, news, trials in progress, events and country profiles.';
   title=heading+(section?': evidence-based policing':'')+' | ID-EBP';selected=[];indexable=params.size===0;
   content=`<p class="body-large">${escapeHtml(description)}</p><nav class="tags" aria-label="Explore">${SECTIONS.map(s=>`<a class="tag" href="${s.path}">${escapeHtml(s.title)}</a>`).join('')}</nav>`;
  }else if(path==='/research'){

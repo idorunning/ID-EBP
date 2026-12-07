@@ -89,7 +89,6 @@ const EXPLORE={
  news:p=>({rpc:'explore_news',body:{p_weeks:Math.max(1,Math.min(52,parseInt(p.get('weeks'),10)||8)),p_language:/^[a-z]{2}$/.test(p.get('language')||'')?p.get('language'):''}}),
  trials:()=>({rpc:'explore_trials',body:{}}),
  events:()=>({rpc:'explore_events',body:{}}),
- gaps:()=>({rpc:'explore_gaps',body:{}}),
  countries:()=>({rpc:'explore_countries',body:{}}),
  country:p=>/^[A-Za-z]{2}$/.test(p.get('code')||'')?{rpc:'explore_country',body:{p_code:p.get('code').toUpperCase()}}:null
 };
