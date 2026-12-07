@@ -106,10 +106,10 @@ How they were made:
 
 **Database.** Two migrations, both additive and both still to be applied (the automatic apply was refused by the session's permission check, so nothing has been run):
 
-1. `supabase/migrations/20261207200000_events_calendar.sql` adds nullable columns to `public.events` (`description`, `format`, `cost`, `cfp_deadline`, `language`, with checks: descriptions 20–450 characters and no links), the read function `public.explore_events_calendar(p_scope, p_id)`, and the link-check objects in `staging` (`event_link_checks`, `event_links_dispatch()`, `event_links_collect()`, view `event_link_problems`). No existing row, column, function or job is changed. The five existing events keep null descriptions; the page works out their format from `online` and `city`.
-2. `supabase/migrations/20261207200100_events_seed_2027.sql` inserts 41 checked events with `on conflict (name, starts_on) do nothing`, so running it twice adds nothing. Apply it after the first.
+1. `supabase/migrations/20261207200000_events_calendar.sql` adds nullable columns to `public.events` (`description`, `format`, `cost`, `cfp_deadline`, `language`, with checks: descriptions 20–450 characters and no links), the read function `public.explore_events_calendar(p_scope, p_id)`, and the link-check objects in `staging` (`event_link_checks`, `event_links_dispatch()`, `event_links_collect()`, view `event_link_problems`). It sets `lock_timeout = '5s'` so it gives up rather than queue behind live traffic. No existing row, column, function or job is changed. The five existing events keep null descriptions; the page works out their format from `online` and `city`.
+2. `supabase/migrations/20261207200100_events_seed_2027.sql` inserts 40 checked events with `on conflict (name, starts_on) do nothing`, so running it twice adds nothing. Apply it after the first.
 
-Expected counts after both: `select count(*) from public.events` = 46 (5 + 41).
+Expected counts after both: `select count(*) from public.events` = 45 (5 + 40).
 
 **Weekly link check (optional, free, no AI).** After migration 1, schedule:
 
@@ -118,14 +118,14 @@ select cron.schedule('events-link-check-weekly','17 5 * * 1',$$ select staging.e
 select cron.schedule('events-link-collect-weekly','47 5 * * 1',$$ select staging.event_links_collect() $$);
 ```
 
-It requests each upcoming event's page through `pg_net` and records the status in `staging.event_link_checks`; `select * from staging.event_link_problems` lists events whose latest check got no response or HTTP 4xx/5xx. It never edits `public.events`. Some sites refuse automated requests, so a flag means "check by hand", not "dead".
+It requests each upcoming event's page through `pg_net` (at most 200 per run; only `https://` addresses with a public host name, never localhost, IP literals, internal names or addresses with user details; one failed request is recorded and the run carries on) and records the status in `staging.event_link_checks`; `select * from staging.event_link_problems` lists events whose latest check got no response or HTTP 4xx/5xx. It never edits `public.events`. Some sites refuse automated requests, so a flag means "check by hand", not "dead".
 
-**Content added (41 events).** Every event was checked against the organiser's own page (or the organiser's official booking page or announcement) on 7 December 2026. Descriptions are original and neutral; costs are given only where the organiser states them.
+**Content added (40 events).** Every event was checked against the organiser's own page (or the organiser's official booking page or announcement) on 7 December 2026. Descriptions are original and neutral; costs are given only where the organiser states them.
 
 | Month | Events |
 |---|---|
 | December 2026 | 9 (5 CEPOL webinars, EUCPN award conference and webinar, NAVS anti-corruption conference in Kyiv, ECPR organised crime conference in Naples) |
-| January 2027 | 6 (SEBP dissemination day, Policing in the Digital Society, Portsmouth winter symposium, Indian Society of Criminology in Kolkata, HMICFRS research conference, CCPR) |
+| January 2027 | 5 (SEBP dissemination day, Policing in the Digital Society, Portsmouth winter symposium, Indian Society of Criminology in Kolkata, CCPR) |
 | February 2027 | 1 (Western Society of Criminology) |
 | March 2027 | 4 (AIC, ERA white-collar crime, UVA civilian leaders summit, ACJS) |
 | April 2027 | 2 (Asia-LSE in Singapore, Swedish Police Authority economic crime conference) |
@@ -133,6 +133,6 @@ It requests each upcoming event's page through `pg_net` and records the status i
 | June 2027 | 6 (N6, World Society of Victimology, Portsmouth cybercrime conference, SEIC symposium, ISRCL, CEBCP at Mason Korea) |
 | July–November 2027 | 8 (BSC Belfast, World Criminology Congress, Strathclyde summer school, IAWP, DHPol, IACP, Building Bridges, ASC) |
 
-By region: Europe 18, North America 10, online only 7, Asia 3, Oceania 2, Latin America 1. Languages other than English: Ukrainian 1, Spanish 2, Swedish 1, German 1. Open calls for papers with a stated deadline: NSfK (18 January 2027) and Portsmouth cybercrime conference (15 January 2027).
+By region: Europe 17, North America 10, online only 7, Asia 3, Oceania 2, Latin America 1. Languages other than English: Ukrainian 1, Spanish 2, Swedish 1, German 1. Open calls for papers with a stated deadline: NSfK (18 January 2027) and Portsmouth cybercrime conference (15 January 2027).
 
-**Gaps.** No upcoming African event with a confirmed date and an organiser page was found (CRIMSA 2027 is announced without dates; the ISS Evidence-Based Policing South Africa conference was in October 2026). Left out because dates were not confirmed or the event was cancelled: CRIMSA 2027, Pacific LEPH 2027, ANZSOC 2027 (Samoa), CRAVIIC 2027 (organiser page shows no dates), the Leiden "Policing and the Rule of Law" conference (cancelled), IACA 2027, and the Moldovan Police Academy conference (only a third-party notice found).
+**Gaps.** No upcoming African event with a confirmed date and an organiser page was found (CRIMSA 2027 is announced without dates; the ISS Evidence-Based Policing South Africa conference was in October 2026). Left out because dates were not confirmed or the event was cancelled: CRIMSA 2027, Pacific LEPH 2027, ANZSOC 2027 (Samoa), CRAVIIC 2027 (organiser page shows no dates), the Leiden "Policing and the Rule of Law" conference (cancelled), IACA 2027, the Moldovan Police Academy conference (only a third-party notice found), and the HMICFRS Research Conference 2027 (19 January 2027; announced only on HMICFRS social media and a listings site, with no page on the inspectorate's own website).
