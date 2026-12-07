@@ -71,6 +71,6 @@ export function sitemap(sources){
  const countries=[...new Set(sources.map(s=>s.countryCode).filter(Boolean))].filter(c=>count(s=>s.countryCode===c)>=MIN_HUB_SOURCES).map(c=>'/countries/'+c.toLowerCase());
  // Topics differing only in case or punctuation share one URL; list each URL once.
  const topics=[...new Set(sources.flatMap(s=>s.topics).map(slugify))].filter(slug=>count(s=>s.topics.some(t=>slugify(t)===slug))>=MIN_HUB_SOURCES).map(slug=>'/topics/'+slug);
- const pages=[...new Set(['/','/research','/directory','/about','/ownership','/source-guide','/ranking','/privacy','/terms','/cookies','/listing-policy','/legal','/support','/blog','/volunteer',...BLOG_POSTS.map(p=>'/blog/'+p.slug),...Object.keys(CATEGORIES).map(x=>'/sources/'+x),...countries,...topics])];
+ const pages=[...new Set(['/','/research','/directory','/map','/about','/ownership','/source-guide','/ranking','/privacy','/terms','/cookies','/listing-policy','/legal','/support','/blog','/volunteer',...BLOG_POSTS.map(p=>'/blog/'+p.slug),...Object.keys(CATEGORIES).map(x=>'/sources/'+x),...countries,...topics])];
  return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...pages.map(path=>({path})),...sources.map(s=>({path:'/source/'+s.id,checked:s.checked}))].map(({path,checked})=>`<url><loc>${escapeHtml(ORIGIN+path)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(checked||'')?`<lastmod>${String(checked).slice(0,10)}</lastmod>`:''}</url>`).join('')+'</urlset>';
 }
