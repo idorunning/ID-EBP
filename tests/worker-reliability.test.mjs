@@ -7,15 +7,17 @@ const proxyEnv=()=>({DIRECTORY_API_URL:'https://fixture.supabase.co/functions/v1
 const community=()=>({authoritative:true,sources:{live:{profile:{name:'Public fixture',about:'A public summary.',url:'https://fixture.org',country:'GB',types:['University'],topics:[],contentTypes:[]}}}});
 const post=(path,body,headers={})=>new Request('https://www.id-ebp.org'+path,{method:'POST',headers:{Origin:'https://www.id-ebp.org','Content-Type':'application/json',...headers},body:typeof body==='string'?body:JSON.stringify(body)});
 
-test('200 simultaneous public reads share one anonymous upstream request, with no stale cache after withdrawal',async t=>{
+// Workers forbid awaiting a promise created by another request, so each public
+// read makes its own anonymous upstream request (shared promises caused 503s).
+test('200 simultaneous public reads each make an anonymous upstream request, with no stale cache after withdrawal',async t=>{
  const original=globalThis.fetch;t.after(()=>globalThis.fetch=original);const calls=[],env=proxyEnv();let published=true;
  globalThis.fetch=async(url,options)=>{calls.push({url,headers:options.headers});await new Promise(resolve=>setTimeout(resolve,10));return Response.json(published?community():{authoritative:true,sources:{}});};
  const started=performance.now();
  const responses=await Promise.all(Array.from({length:200},(_,i)=>worker.fetch(new Request('https://www.id-ebp.org'+(i%2?'/source/live':'/api/community'),{headers:{Cookie:'member-'+i}}),env)));
- assert.equal(calls.length,1);assert.equal(new Headers(calls[0].headers).get('Cookie'),null);
+ assert.equal(calls.length,200);for(const call of calls)assert.equal(new Headers(call.headers).get('Cookie'),null);
  for(const response of responses){assert.equal(response.status,200);assert.equal(response.headers.get('Set-Cookie'),null);await response.text();}
- t.diagnostic(`Isolated in-memory concurrency check: 200 responses, one upstream read, ${Math.round(performance.now()-started)} ms. This is not a production capacity benchmark.`);
- published=false;assert.equal((await worker.fetch(new Request('https://www.id-ebp.org/source/live'),env)).status,404);assert.equal(calls.length,2);
+ t.diagnostic(`Isolated in-memory concurrency check: 200 responses, ${calls.length} upstream reads, ${Math.round(performance.now()-started)} ms. This is not a production capacity benchmark.`);
+ published=false;assert.equal((await worker.fetch(new Request('https://www.id-ebp.org/source/live'),env)).status,404);assert.equal(calls.length,201);
 });
 
 test('100 concurrent account requests keep each reply and session cookie separate and uncached',async t=>{
