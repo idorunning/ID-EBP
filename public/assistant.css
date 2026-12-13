@@ -188,3 +188,4 @@ dialog.member-human-check button{margin-top:14px;min-height:44px;padding:0 16px;
 @media print{@page{margin:16mm 14mm}.tap,.site-header,footer,.ra-opening,.ra-progress,.ra-notice,.ra-recent,.ra-method,.ra-bar{display:none!important}.ra{background:#fff;padding:0}.ra-doc{border:0;box-shadow:none}.ra-doc-head{background:#fff;color:var(--ink);padding:0 0 16px;border-top:3px solid var(--blue)}.ra-doc-head h2{color:var(--ink)}.ra-doc-q,.ra-doc-date,.ra-doc-brand span+span{color:var(--muted)}.ra-doc-kind{color:var(--bur)}.ra-doc-body{padding:0}.ra-record,.ra-option{break-inside:avoid}}
 .ra-frameworks[hidden]{display:none}
 .ra-frameworks .ra-help{margin:0}
+.ra-option .ra-basis + .ra-tag{display:inline-block;margin:0 0 6px 6px;font-size:12px;vertical-align:top}

@@ -204,8 +204,8 @@ function renderSummary(result) {
   </div>${footer()}</article>`;
 }
 
-const EMMIE = [['effect', 'Effect'], ['mechanism', 'Mechanism'], ['moderators', 'Moderators'], ['implementation', 'Implementation'], ['economic', 'Economic cost'],
-  ['addresses', 'What it targets'], ['evidence', 'Evidence of effect']];
+// EMMIE options use effect to economic; SARA options use addresses, evidence and implementation.
+const EMMIE = [['addresses', 'What it targets'], ['evidence', 'Evidence of effect'], ['effect', 'Effect'], ['mechanism', 'Mechanism'], ['moderators', 'Moderators'], ['implementation', 'Implementation'], ['economic', 'Economic cost']];
 function option(o, recs) {
   const sms = o.best_sms && o.best_sms !== 'Not applicable' && o.basis !== 'Plausible but untested' ? `<span class="ra-tag" title="Highest Maryland Scientific Methods Scale level among the studies cited">Best study: Maryland ${esc(o.best_sms)}</span>` : '';
   return `<div class="ra-option"><h5>${esc(o.title)}</h5><span class="ra-basis ${BASIS_CLASS[o.basis] || ''}">${esc(o.basis)}</span>${sms}${prose(o.what, recs, '')}
