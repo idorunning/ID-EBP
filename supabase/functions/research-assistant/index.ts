@@ -52,7 +52,10 @@ const assistant = createAssistant({
   db, callModel,
   waitUntil: (promise: Promise<unknown>) => EdgeRuntime.waitUntil(promise),
   continueUrl: `${Deno.env.get('SUPABASE_URL')}/functions/v1/research-assistant/internal/continue`,
-  log: (...args: unknown[]) => console.log(JSON.stringify(args))
+  log: (...args: unknown[]) => console.log(JSON.stringify(args)),
+  // SHA-256 of the Worker's ASSISTANT_PROXY_SECRET, used when assistant.settings.proxy_key_hash
+  // is empty. A fingerprint of a random 256-bit secret, so it is safe to keep in the code.
+  proxyKeyHash: Deno.env.get('ASSISTANT_PROXY_KEY_HASH') || '9bfe4329f2a4a68ee584276d3248205fb22d0b83ce92cd10c619f844693a5981'
 });
 
 Deno.serve(request => assistant.handle(request, {clientIp: request.headers.get('X-IDEBP-Client-IP') || 'unknown'}).catch(error => {

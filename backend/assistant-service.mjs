@@ -67,7 +67,7 @@ export function jobView(job) {
   };
 }
 
-export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, continueUrl, now = () => Date.now(), log = () => {}}) {
+export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, continueUrl, now = () => Date.now(), log = () => {}, proxyKeyHash = ''}) {
   async function settingsOrNull() { try { return await db.settings(); } catch { return null; } }
 
   async function model(job, stage, settings, {effort, content, schema, maxTokens}) {
@@ -220,7 +220,8 @@ export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, co
     }
 
     const supplied = request.headers.get('X-IDEBP-Assistant-Key') || '';
-    if (!settings.proxy_key_hash || supplied.length < 32 || supplied.length > 256 || !sameHash(await sha256(supplied), settings.proxy_key_hash)) return failure(401, 'unauthorised', 'Not authorised');
+    const expected = settings.proxy_key_hash || proxyKeyHash;
+    if (!expected || supplied.length < 32 || supplied.length > 256 || !sameHash(await sha256(supplied), expected)) return failure(401, 'unauthorised', 'Not authorised');
     const ipHash = await sha256(settings.ip_salt + '|' + clientIp);
 
     if (path === '/status' && request.method === 'GET') {

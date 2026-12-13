@@ -58,7 +58,8 @@ select id, mode, status, cost_usd, created_at from assistant.jobs order by creat
 
 ## Secrets
 
-- `ASSISTANT_PROXY_SECRET` is a Cloudflare Worker secret. Only its SHA-256 is stored in the database. To rotate it, set a new Worker secret and update `proxy_key_hash`.
+- `ASSISTANT_PROXY_SECRET` is a Cloudflare Worker secret. Only its SHA-256 is kept: in `assistant.settings.proxy_key_hash` when set, otherwise the fallback fingerprint in the Edge Function entry file. To rotate it, set a new Worker secret and update `proxy_key_hash`.
+- Cloudflare preview builds do not receive Worker secrets. To test the assistant on a branch preview, add the same secret to that preview deployment.
 - The Anthropic key is read from Supabase Vault (`anthropic_api_key`), the same key used for enrichment.
 
 ## Deployment
