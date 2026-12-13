@@ -143,7 +143,7 @@ export function buildPdf(JsPDF, result, logo) {
         ensure(24);
         const top = y, startPage = doc.getNumberOfPages();
         text(o.title, {size: 11, style: 'bold', indent: 5, gap: 0.8});
-        text(o.basis + (o.best_sms && o.best_sms !== 'Not applicable' ? `  |  Best study: Maryland ${o.best_sms}` : ''), {size: 8.5, style: 'bold', c: o.basis.startsWith('Supported') ? BLUE : o.basis.startsWith('Promising') ? [122, 85, 18] : BUR, indent: 5, gap: 1.2});
+        text(o.basis + (o.best_sms && o.best_sms !== 'Not applicable' && o.basis !== 'Plausible but untested' ? `  |  Best study: Maryland ${o.best_sms}` : ''), {size: 8.5, style: 'bold', c: o.basis.startsWith('Supported') ? BLUE : o.basis.startsWith('Promising') ? [122, 85, 18] : BUR, indent: 5, gap: 1.2});
         text(o.what, {size: 10, indent: 5, gap: 1.6});
         labelled('What it targets', o.addresses);
         labelled('Evidence of effect', o.evidence);

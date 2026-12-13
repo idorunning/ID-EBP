@@ -207,7 +207,7 @@ function renderSummary(result) {
 const EMMIE = [['effect', 'Effect'], ['mechanism', 'Mechanism'], ['moderators', 'Moderators'], ['implementation', 'Implementation'], ['economic', 'Economic cost'],
   ['addresses', 'What it targets'], ['evidence', 'Evidence of effect']];
 function option(o, recs) {
-  const sms = o.best_sms && o.best_sms !== 'Not applicable' ? `<span class="ra-tag" title="Highest Maryland Scientific Methods Scale level among the studies cited">Best study: Maryland ${esc(o.best_sms)}</span>` : '';
+  const sms = o.best_sms && o.best_sms !== 'Not applicable' && o.basis !== 'Plausible but untested' ? `<span class="ra-tag" title="Highest Maryland Scientific Methods Scale level among the studies cited">Best study: Maryland ${esc(o.best_sms)}</span>` : '';
   return `<div class="ra-option"><h5>${esc(o.title)}</h5><span class="ra-basis ${BASIS_CLASS[o.basis] || ''}">${esc(o.basis)}</span>${sms}${prose(o.what, recs, '')}
    <dl class="ra-dl ra-emmie">${EMMIE.map(([k, label]) => o[k] ? `<div><dt>${label}</dt><dd>${cite(o[k], recs)}</dd></div>` : '').join('')}<div><dt>Risks</dt><dd>${cite(o.risks, recs)}</dd></div><div><dt>Measuring success</dt><dd>${cite(o.measure, recs)}</dd></div><div><dt>Evidence</dt><dd>${o.refs?.length ? cite('[' + o.refs.join(', ') + ']', recs) : 'No record evaluates this option.'}</dd></div></dl></div>`;
 }
