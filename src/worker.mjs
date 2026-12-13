@@ -1,4 +1,4 @@
-import {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex} from '../backend/research.mjs';
+import {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex,handleAssistant} from '../backend/research.mjs';
 import {runDirectoryTasks,serveSourceMedia,timedOperation,boundedBody,directoryEndpoint} from '../backend/maintenance.mjs';
 import {ASSETS} from './assets.generated.mjs';
 import {handleApi} from '../backend/api.mjs';
@@ -151,6 +151,7 @@ export default {
     if(url.pathname==='/evidence-gaps'){url.pathname='/explore';url.search='';return new Response(null,{status:301,headers:{...security,Location:url.href,'Cache-Control':'public, max-age=86400'}});}
     if(['/api/research','/api/research/tags','/api/research/stats','/api/research/filters'].includes(url.pathname))return handleResearch(request,security,env);
     if(url.pathname.startsWith('/api/explore/'))return handleExplore(request,security);
+    if(url.pathname==='/api/assistant'||url.pathname.startsWith('/api/assistant/'))return handleAssistant(request,security,env);
     if(url.pathname==='/api/internal/research-index'&&await authorisedResearchIndex(request,env)){
       try{return Response.json(await runResearchIndex(env,{batches:4}),{headers:{...security,'Cache-Control':'no-store'}});}catch{return Response.json({error:'Indexing will retry'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
     }
@@ -202,6 +203,7 @@ export default {
     if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{...security,Allow:'GET, HEAD'}});
     const production=url.hostname==='www.id-ebp.org';
     if(url.pathname==='/robots.txt')return new Response(request.method==='HEAD'?null:production?'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://www.id-ebp.org/sitemap.xml\n':'User-agent: *\nDisallow: /\n',{headers:{...security,'Content-Type':'text/plain; charset=utf-8'}});
+    if(url.pathname==='/research-assistant'){const page=ASSETS['/assistant.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
     if(url.pathname==='/map'){const page=ASSETS['/map.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow, max-image-preview:large':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
     if(url.pathname.endsWith('/')&&url.pathname!=='/')return Response.redirect(url.origin+url.pathname.replace(/\/+$/,'')+url.search,308);
     const mediaMatch=url.pathname.match(/^\/media\/sources\/([a-z0-9-]+)\/(logo|portrait)$/);

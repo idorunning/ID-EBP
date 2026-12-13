@@ -12,17 +12,20 @@ function loadChallenge(){
   script.onerror=()=>{clearTimeout(timer);script.remove();loading=null;reject(failure());};document.head.append(script);
  });return loading;
 }
-export async function verifyHuman(sitekey){
+// options.action and options.reason let other features (the research assistant) use
+// the same check with their own Turnstile action and explanation.
+export async function verifyHuman(sitekey,options={}){
+ const action=options.action||'auth_email',reason=options.reason||'This short check stops automated sign-ups, which keeps account emails working for everyone.';
  if(!sitekey||active)throw failure();active=true;let dialog,widget,service,timer;
  try{
   service=await loadChallenge();dialog=document.createElement('dialog');dialog.className='member-human-check';dialog.setAttribute('aria-labelledby','human-check-heading');
-  dialog.innerHTML='<h2 id="human-check-heading">Quick check</h2><p>This short check stops automated sign-ups, which keeps account emails working for everyone.</p><div data-human-widget></div><button type="button" class="button button-outline">Cancel</button>';
-  document.body.append(dialog);dialog.showModal();
+  dialog.innerHTML='<h2 id="human-check-heading">Quick check</h2><p></p><div data-human-widget></div><button type="button" class="button button-outline">Cancel</button>';
+  dialog.querySelector('p').textContent=reason;document.body.append(dialog);dialog.showModal();
   return await new Promise((resolve,reject)=>{
    timer=setTimeout(()=>reject(failure()),180000);
    const finish=token=>{clearTimeout(timer);token?resolve(token):reject(failure());};
    dialog.addEventListener('cancel',()=>finish(null),{once:true});dialog.querySelector('button').addEventListener('click',()=>finish(null),{once:true});
-   widget=service.render(dialog.querySelector('[data-human-widget]'),{sitekey,action:'auth_email',size:'flexible',callback:finish,'error-callback':()=>finish(null),'expired-callback':()=>finish(null),'timeout-callback':()=>finish(null)});
+   widget=service.render(dialog.querySelector('[data-human-widget]'),{sitekey,action,size:'flexible',callback:finish,'error-callback':()=>finish(null),'expired-callback':()=>finish(null),'timeout-callback':()=>finish(null)});
   });
  }finally{clearTimeout(timer);if(widget!==undefined)service?.remove(widget);dialog?.close();dialog?.remove();active=false;}
 }
