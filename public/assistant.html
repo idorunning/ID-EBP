@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Assistant | ID-EBP</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assistant.css">
+<meta name="description" content="Describe a policing problem and the ID-EBP Research Assistant searches the directory's research records, describes the research already done, or writes a fully cited report with short, medium and long-term options.">
+<link rel="canonical" href="/research-assistant">
+</head>
+<body>
+<div class="tap"><div class="wrap">
+ <a href="/ownership"><img src="/assets/brand/tap-mark.webp" width="22" height="22" alt=""><span>A <strong>Thinking About Policing</strong> project</span></a>
+ <ul>
+  <li><a href="https://www.linkedin.com/in/nathan-tracey-3b85a9427" aria-label="Thinking About Policing on LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a></li>
+  <li><a href="https://x.com/ta_policing" aria-label="Thinking About Policing on X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a></li>
+  <li><a href="https://bsky.app/profile/thinkpolicing.bsky.social" aria-label="Thinking About Policing on Bluesky"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg></a></li>
+ </ul>
+</div></div>
+<header class="site-header"><div class="wrap">
+ <a href="/"><img src="/assets/brand/id-ebp-approved.webp" width="1536" height="768" alt="ID-EBP — International Directory of Evidence-Based Policing"></a>
+ <nav class="main-nav" aria-label="Main">
+  <a href="/research">Search research</a>
+  <a href="/research-assistant" aria-current="page">Research assistant</a>
+  <a href="/directory">Research sources</a>
+  <a href="/map">Research map</a>
+  <a href="/explore">Explore</a>
+  <a class="button" href="/source-workspace">Verify your source</a>
+ </nav>
+</div></header>
+
+<main id="main" class="ra">
+ <div class="ra-opening wrap">
+  <header class="ra-hero">
+   <p class="eyebrow">International Directory of Evidence-Based Policing</p>
+   <div class="ra-identity"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19H3V3h12v4M6 7h5M6 11h3"/><circle cx="14" cy="14" r="6"/><path d="m18.3 18.3 3 3M11.5 12h5M11.5 15h3"/></svg><span>Research Assistant</span></div>
+   <h1>Start with a policing problem<span class="ra-dot" aria-hidden="true">.</span></h1>
+   <p class="ra-intro">The assistant searches more than 17,000 research records in ID-EBP and shows what the research says about your problem.</p>
+   <p class="ra-description">It looks beyond your exact words to linked problems, settings and responses. Every finding links to the original research, which belongs to its authors and publishers.</p>
+   <a class="ra-text-link" href="#ra-method">How the assistant works <span aria-hidden="true">↓</span></a>
+  </header>
+
+  <section class="ra-workspace" aria-label="Ask the research assistant">
+   <form class="ra-form" id="ra-form" novalidate>
+    <p class="ra-kicker">Your question</p>
+    <label class="ra-question-label" for="ra-question">What problem are you working on?</label>
+    <textarea id="ra-question" name="question" rows="4" maxlength="1200" required placeholder="For example: How can we reduce burglaries in rural areas?" aria-describedby="ra-question-help"></textarea>
+    <div class="ra-examples" aria-label="Example questions">
+     <span>Try:</span>
+     <button type="button" data-example="How can we reduce burglaries in rural areas?">Rural burglary</button>
+     <button type="button" data-example="How can the police improve public confidence among minority ethnic communities?">Confidence in minority communities</button>
+     <button type="button" data-example="What works to reduce repeat domestic abuse?">Repeat domestic abuse</button>
+    </div>
+    <p id="ra-question-help" class="ra-help">Describe the problem in a sentence or two. Add the place or setting if it matters, for example a rural force or a city centre.</p>
+
+    <fieldset class="ra-modes">
+     <legend>What would you like?</legend>
+     <label class="ra-mode"><input type="radio" name="mode" value="search" checked><span><strong>Search</strong><small>The most relevant research records, grouped by theme, with a note on why each one matters. About a minute.</small></span></label>
+     <label class="ra-mode"><input type="radio" name="mode" value="summary"><span><strong>Research summary</strong><small>An overview of the research already done: how much, when, where, the methods used and the main themes. About two minutes.</small></span></label>
+     <label class="ra-mode"><input type="radio" name="mode" value="report"><span><strong>Full report</strong><small>A detailed, fully cited analysis with short, medium and long-term options, checked against its sources and available as a PDF. About five minutes.</small></span></label>
+    </fieldset>
+    <fieldset class="ra-modes ra-frameworks" id="ra-frameworks" hidden>
+     <legend>Report framework</legend>
+     <label class="ra-mode"><input type="radio" name="framework" value="emmie" checked><span><strong>EMMIE and Maryland Scale</strong><small>For weighing what works. Each option is assessed on effect, mechanism, moderators, implementation and economic cost, the framework behind the College of Policing Crime Reduction Toolkit.</small></span></label>
+     <label class="ra-mode"><input type="radio" name="framework" value="sara"><span><strong>SARA problem-solving model</strong><small>For working through a local problem. The report follows scanning, analysis, response and assessment, as used in problem-oriented policing.</small></span></label>
+     <p class="ra-help">Both rate each study of effect on the Maryland Scientific Methods Scale. Your choice is remembered on this device.</p>
+    </fieldset>
+    <div class="ra-submit-row">
+     <p class="ra-allowance" id="ra-allowance" aria-live="polite"></p>
+     <button class="ra-primary" type="submit" id="ra-submit">Start <span aria-hidden="true">→</span></button>
+    </div>
+    <p class="ra-privacy">Use public, general questions only. Do not include names, personal information or details of individual cases.</p>
+   </form>
+   <div class="ra-service" id="ra-service" role="status"></div>
+  </section>
+ </div>
+
+ <div class="wrap ra-main">
+  <section class="ra-progress" id="ra-progress" hidden aria-label="Progress" aria-busy="true">
+   <div class="ra-progress-head"><span class="ra-spinner" aria-hidden="true"></span><div><p class="ra-progress-title" id="ra-progress-title" role="status">Starting</p><p class="ra-progress-note" id="ra-progress-note">You can leave this page and come back; your request keeps running.</p></div></div>
+   <ol class="ra-steps" id="ra-steps"></ol>
+  </section>
+  <div class="ra-notice" id="ra-notice" hidden role="alert"></div>
+  <section class="ra-result" id="ra-result" hidden tabindex="-1" aria-label="Result"></section>
+
+  <details class="ra-recent" id="ra-recent" hidden>
+   <summary>Your recent requests on this device</summary>
+   <ul id="ra-recent-list"></ul>
+  </details>
+
+  <section class="ra-method" id="ra-method" aria-labelledby="ra-method-title">
+   <div class="ra-method-heading"><p class="eyebrow">How it works</p><h2 id="ra-method-title">A search that reads the records and checks its own work</h2></div>
+   <ol>
+    <li><span aria-hidden="true">01</span><div><h3>Open up the problem</h3><p>The assistant restates your question, notes the setting, and lists linked problems and responses that research may cover. It then runs several searches of the ID-EBP catalogue.</p></div></li>
+    <li><span aria-hidden="true">02</span><div><h3>Read and select</h3><p>It reads the titles and summaries of the records found, keeps the relevant ones, and notes each study's design, country and Maryland Scientific Methods Scale level where the record shows them.</p></div></li>
+    <li><span aria-hidden="true">03</span><div><h3>Write, review and correct</h3><p>A full report is drafted from the selected records only. A separate review pass checks every claim against the record it cites, and the report is corrected before you see it. Citations that do not match a record are removed automatically.</p></div></li>
+   </ol>
+   <div class="ra-limits">
+    <h3>What to bear in mind</h3>
+    <ul>
+     <li>The assistant reads catalogue summaries, not full texts. Check the original research before relying on a finding.</li>
+     <li>It covers research held in ID-EBP. Counts describe the catalogue, not all research ever published.</li>
+     <li>ID-EBP signposts research. It does not produce or endorse it, and the research belongs to its authors and publishers. Maryland levels are the assistant's reading of each catalogue record, not a formal appraisal of the study.</li>
+     <li>Full reports follow either EMMIE with the Maryland Scale, or the SARA problem-solving model. These are established frameworks applied by the assistant; their authors have not reviewed the reports.</li>
+     <li>The assistant uses an AI model (Anthropic Claude). Its output can contain errors and is a starting point for professional judgement, not a substitute for it.</li>
+     <li>To keep the service free, each person has a small daily allowance.</li>
+    </ul>
+   </div>
+  </section>
+ </div>
+</main>
+<footer><div class="wrap">ID-EBP — International Directory of Evidence-Based Policing · A Thinking About Policing project · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a></div></footer>
+<script type="module" src="/assistant.js"></script>
+</body>
+</html>
