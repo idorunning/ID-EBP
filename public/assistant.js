@@ -43,8 +43,11 @@ async function loadStatus() {
     service.textContent = error.message;
   }
 }
+const FRAMEWORK_KEY = 'idebp-assistant-framework';
 function showAllowance() {
-  const mode = new FormData($('ra-form')).get('mode');
+  const data = new FormData($('ra-form')), mode = data.get('mode');
+  $('ra-frameworks').hidden = mode !== 'report';
+  try { if (data.get('framework')) localStorage.setItem(FRAMEWORK_KEY, data.get('framework')); } catch {}
   const left = status?.remaining?.[mode];
   $('ra-allowance').textContent = typeof left === 'number' ? (left > 0 ? `${left} ${MODE_LABEL[mode].toLowerCase()} request${left === 1 ? '' : 's'} left today on this connection.` : `No ${MODE_LABEL[mode].toLowerCase()} requests left today on this connection.`) : '';
 }
@@ -52,7 +55,7 @@ function showAllowance() {
 // ---------- Submitting and following a request ----------
 async function submit(event) {
   event.preventDefault();
-  const form = $('ra-form'), question = $('ra-question').value.trim(), mode = new FormData(form).get('mode');
+  const form = $('ra-form'), question = $('ra-question').value.trim(), mode = new FormData(form).get('mode'), framework = new FormData(form).get('framework') || 'emmie';
   if (question.length < 8) { notice('Describe the problem in a little more detail, in at least a short sentence.'); $('ra-question').focus(); return; }
   notice('');
   const button = $('ra-submit');
@@ -60,7 +63,7 @@ async function submit(event) {
   try {
     const headers = {'Content-Type': 'application/json'};
     if (status?.humanCheck?.required && mode !== 'search') headers['X-IDEBP-Human-Token'] = await verifyHuman(status.humanCheck.sitekey, {action: 'assistant', reason: 'This short check stops automated use, which keeps the research assistant free for everyone.'});
-    const job = await api('/jobs', {method: 'POST', headers, body: JSON.stringify({mode, question})});
+    const job = await api('/jobs', {method: 'POST', headers, body: JSON.stringify(mode === 'report' ? {mode, question, framework} : {mode, question})});
     const entry = {id: job.id, token: job.token, mode, question, createdAt: new Date().toISOString()};
     remember(entry);
     history.replaceState(null, '', `#job=${job.id}.${job.token}`);
@@ -119,7 +122,7 @@ const prose = (text, records, cls = 'ra-prose') => text ? `<p class="${cls}">${c
 function recordCard(r, {heading = 'h4', showNote = true} = {}) {
   const href = safeHref(r.url);
   const meta = [r.authors, r.year, r.source].filter(Boolean).map(esc).join(' · ');
-  const tags = [`<span class="ra-tag ${r.relevance === 'direct' ? 'ra-tag--direct' : ''}">${r.relevance === 'direct' ? 'Directly relevant' : 'Related'}</span>`, r.design && r.design !== 'Not clear from the record' ? `<span class="ra-tag">${esc(r.design)}</span>` : '', r.country ? `<span class="ra-tag">${esc(r.country)}</span>` : ''].join('');
+  const tags = [`<span class="ra-tag ${r.relevance === 'direct' ? 'ra-tag--direct' : ''}">${r.relevance === 'direct' ? 'Directly relevant' : 'Related'}</span>`, r.design && r.design !== 'Not clear from the record' ? `<span class="ra-tag">${esc(r.design)}</span>` : '', r.sms && r.sms !== 'Not applicable' ? `<span class="ra-tag" title="Maryland Scientific Methods Scale">Maryland ${esc(r.sms)}</span>` : '', r.country ? `<span class="ra-tag">${esc(r.country)}</span>` : ''].join('');
   return `<article class="ra-record" id="rec-${esc(r.ref)}"><div class="ra-record-top"><span class="ra-ref">${esc(r.ref)}</span>${tags}</div>
    <${heading}>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} <span aria-hidden="true">↗</span></a>` : esc(r.title)}</${heading}>
    ${meta ? `<p class="ra-meta">${meta}</p>` : ''}${showNote && r.note ? `<p class="ra-note">${esc(r.note)}</p>` : ''}
@@ -190,7 +193,7 @@ function renderSummary(result) {
    <section class="ra-section"><h3>How much research</h3>${prose(L.volume, recs)}${result.catalogueTotal ? `<p class="ra-small">The ID-EBP catalogue holds ${fmt(result.catalogueTotal)} research records in total.</p>` : ''}</section>
    <section class="ra-section"><h3>When it was published</h3>${prose(L.time, recs)}${yearChart(s)}</section>
    <section class="ra-section"><h3>Where it was done</h3>${prose(L.places, recs)}${s.countries.length ? bars(s.countries) : '<p class="ra-small">The records seldom state where the research took place.</p>'}<p class="ra-small">Countries are shown only where a record states or clearly implies where the research took place.</p></section>
-   <section class="ra-section"><h3>Types of research</h3>${prose(L.methods, recs)}${bars(s.designs)}<p class="ra-small">Designs are classified from titles and summaries and may be wrong where a summary is brief.</p></section>
+   <section class="ra-section"><h3>Types of research</h3>${prose(L.methods, recs)}${bars(s.designs)}${s.sms?.length ? `<h4>Maryland Scientific Methods Scale</h4>${bars(s.sms)}` : ''}<p class="ra-small">Designs and Maryland levels are classified from titles and summaries and may be wrong where a summary is brief. Level 5 is a randomised controlled trial; Level 1 is a correlation at one point in time. Reviews, qualitative work and guidance are not rated.</p></section>
    <section class="ra-section"><h3>Main themes</h3>${(L.themes || []).map(t => `<h4>${esc(t.name)}</h4>${prose(t.summary, recs)}`).join('')}</section>
    ${L.gaps?.length ? `<section class="ra-section"><h3>Gaps in the research</h3><ul class="ra-list">${L.gaps.map(g => `<li>${cite(g, recs)}</li>`).join('')}</ul></section>` : ''}
    ${L.start_with?.length ? `<section class="ra-section"><h3>Where to start reading</h3><ul class="ra-list">${L.start_with.map(x => { const r = recs.find(r => r.ref === x.ref); return r ? `<li><a class="ra-cite" href="#rec-${esc(r.ref)}">${esc(r.ref)}</a> ${esc(r.title)}: ${esc(x.reason)}</li>` : ''; }).join('')}</ul></section>` : ''}
@@ -201,21 +204,33 @@ function renderSummary(result) {
   </div>${footer()}</article>`;
 }
 
+const EMMIE = [['effect', 'Effect'], ['mechanism', 'Mechanism'], ['moderators', 'Moderators'], ['implementation', 'Implementation'], ['economic', 'Economic cost'],
+  ['addresses', 'What it targets'], ['evidence', 'Evidence of effect']];
 function option(o, recs) {
-  return `<div class="ra-option"><h5>${esc(o.title)}</h5><span class="ra-basis ${BASIS_CLASS[o.basis] || ''}">${esc(o.basis)}</span>${prose(o.what, recs, '')}${prose(o.why, recs, '')}
-   <dl class="ra-dl"><div><dt>Implementation</dt><dd>${cite(o.considerations, recs)}</dd></div><div><dt>Risks</dt><dd>${cite(o.risks, recs)}</dd></div><div><dt>Measuring success</dt><dd>${cite(o.measure, recs)}</dd></div><div><dt>Evidence</dt><dd>${o.refs?.length ? cite('[' + o.refs.join(', ') + ']', recs) : 'No record evaluates this option.'}</dd></div></dl></div>`;
+  const sms = o.best_sms && o.best_sms !== 'Not applicable' ? `<span class="ra-tag" title="Highest Maryland Scientific Methods Scale level among the studies cited">Best study: Maryland ${esc(o.best_sms)}</span>` : '';
+  return `<div class="ra-option"><h5>${esc(o.title)}</h5><span class="ra-basis ${BASIS_CLASS[o.basis] || ''}">${esc(o.basis)}</span>${sms}${prose(o.what, recs, '')}
+   <dl class="ra-dl ra-emmie">${EMMIE.map(([k, label]) => o[k] ? `<div><dt>${label}</dt><dd>${cite(o[k], recs)}</dd></div>` : '').join('')}<div><dt>Risks</dt><dd>${cite(o.risks, recs)}</dd></div><div><dt>Measuring success</dt><dd>${cite(o.measure, recs)}</dd></div><div><dt>Evidence</dt><dd>${o.refs?.length ? cite('[' + o.refs.join(', ') + ']', recs) : 'No record evaluates this option.'}</dd></div></dl></div>`;
 }
+const METHOD_COMMON = 'Each study of effect is rated on the Maryland Scientific Methods Scale, from Level 1 (a correlation at one point in time) to Level 5 (a randomised controlled trial). An option is labelled "Supported by evaluation evidence" only where it cites a systematic review, or a study at Level 3 or above, showing a desirable effect. Ratings are made from catalogue titles and summaries, not full texts, and should be checked against the original research.';
+const METHOD_NOTES = {
+  emmie: 'This report applies two established frameworks to the research records. Each option is assessed with EMMIE, the framework used by the College of Policing What Works Centre for Crime Reduction: Effect, Mechanism, Moderators, Implementation and Economic cost. ' + METHOD_COMMON,
+  sara: 'This report follows the SARA problem-solving model used in problem-oriented policing: Scanning (defining the problem), Analysis (its causes and conditions, including offenders, victims or targets, and places), Response (options linked to the analysis) and Assessment (how to tell whether the response worked). It draws on the research records only; a force applying it will need its own local data. ' + METHOD_COMMON
+};
 
 function renderReport(result) {
-  const R = result.report, recs = result.records, refs = new Set(result.references), checks = result.checks;
+  const R = result.report, recs = result.records, refs = new Set(result.references), checks = result.checks, sara = result.framework === 'sara';
   const groups = [['short_term', 'Short term', 'Can be started or tested within about three months, mostly with existing resources.'], ['medium_term', 'Medium term', 'Changes over about three to twelve months.'], ['long_term', 'Long term', 'Changes over a year or more, often across organisations.']];
-  return `${toolbar(result, true)}<article class="ra-doc">${docHead(result, 'Research Assistant report', R.title)}<div class="ra-doc-body">
+  return `${toolbar(result, true)}<article class="ra-doc">${docHead(result, sara ? 'Research Assistant report: SARA model' : 'Research Assistant report: EMMIE and Maryland Scale', R.title)}<div class="ra-doc-body">
    <section class="ra-section"><h3>Summary</h3>${R.summary.map(p => prose(p, recs)).join('')}</section>
    <section class="ra-section"><h3>Scope</h3>${prose(R.scope, recs)}</section>
+   <section class="ra-section"><h3>Method</h3><p class="ra-prose">${esc(METHOD_NOTES[sara ? 'sara' : 'emmie'])}</p></section>
    <section class="ra-section"><h3>The evidence used</h3>${figures(result)}${prose(R.evidence_base, recs)}</section>
-   <section class="ra-section"><h3>What the research says</h3>${R.findings.map(f => `<h4>${esc(f.heading)}</h4>${f.paragraphs.map(p => prose(p, recs)).join('')}`).join('')}</section>
+   ${sara ? `<section class="ra-section"><h3>Scanning: the problem</h3>${(R.scanning || []).map(p => prose(p, recs)).join('')}</section>
+   <section class="ra-section"><h3>Analysis: causes and conditions</h3>${(R.analysis || []).map(f => `<h4>${esc(f.heading)}</h4>${f.paragraphs.map(p => prose(p, recs)).join('')}`).join('')}</section>`
+   : `<section class="ra-section"><h3>What the research says</h3>${(R.findings || []).map(f => `<h4>${esc(f.heading)}</h4>${f.paragraphs.map(p => prose(p, recs)).join('')}`).join('')}</section>`}
    <section class="ra-section"><h3>Strength of the evidence</h3><p class="ra-prose"><span class="ra-rating">${esc(R.strength.rating)}</span>${cite(R.strength.explanation, recs)}</p></section>
-   <section class="ra-section"><h3>Options</h3><p class="ra-small">Options are grouped by how long they take to put in place. Each shows how far the research supports it. Timescales are planning estimates, not predictions of results.</p>${groups.map(([key, label, note]) => R.options[key]?.length ? `<div class="ra-option-group"><h4>${label}</h4><p>${note}</p>${R.options[key].map(o => option(o, recs)).join('')}</div>` : '').join('')}</section>
+   <section class="ra-section"><h3>${sara ? 'Response options' : 'Options'}</h3><p class="ra-small">Options are grouped by how long they take to put in place${sara ? ' and linked to the analysis' : ' and assessed with EMMIE'}. Each shows how far the research supports it and the highest Maryland level among the studies cited. Timescales are planning estimates, not predictions of results.</p>${groups.map(([key, label, note]) => R.options[key]?.length ? `<div class="ra-option-group"><h4>${label}</h4><p>${note}</p>${R.options[key].map(o => option(o, recs)).join('')}</div>` : '').join('')}</section>
+   ${sara && R.assessment ? `<section class="ra-section"><h3>Assessment: measuring the response</h3>${R.assessment.paragraphs.map(p => prose(p, recs)).join('')}${R.assessment.measures?.length ? `<ul class="ra-list">${R.assessment.measures.map(m => `<li>${cite(m, recs)}</li>`).join('')}</ul>` : ''}</section>` : ''}
    ${R.gaps.length ? `<section class="ra-section"><h3>Gaps in the evidence</h3><ul class="ra-list">${R.gaps.map(g => `<li>${cite(g, recs)}</li>`).join('')}</ul></section>` : ''}
    <section class="ra-section"><h3>Conclusion</h3>${prose(R.conclusion, recs)}</section>
    <section class="ra-section"><h3>Limitations of this report</h3><ul class="ra-list">${R.limitations.map(g => `<li>${cite(g, recs)}</li>`).join('')}</ul></section>
@@ -315,6 +330,7 @@ document.addEventListener('click', async (event) => {
 });
 $('ra-form').addEventListener('submit', submit);
 $('ra-form').addEventListener('change', showAllowance);
+try { const saved = localStorage.getItem(FRAMEWORK_KEY); const input = document.querySelector(`input[name="framework"][value="${saved === 'sara' ? 'sara' : 'emmie'}"]`); if (input) input.checked = true; } catch {}
 renderRecent();
 loadStatus();
 openFromHash();

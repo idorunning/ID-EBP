@@ -8,7 +8,7 @@ The research assistant at `/research-assistant` answers a policing problem descr
 | --- | --- | --- | --- |
 | Search | The most relevant catalogue records, with a short note on why each fits | under a minute | $0.30 |
 | Research summary | The lay of the land: how much research there is, years, places, study designs and gaps, with figures computed from the records | 1 to 3 minutes | $0.60 |
-| Full report | A cited analysis with short, medium and long-term options, a self-check, and a PDF | 4 to 8 minutes | $2.50 |
+| Full report | A cited analysis with short, medium and long-term options, a self-check, and a PDF. The user chooses the framework: EMMIE with the Maryland Scientific Methods Scale (default), or the SARA problem-solving model. The choice is remembered in the browser. | 4 to 6 minutes | $2.50 |
 
 ## How it works
 
@@ -16,6 +16,8 @@ The research assistant at `/research-assistant` answers a policing problem descr
 2. The Edge Function checks the secret against `assistant.settings.proxy_key_hash`, applies the limits, and creates a job in `assistant.jobs`.
 3. The job runs in stages: plan, retrieve (through the public search API), screen, then either landscape (summary) or draft, verify and revise (report). Each stage is leased, retried up to three times, and handed to a fresh invocation when it runs long.
 4. The browser polls `/api/assistant/jobs/<id>` with a private token held in the page address. A request can be reopened from the same link for 90 days.
+
+Every study of effect is given a Maryland Scientific Methods Scale level at screening; code forces randomised trials to Level 5 and leaves reviews, qualitative work and guidance unrated. An option keeps the label "Supported by evaluation evidence" only if it cites a systematic review or a study at Level 3 or above; otherwise code lowers it.
 
 Checks carried out in code, not by the model: citations that point to records that were not supplied are removed; findings without citations are flagged; options without supporting records are labelled "Plausible but untested"; counts by year, design and access are calculated from the records.
 

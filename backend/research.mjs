@@ -157,7 +157,7 @@ export async function handleAssistant(request,security={},env={}){
   let parsed;try{parsed=JSON.parse(text);}catch{return fail(400,'bad_request','Invalid request.');}
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail(400,'bad_request','Invalid request.');
   if(env.AUTH_HUMAN_CHECK_REQUIRED==='true'&&parsed.mode!=='search'&&!await assistantHumanCheck(request,env,request.headers.get('X-IDEBP-Human-Token')))return fail(400,'human_check_failed','Complete the quick check and try again.');
-  body=JSON.stringify({mode:parsed.mode,question:parsed.question});forward['Content-Type']='application/json';
+  body=JSON.stringify({mode:parsed.mode,question:parsed.question,...(parsed.mode==='report'&&typeof parsed.framework==='string'?{framework:parsed.framework.slice(0,20)}:{})});forward['Content-Type']='application/json';
  }
  if(route==='job'){const token=request.headers.get('X-Assistant-Token')||'';if(!/^[A-Za-z0-9-]{20,100}$/.test(token))return fail(404,'not_found','This request was not found.');forward['X-Assistant-Token']=token;}
  try{

@@ -58,7 +58,13 @@
      <legend>What would you like?</legend>
      <label class="ra-mode"><input type="radio" name="mode" value="search" checked><span><strong>Search</strong><small>The most relevant research records, grouped by theme, with a note on why each one matters. About a minute.</small></span></label>
      <label class="ra-mode"><input type="radio" name="mode" value="summary"><span><strong>Research summary</strong><small>An overview of the research already done: how much, when, where, the methods used and the main themes. About two minutes.</small></span></label>
-     <label class="ra-mode"><input type="radio" name="mode" value="report"><span><strong>Full report</strong><small>A detailed, fully cited analysis with short, medium and long-term options, checked against its sources and available as a PDF. About eight minutes.</small></span></label>
+     <label class="ra-mode"><input type="radio" name="mode" value="report"><span><strong>Full report</strong><small>A detailed, fully cited analysis with short, medium and long-term options, checked against its sources and available as a PDF. About five minutes.</small></span></label>
+    </fieldset>
+    <fieldset class="ra-modes ra-frameworks" id="ra-frameworks" hidden>
+     <legend>Report framework</legend>
+     <label class="ra-mode"><input type="radio" name="framework" value="emmie" checked><span><strong>EMMIE and Maryland Scale</strong><small>For weighing what works. Each option is assessed on effect, mechanism, moderators, implementation and economic cost, the framework behind the College of Policing Crime Reduction Toolkit.</small></span></label>
+     <label class="ra-mode"><input type="radio" name="framework" value="sara"><span><strong>SARA problem-solving model</strong><small>For working through a local problem. The report follows scanning, analysis, response and assessment, as used in problem-oriented policing.</small></span></label>
+     <p class="ra-help">Both rate each study of effect on the Maryland Scientific Methods Scale. Your choice is remembered on this device.</p>
     </fieldset>
     <div class="ra-submit-row">
      <p class="ra-allowance" id="ra-allowance" aria-live="polite"></p>
@@ -87,7 +93,7 @@
    <div class="ra-method-heading"><p class="eyebrow">How it works</p><h2 id="ra-method-title">A search that reads the records and checks its own work</h2></div>
    <ol>
     <li><span aria-hidden="true">01</span><div><h3>Open up the problem</h3><p>The assistant restates your question, notes the setting, and lists linked problems and responses that research may cover. It then runs several searches of the ID-EBP catalogue.</p></div></li>
-    <li><span aria-hidden="true">02</span><div><h3>Read and select</h3><p>It reads the titles and summaries of the records found, keeps the relevant ones, and notes each study's design and country where the record shows them.</p></div></li>
+    <li><span aria-hidden="true">02</span><div><h3>Read and select</h3><p>It reads the titles and summaries of the records found, keeps the relevant ones, and notes each study's design, country and Maryland Scientific Methods Scale level where the record shows them.</p></div></li>
     <li><span aria-hidden="true">03</span><div><h3>Write, review and correct</h3><p>A full report is drafted from the selected records only. A separate review pass checks every claim against the record it cites, and the report is corrected before you see it. Citations that do not match a record are removed automatically.</p></div></li>
    </ol>
    <div class="ra-limits">
@@ -95,7 +101,8 @@
     <ul>
      <li>The assistant reads catalogue summaries, not full texts. Check the original research before relying on a finding.</li>
      <li>It covers research held in ID-EBP. Counts describe the catalogue, not all research ever published.</li>
-     <li>ID-EBP signposts research. It does not produce, rate or endorse it, and the research belongs to its authors and publishers.</li>
+     <li>ID-EBP signposts research. It does not produce or endorse it, and the research belongs to its authors and publishers. Maryland levels are the assistant's reading of each catalogue record, not a formal appraisal of the study.</li>
+     <li>Full reports follow either EMMIE with the Maryland Scale, or the SARA problem-solving model. These are established frameworks applied by the assistant; their authors have not reviewed the reports.</li>
      <li>The assistant uses an AI model (Anthropic Claude). Its output can contain errors and is a starting point for professional judgement, not a substitute for it.</li>
      <li>To keep the service free, each person has a small daily allowance.</li>
     </ul>

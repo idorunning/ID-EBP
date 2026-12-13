@@ -1,7 +1,7 @@
 // ID-EBP Research Assistant job service. Runs inside the research-assistant
 // Supabase Edge Function; dependencies are passed in so the Node tests can supply
 // fakes. Only the website Worker (holding the proxy secret) can create or read jobs.
-import {MODES, STAGE_PROGRESS, SYSTEM_PROMPT, PLAN_SCHEMA, SCREEN_SCHEMA, LANDSCAPE_SCHEMA, REPORT_SCHEMA, VERIFY_SCHEMA,
+import {MODES, STAGE_PROGRESS, SYSTEM_PROMPT, PLAN_SCHEMA, SCREEN_SCHEMA, LANDSCAPE_SCHEMA, REPORT_SCHEMAS, VERIFY_SCHEMA, FRAMEWORKS, frameworkOf,
   planPrompt, screenPrompt, landscapePrompt, draftPrompt, verifyPrompt, revisePrompt, recordBlock, mergeCandidates,
   applyScreening, landscapeStats, finaliseReport, cleanAll, costOf, validQuestion, publicRecord} from './assistant-core.mjs';
 
@@ -134,17 +134,17 @@ export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, co
       return {data: {stats, landscape}};
     },
     async draft(job, settings) {
-      const draft = await model(job, 'draft', settings, {effort: settings.effort.report || 'high', content: recordsContent(job.data.records, draftPrompt(job.question, job.data.plan)), schema: REPORT_SCHEMA, maxTokens: 48000});
+      const draft = await model(job, 'draft', settings, {effort: settings.effort.report || 'high', content: recordsContent(job.data.records, draftPrompt(job.question, job.data.plan, job.data.framework)), schema: REPORT_SCHEMAS[frameworkOf(job.data.framework)], maxTokens: 48000});
       return {data: {draft}};
     },
     async verify(job, settings) {
-      const review = await model(job, 'verify', settings, {effort: settings.effort.report || 'high', content: recordsContent(job.data.records, verifyPrompt(job.question, job.data.draft)), schema: VERIFY_SCHEMA, maxTokens: 32000});
+      const review = await model(job, 'verify', settings, {effort: settings.effort.report || 'high', content: recordsContent(job.data.records, verifyPrompt(job.question, job.data.draft, job.data.framework)), schema: VERIFY_SCHEMA, maxTokens: 32000});
       return {data: {review}};
     },
     async revise(job, settings) {
       const {draft, review} = job.data;
       const final = review.verdict === 'Sound' && !review.issues.length ? draft
-        : await model(job, 'revise', settings, {effort: settings.effort.report || 'high', content: recordsContent(job.data.records, revisePrompt(job.question, draft, review)), schema: REPORT_SCHEMA, maxTokens: 48000});
+        : await model(job, 'revise', settings, {effort: settings.effort.report || 'high', content: recordsContent(job.data.records, revisePrompt(job.question, draft, review, job.data.framework)), schema: REPORT_SCHEMAS[frameworkOf(job.data.framework)], maxTokens: 48000});
       return {data: {final}};
     },
     async finish(job) {
@@ -156,7 +156,7 @@ export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, co
         return {result: {...base, themes: d.themes, coverageNote: d.coverageNote, stats: d.stats, landscape, checks: {citationsRemoved: removed}}};
       }
       const {report, references, checks} = finaliseReport(d.final, d.records, d.review);
-      return {result: {...base, report, references: references.map(r => r.ref), checks, review: {verdict: d.review.verdict, overall: d.review.overall, issues: d.review.issues.length}}};
+      return {result: {...base, framework: frameworkOf(d.framework), report, references: references.map(r => r.ref), checks, review: {verdict: d.review.verdict, overall: d.review.overall, issues: d.review.issues.length}}};
     }
   };
 
@@ -234,14 +234,16 @@ export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, co
     if (path === '/jobs' && request.method === 'POST') {
       const body = await request.json().catch(() => null);
       const mode = body?.mode, question = validQuestion(body?.question);
+      const framework = body?.framework === undefined ? 'emmie' : body.framework;
+      if (mode === 'report' && !Object.hasOwn(FRAMEWORKS, framework || '')) return failure(400, 'bad_framework', 'Choose the EMMIE and Maryland Scale framework or the SARA model.');
       if (!Object.hasOwn(MODES, mode || '')) return failure(400, 'bad_mode', 'Choose search, research summary or full report.');
       if (!question) return failure(400, 'bad_question', 'Describe the problem in between 8 and 1,200 characters.');
       const token = crypto.randomUUID() + crypto.randomUUID().slice(0, 8);
-      const created = await db.createJob({mode, question, ipHash, tokenHash: await sha256(token), check: limitCheck(mode)});
+      const created = await db.createJob({mode, question, ipHash, tokenHash: await sha256(token), check: limitCheck(mode), data: mode === 'report' ? {framework} : {}});
       if (created.refusal) { const [status, message] = REFUSALS[created.refusal]; return failure(status, created.refusal, message); }
       if (Math.random() < 0.02) waitUntil(db.prune().catch(() => {}));
       waitUntil(run(created.job.id).catch(error => log('run_failed', error?.message)));
-      return json({id: created.job.id, token, mode}, 201);
+      return json({id: created.job.id, token, mode, ...(mode === 'report' ? {framework} : {})}, 201);
     }
 
     const match = path.match(/^\/jobs\/([0-9a-f-]{36})$/);

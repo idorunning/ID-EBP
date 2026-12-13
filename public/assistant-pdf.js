@@ -79,7 +79,7 @@ export function buildPdf(JsPDF, result, logo) {
   colour(CYAN, 'fill'); doc.rect(PAGE_W * 0.7, y, PAGE_W * 0.3, 1.6, 'F');
   let by = y + 10;
   font(8, 'bold', [143, 217, 242]);
-  doc.text(printable(MODE_TITLE[result.mode]).toUpperCase(), M + 2, by); by += 7;
+  doc.text(printable(MODE_TITLE[result.mode] + (result.mode === 'report' ? (result.framework === 'sara' ? '  |  SARA model' : '  |  EMMIE and Maryland Scale') : '')).toUpperCase(), M + 2, by); by += 7;
   font(19, 'bold', WHITE);
   titleLines.forEach(line => { doc.text(line, M + 2, by + 4); by += lh(19, 1.2); });
   by += 4;
@@ -115,14 +115,26 @@ export function buildPdf(JsPDF, result, logo) {
     const R = result.report;
     heading('Summary'); R.summary.forEach(p => text(p));
     heading('Scope'); text(R.scope);
+    const sara = result.framework === 'sara';
+    const common = 'Each study of effect is rated on the Maryland Scientific Methods Scale, from Level 1 (a correlation at one point in time) to Level 5 (a randomised controlled trial). An option is labelled "Supported by evaluation evidence" only where it cites a systematic review, or a study at Level 3 or above, showing a desirable effect. Ratings are made from catalogue titles and summaries, not full texts, and should be checked against the original research.';
+    heading('Method');
+    text(sara
+      ? 'This report follows the SARA problem-solving model used in problem-oriented policing: Scanning (defining the problem), Analysis (its causes and conditions, including offenders, victims or targets, and places), Response (options linked to the analysis) and Assessment (how to tell whether the response worked). It draws on the research records only; a force applying it will need its own local data. ' + common
+      : 'This report applies two established frameworks to the research records. Each option is assessed with EMMIE, the framework used by the College of Policing What Works Centre for Crime Reduction: Effect, Mechanism, Moderators, Implementation and Economic cost. ' + common);
     heading('The evidence used'); text(R.evidence_base);
-    heading('What the research says');
-    R.findings.forEach(f => { heading(f.heading, 2); f.paragraphs.forEach(p => text(p)); });
+    if (sara) {
+      heading('Scanning: the problem'); (R.scanning || []).forEach(p => text(p));
+      heading('Analysis: causes and conditions');
+      (R.analysis || []).forEach(f => { heading(f.heading, 2); f.paragraphs.forEach(p => text(p)); });
+    } else {
+      heading('What the research says');
+      (R.findings || []).forEach(f => { heading(f.heading, 2); f.paragraphs.forEach(p => text(p)); });
+    }
     heading('Strength of the evidence');
     text(`Overall rating: ${R.strength.rating}`, {style: 'bold', c: NAVY, gap: 1});
     text(R.strength.explanation);
-    heading('Options');
-    text('Options are grouped by how long they take to put in place. Each shows how far the research supports it. Timescales are planning estimates, not predictions of results.', {size: 9.5, c: MUTED});
+    heading(sara ? 'Response options' : 'Options');
+    text((sara ? 'Options are grouped by how long they take to put in place and linked to the analysis.' : 'Options are grouped by how long they take to put in place and assessed with EMMIE.') + ' Each shows how far the research supports it and the highest Maryland level among the studies cited. Timescales are planning estimates, not predictions of results.', {size: 9.5, c: MUTED});
     [['short_term', 'Short term (within about three months)'], ['medium_term', 'Medium term (about three to twelve months)'], ['long_term', 'Long term (a year or more)']].forEach(([key, label]) => {
       if (!R.options[key]?.length) return;
       heading(label, 2);
@@ -131,10 +143,15 @@ export function buildPdf(JsPDF, result, logo) {
         ensure(24);
         const top = y, startPage = doc.getNumberOfPages();
         text(o.title, {size: 11, style: 'bold', indent: 5, gap: 0.8});
-        text(o.basis, {size: 8.5, style: 'bold', c: o.basis.startsWith('Supported') ? BLUE : o.basis.startsWith('Promising') ? [122, 85, 18] : BUR, indent: 5, gap: 1.2});
-        text(o.what, {size: 10, indent: 5, gap: 1.2});
-        text(o.why, {size: 10, indent: 5, gap: 1.6});
-        labelled('Implementation', o.considerations);
+        text(o.basis + (o.best_sms && o.best_sms !== 'Not applicable' ? `  |  Best study: Maryland ${o.best_sms}` : ''), {size: 8.5, style: 'bold', c: o.basis.startsWith('Supported') ? BLUE : o.basis.startsWith('Promising') ? [122, 85, 18] : BUR, indent: 5, gap: 1.2});
+        text(o.what, {size: 10, indent: 5, gap: 1.6});
+        labelled('What it targets', o.addresses);
+        labelled('Evidence of effect', o.evidence);
+        labelled('Effect', o.effect);
+        labelled('Mechanism', o.mechanism);
+        labelled('Moderators', o.moderators);
+        labelled('Implementation', o.implementation);
+        labelled('Economic cost', o.economic);
         labelled('Risks', o.risks);
         labelled('Measuring success', o.measure);
         labelled('Evidence', o.refs?.length ? o.refs.join(', ') : 'No record evaluates this option.');
@@ -142,6 +159,7 @@ export function buildPdf(JsPDF, result, logo) {
         y += 3;
       });
     });
+    if (sara && R.assessment) { heading('Assessment: measuring the response'); R.assessment.paragraphs.forEach(p => text(p)); if (R.assessment.measures?.length) bullets(R.assessment.measures); }
     if (R.gaps.length) { heading('Gaps in the evidence'); bullets(R.gaps); }
     heading('Conclusion'); text(R.conclusion);
     heading('Limitations of this report'); bullets(R.limitations);
@@ -165,6 +183,7 @@ export function buildPdf(JsPDF, result, logo) {
     if (s.countries.length) text('Countries stated in the records: ' + s.countries.slice(0, 12).map(([d, n]) => `${d} (${n})`).join(', ') + '.', {size: 9.5, c: MUTED});
     heading('Types of research'); text(L.methods);
     text('Designs, as classified from titles and summaries: ' + s.designs.map(([d, n]) => `${d} (${n})`).join(', ') + '.', {size: 9.5, c: MUTED});
+    if (s.sms?.length) text('Maryland Scientific Methods Scale: ' + s.sms.map(([d, n]) => `${d} (${n})`).join(', ') + '. Level 5 is a randomised controlled trial; Level 1 is a correlation at one point in time.', {size: 9.5, c: MUTED});
     heading('Main themes'); (L.themes || []).forEach(t => { heading(t.name, 3); text(t.summary); });
     if (L.gaps?.length) { heading('Gaps in the research'); bullets(L.gaps); }
     if (L.start_with?.length) { heading('Where to start reading'); bullets(L.start_with.map(x => { const r = result.records.find(r => r.ref === x.ref); return r ? `${r.ref} ${r.title}: ${x.reason}` : ''; })); }
@@ -180,7 +199,7 @@ export function buildPdf(JsPDF, result, logo) {
       font(9.5, 'bold', BLUE);
       doc.text(r.ref, M, y + 3.2);
       text(r.title, {size: 9.5, style: 'bold', indent: 10, gap: 0.6});
-      text([r.authors, r.year, r.source, r.design !== 'Not clear from the record' ? r.design : '', r.country].filter(Boolean).join('  |  '), {size: 8.5, c: MUTED, indent: 10, gap: 0.6});
+      text([r.authors, r.year, r.source, r.design !== 'Not clear from the record' ? r.design : '', r.sms && r.sms !== 'Not applicable' ? `Maryland ${r.sms}` : '', r.country].filter(Boolean).join('  |  '), {size: 8.5, c: MUTED, indent: 10, gap: 0.6});
       if (r.url) {
         font(8, 'normal', BLUE);
         const lines = doc.splitTextToSize(printable(r.url), W - 10);

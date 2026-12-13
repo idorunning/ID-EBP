@@ -18,7 +18,7 @@ export function createDb(sql) {
     },
     // Limits are checked and the job inserted under one lock, so parallel requests
     // cannot pass the same check.
-    async createJob({mode, question, ipHash, tokenHash, check}) {
+    async createJob({mode, question, ipHash, tokenHash, check, data = {}}) {
       return sql.begin(async tx => {
         await tx`select pg_advisory_xact_lock(hashtext('idebp-assistant-create'))`;
         const settings = (await tx`select * from assistant.settings where id = 1`)[0];
@@ -32,8 +32,8 @@ export function createDb(sql) {
         const refusal = check(settings, usage);
         if (refusal) return {refusal};
         const reserve = Number(settings.reserve_usd?.[mode] ?? 1);
-        const job = (await tx`insert into assistant.jobs (token_hash, mode, question, ip_hash, model, reserved_usd, progress)
-          values (${tokenHash}, ${mode}, ${question}, ${ipHash}, ${settings.model}, ${reserve}, 'Waiting to start') returning id, created_at`)[0];
+        const job = (await tx`insert into assistant.jobs (token_hash, mode, question, ip_hash, model, reserved_usd, progress, data)
+          values (${tokenHash}, ${mode}, ${question}, ${ipHash}, ${settings.model}, ${reserve}, 'Waiting to start', ${sql.json(data)}) returning id, created_at`)[0];
         return {job};
       });
     },

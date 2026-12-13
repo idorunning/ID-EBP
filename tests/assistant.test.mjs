@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createAssistant, sha256, limitCheck, jobView} from '../backend/assistant-service.mjs';
-import {mergeCandidates, applyScreening, finaliseReport, landscapeStats, cleanCitations, citationsIn, costOf, validQuestion, PLAN_SCHEMA, SCREEN_SCHEMA, REPORT_SCHEMA, VERIFY_SCHEMA, LANDSCAPE_SCHEMA} from '../backend/assistant-core.mjs';
+import {mergeCandidates, applyScreening, finaliseReport, landscapeStats, cleanCitations, citationsIn, costOf, validQuestion, PLAN_SCHEMA, SCREEN_SCHEMA, REPORT_SCHEMA, REPORT_SCHEMAS, VERIFY_SCHEMA, LANDSCAPE_SCHEMA, smsFor} from '../backend/assistant-core.mjs';
 import {handleAssistant} from '../backend/research.mjs';
 import {printable} from '../public/assistant-pdf.js';
 
@@ -16,12 +16,12 @@ function fakeDb(settingsPatch = {}) {
     jobs, config: settings,
     settings: async () => settings,
     usage: async () => ({search: 0, summary: 0, report: 0, ip_open: 0, open: 0, day_usd: 0, month_usd: 0}),
-    async createJob({mode, question, ipHash, tokenHash, check}) {
+    async createJob({mode, question, ipHash, tokenHash, check, data = {}}) {
       const usage = {ip_mode: [...jobs.values()].filter(j => j.ip_hash === ipHash && j.mode === mode).length, ip_open: [...jobs.values()].filter(j => j.ip_hash === ipHash && ['queued', 'running'].includes(j.status)).length, open: 0, day_usd: 0, month_usd: 0};
       const refusal = check(settings, usage);
       if (refusal) return {refusal};
       const id = crypto.randomUUID();
-      jobs.set(id, {id, mode, question, ip_hash: ipHash, token_hash: tokenHash, status: 'queued', stage: 'plan', progress: 'Waiting', lease_until: null, lease_id: null, stage_attempts: 0, data: {}, result: null, calls: [], cost_usd: 0, created_at: new Date().toISOString()});
+      jobs.set(id, {id, mode, question, ip_hash: ipHash, token_hash: tokenHash, status: 'queued', stage: 'plan', progress: 'Waiting', lease_until: null, lease_id: null, stage_attempts: 0, data: {...data}, result: null, calls: [], cost_usd: 0, created_at: new Date().toISOString()});
       return {job: {id}};
     },
     getJob: async (id) => jobs.get(id) || null,
@@ -46,8 +46,9 @@ const REPORT = {
   title: 'Reducing rural burglary', summary: ['Target hardening was associated with fewer burglaries [R1]. A made-up claim [R99].'], scope: 'Rural areas.', evidence_base: 'Two records [R1, R2].',
   findings: [{heading: 'Prevention', paragraphs: ['Schemes show mixed results [R2].', 'This paragraph has no citation.']}],
   strength: {rating: 'Limited', explanation: 'Few evaluations [R1].'},
-  options: {short_term: [{title: 'Advice visits', what: 'Visit farms.', why: 'Evaluated in one scheme [R1].', basis: 'Supported by evaluation evidence', refs: ['R1', 'R42'], considerations: 'Staff time.', risks: 'Displacement.', measure: 'Repeat burglary.'}],
-    medium_term: [{title: 'Partnership', what: 'Work with farmers.', why: 'Sensible.', basis: 'Promising but limited evidence', refs: [], considerations: 'x', risks: 'y', measure: 'z'}], long_term: []},
+  options: {short_term: [{title: 'Advice visits', what: 'Visit farms.', basis: 'Supported by evaluation evidence', best_sms: 'Level 5', effect: 'Evaluated in one scheme [R1].', mechanism: 'Harder targets.', moderators: 'Rural only.', implementation: 'Staff time.', economic: 'The records give no cost information.', refs: ['R1', 'R42'], risks: 'Displacement.', measure: 'Repeat burglary.'}],
+    medium_term: [{title: 'Partnership', what: 'Work with farmers.', basis: 'Promising but limited evidence', best_sms: 'Not applicable', effect: 'Sensible.', mechanism: 'x', moderators: 'x', implementation: 'x', economic: 'x', refs: [], risks: 'y', measure: 'z'}],
+    long_term: [{title: 'Marking', what: 'Mark equipment.', basis: 'Supported by evaluation evidence', best_sms: 'Level 5', effect: 'Linked to fewer thefts [R2].', mechanism: 'x', moderators: 'x', implementation: 'x', economic: 'x', refs: ['R2'], risks: 'y', measure: 'z'}]},
   gaps: ['Few trials.'], limitations: ['Summaries only.'], conclusion: 'Evidence is limited [R1].'
 };
 
@@ -55,7 +56,7 @@ function fakeModel() {
   const calls = [];
   const replies = {
     plan: {in_scope: true, scope_note: 'Read as rural burglary.', restated_problem: 'Reducing burglary in rural areas.', setting: {country: '', area_type: 'rural', organisation: ''}, linked_problems: ['farm theft'], intervention_families: ['target hardening'], queries: [{q: 'rural burglary', purpose: 'core'}, {q: 'farm crime', purpose: 'linked'}]},
-    screen: {selected: [{c: 'C2', relevance: 'direct', theme: 'Prevention', design: 'Quasi-experimental study', country: 'England', note: 'Evaluates a scheme.'}, {c: 'C1', relevance: 'related', theme: 'Prevention', design: 'Made up design', country: '', note: 'Related.'}, {c: 'C999', relevance: 'direct', theme: 'X', design: 'Qualitative study', country: '', note: 'Invented.'}], themes: [{name: 'Prevention', description: 'Stopping burglary.'}], coverage_note: 'Some coverage.'},
+    screen: {selected: [{c: 'C2', relevance: 'direct', theme: 'Prevention', design: 'Quasi-experimental study', sms: 'Level 3', country: 'England', note: 'Evaluates a scheme.'}, {c: 'C1', relevance: 'related', theme: 'Prevention', design: 'Made up design', sms: 'Level 2', country: '', note: 'Related.'}, {c: 'C999', relevance: 'direct', theme: 'X', design: 'Qualitative study', country: '', note: 'Invented.'}], themes: [{name: 'Prevention', description: 'Stopping burglary.'}], coverage_note: 'Some coverage.'},
     landscape: {overview: 'Research covers prevention [R1] and an unknown [R7].', volume: 'Two records.', time: 'Recent.', places: 'England [R1].', methods: 'Evaluations.', themes: [{name: 'Prevention', summary: 'Mixed [R2].'}], gaps: ['Trials'], start_with: [{ref: 'R1', reason: 'Best'}, {ref: 'R9', reason: 'Missing'}], next_steps: ['Ask for a report']},
     draft: REPORT,
     verify: {verdict: 'Needs minor corrections', issues: [{location: 'Summary', type: 'Invented detail', detail: 'R99 does not exist', fix: 'Remove'}], overall: 'Mostly sound.'},
@@ -64,9 +65,11 @@ function fakeModel() {
   const fn = async (params) => {
     const stage = params.schema === PLAN_SCHEMA ? 'plan' : params.schema === SCREEN_SCHEMA ? 'screen' : params.schema === LANDSCAPE_SCHEMA ? 'landscape' : params.schema === VERIFY_SCHEMA ? 'verify' : calls.some(c => c === 'verify') ? 'revise' : 'draft';
     calls.push(stage);
+    fn.params[stage] = params;
     return {json: structuredClone(replies[stage]), usage: {input_tokens: 1000, output_tokens: 500}, model: params.model};
   };
   fn.calls = calls;
+  fn.params = {};
   return fn;
 }
 
@@ -102,6 +105,12 @@ test('a full report runs plan, retrieval, screening, draft, review and revision,
   assert.deepEqual(r.checks.citationsRemoved, ['R99']);
   assert.deepEqual(r.report.options.short_term[0].refs, ['R1']);
   assert.equal(r.report.options.medium_term[0].basis, 'Plausible but untested', 'an option without evidence is relabelled');
+  assert.equal(r.framework, 'emmie', 'EMMIE is the default framework');
+  assert.equal(r.records[0].sms, 'Level 3');
+  assert.equal(r.report.options.short_term[0].best_sms, 'Level 3', 'the best Maryland level comes from the cited records');
+  assert.equal(r.report.options.short_term[0].basis, 'Supported by evaluation evidence');
+  assert.equal(r.report.options.long_term[0].basis, 'Promising but limited evidence', 'support needs Maryland Level 3 or a review');
+  assert.ok(r.checks.uncitedFindings.some(s => s.startsWith('Marking (long term): basis lowered')));
   assert.ok(r.checks.uncitedFindings.some(s => s.startsWith('Prevention, paragraph 2')));
   assert.equal(r.checks.reviewIssues, 1);
   assert.ok(db.jobs.get(id).cost_usd > 0);
@@ -222,7 +231,7 @@ test('output schemas meet structured-output rules: closed objects with every pro
     if (s.type === 'object') { assert.equal(s.additionalProperties, false); assert.deepEqual(Object.keys(s.properties).sort(), [...s.required].sort()); Object.values(s.properties).forEach(walk); }
     if (s.type === 'array') walk(s.items);
   };
-  [PLAN_SCHEMA, SCREEN_SCHEMA, LANDSCAPE_SCHEMA, REPORT_SCHEMA, VERIFY_SCHEMA].forEach(walk);
+  [PLAN_SCHEMA, SCREEN_SCHEMA, LANDSCAPE_SCHEMA, REPORT_SCHEMAS.emmie, REPORT_SCHEMAS.sara, VERIFY_SCHEMA].forEach(walk);
 });
 
 test('the Worker route forwards only known routes with the proxy secret, checks origin and keeps the secret server-side', async () => {
@@ -250,6 +259,29 @@ test('the page escapes model output and keeps the signposting notice', async () 
   const js = await readFile(new URL('../public/assistant.js', import.meta.url), 'utf8');
   const html = await readFile(new URL('../public/assistant.html', import.meta.url), 'utf8');
   assert.match(js, /const esc =/);
-  assert.match(html, /does not produce, rate or endorse/);
+  assert.match(html, /does not produce or endorse it/);
   assert.equal(printable('“Quote” — ≥ 5 Ω'), '"Quote" - >= 5 ?');
+});
+
+test('a full report can follow the SARA model instead of EMMIE', async () => {
+  const {model, call, settle} = await setup();
+  const bad = await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'How can we reduce burglaries in rural areas?', framework: 'other'})});
+  assert.equal(bad.status, 400);
+  const created = await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'How can we reduce burglaries in rural areas?', framework: 'sara'})});
+  const {id, token, framework} = await created.json();
+  assert.equal(framework, 'sara');
+  await settle();
+  assert.equal(model.params.draft.schema, REPORT_SCHEMAS.sara);
+  assert.ok(JSON.stringify(model.params.draft.content).includes('Scanning, Analysis, Response, Assessment'));
+  assert.ok(model.params.verify.content.at(-1).text.includes('SARA problem-solving model'));
+  const view = await (await call('/jobs/' + id, {headers: {'X-Assistant-Token': token}})).json();
+  assert.equal(view.result.framework, 'sara');
+});
+
+test('Maryland levels agree with the screened design', () => {
+  assert.equal(smsFor({design: 'Randomised controlled trial', sms: 'Level 2'}), 'Level 5');
+  assert.equal(smsFor({design: 'Quasi-experimental study', sms: 'Level 5'}), 'Level 4');
+  assert.equal(smsFor({design: 'Systematic review or meta-analysis', sms: 'Level 4'}), 'Not applicable');
+  assert.equal(smsFor({design: 'Observational or correlational study', sms: 'Level 1'}), 'Level 1');
+  assert.equal(smsFor({design: 'Not clear from the record', sms: 'nonsense'}), 'Not applicable');
 });
