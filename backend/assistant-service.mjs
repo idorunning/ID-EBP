@@ -33,6 +33,7 @@ export class StageError extends Error {
 
 const REFUSALS = {
   disabled: [503, 'The research assistant is switched off at the moment. Please try again later.'],
+  sign_in_required: [401, 'Full reports are for members. Sign in or register free to request one.'],
   ip_limit: [429, 'You have reached today\'s limit for this kind of request. Limits keep the service free for everyone; please try again tomorrow.'],
   ip_open: [429, 'You already have a request in progress. Please wait for it to finish.'],
   busy: [503, 'The research assistant is busy. Please try again in a few minutes.'],
@@ -40,10 +41,15 @@ const REFUSALS = {
   monthly_cap: [503, 'The research assistant has reached its monthly limit. It will be available again next month.']
 };
 
-export function limitCheck(mode) {
+// Full reports need a signed-in member and are counted per member, not per connection.
+export const MEMBER_REPORTS_PER_DAY = 20;
+export const dailyLimit = (settings, mode, member = false) => mode === 'report' && member ? Number(settings?.member_daily?.report ?? MEMBER_REPORTS_PER_DAY) : Number(settings?.per_ip_daily?.[mode] ?? 0);
+const MEMBER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function limitCheck(mode, {member = false} = {}) {
   return (settings, usage) => {
     if (!settings?.enabled) return 'disabled';
-    if (usage.ip_mode >= Number(settings.per_ip_daily?.[mode] ?? 0)) return 'ip_limit';
+    if (usage.ip_mode >= dailyLimit(settings, mode, member)) return 'ip_limit';
     if (usage.ip_open >= 1) return 'ip_open';
     if (usage.open >= settings.max_running) return 'busy';
     const reserve = Number(settings.reserve_usd?.[mode] ?? 1);
@@ -205,7 +211,7 @@ export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, co
     }
   }
 
-  async function handle(request, {clientIp = 'unknown'} = {}) {
+  async function handle(request, {clientIp = 'unknown', memberId = ''} = {}) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^.*?\/research-assistant/, '') || '/';
     const settings = await settingsOrNull();
@@ -223,12 +229,16 @@ export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, co
     const expected = settings.proxy_key_hash || proxyKeyHash;
     if (!expected || supplied.length < 32 || supplied.length > 256 || !sameHash(await sha256(supplied), expected)) return failure(401, 'unauthorised', 'Not authorised');
     const ipHash = await sha256(settings.ip_salt + '|' + clientIp);
+    // The member id is set only by the website Worker after it checks the sign-in session.
+    const member = MEMBER_ID.test(memberId || '') ? memberId.toLowerCase() : '';
+    const memberHash = member ? await sha256(settings.ip_salt + '|member:' + member) : '';
 
     if (path === '/status' && request.method === 'GET') {
       const usage = await db.usage(ipHash);
-      const remaining = Object.fromEntries(Object.keys(MODES).map(m => [m, Math.max(0, Number(settings.per_ip_daily?.[m] ?? 0) - usage[m])]));
+      const remaining = Object.fromEntries(Object.keys(MODES).map(m => [m, Math.max(0, dailyLimit(settings, m) - usage[m])]));
+      remaining.report = member ? Math.max(0, dailyLimit(settings, 'report', true) - (await db.usage(memberHash)).report) : 0;
       const available = settings.enabled && usage.day_usd < Number(settings.daily_cap_usd) && usage.month_usd < Number(settings.monthly_cap_usd);
-      return json({enabled: Boolean(available), remaining, limits: settings.per_ip_daily, model: settings.model});
+      return json({enabled: Boolean(available), member: Boolean(member), remaining, limits: {...settings.per_ip_daily, report: dailyLimit(settings, 'report', true)}, model: settings.model});
     }
 
     if (path === '/jobs' && request.method === 'POST') {
@@ -238,8 +248,9 @@ export function createAssistant({db, callModel, fetchImpl = fetch, waitUntil, co
       if (mode === 'report' && !Object.hasOwn(FRAMEWORKS, framework || '')) return failure(400, 'bad_framework', 'Choose the EMMIE and Maryland Scale framework or the SARA model.');
       if (!Object.hasOwn(MODES, mode || '')) return failure(400, 'bad_mode', 'Choose search, research summary or full report.');
       if (!question) return failure(400, 'bad_question', 'Describe the problem in between 8 and 1,200 characters.');
+      if (mode === 'report' && !member) { const [status, message] = REFUSALS.sign_in_required; return failure(status, 'sign_in_required', message); }
       const token = crypto.randomUUID() + crypto.randomUUID().slice(0, 8);
-      const created = await db.createJob({mode, question, ipHash, tokenHash: await sha256(token), check: limitCheck(mode), data: mode === 'report' ? {framework} : {}});
+      const created = await db.createJob({mode, question, ipHash: mode === 'report' ? memberHash : ipHash, tokenHash: await sha256(token), check: limitCheck(mode, {member: mode === 'report'}), data: mode === 'report' ? {framework} : {}});
       if (created.refusal) { const [status, message] = REFUSALS[created.refusal]; return failure(status, created.refusal, message); }
       if (Math.random() < 0.02) waitUntil(db.prune().catch(() => {}));
       waitUntil(run(created.job.id).catch(error => log('run_failed', error?.message)));

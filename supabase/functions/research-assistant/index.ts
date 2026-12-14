@@ -58,7 +58,7 @@ const assistant = createAssistant({
   proxyKeyHash: Deno.env.get('ASSISTANT_PROXY_KEY_HASH') || '9bfe4329f2a4a68ee584276d3248205fb22d0b83ce92cd10c619f844693a5981'
 });
 
-Deno.serve(request => assistant.handle(request, {clientIp: request.headers.get('X-IDEBP-Client-IP') || 'unknown'}).catch(error => {
+Deno.serve(request => assistant.handle(request, {clientIp: request.headers.get('X-IDEBP-Client-IP') || 'unknown', memberId: request.headers.get('X-IDEBP-Member-Id') || ''}).catch(error => {
   console.log(JSON.stringify(['handler_failed', String(error?.message || error)]));
   return new Response(JSON.stringify({error: {code: 'unavailable', message: 'The research assistant is temporarily unavailable.'}}), {status: 503, headers: {'Content-Type': 'application/json'}});
 }));

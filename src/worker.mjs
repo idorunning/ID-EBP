@@ -121,7 +121,7 @@ async function processApiResponse(response,request,env,signal,context){
  return Response.json(data,{status:response.status,headers});
 }
 
-export default {
+const worker={
   async scheduled(controller,env,context){
     // Use the event's scheduled time, not delivery time, so a delayed trigger
     // cannot turn a five-minute notice run into an extra source-check batch.
@@ -151,7 +151,13 @@ export default {
     if(url.pathname==='/evidence-gaps'){url.pathname='/explore';url.search='';return new Response(null,{status:301,headers:{...security,Location:url.href,'Cache-Control':'public, max-age=86400'}});}
     if(['/api/research','/api/research/tags','/api/research/stats','/api/research/filters'].includes(url.pathname))return handleResearch(request,security,env);
     if(url.pathname.startsWith('/api/explore/'))return handleExplore(request,security);
-    if(url.pathname==='/api/assistant'||url.pathname.startsWith('/api/assistant/'))return handleAssistant(request,security,env);
+    if(url.pathname==='/api/assistant'||url.pathname.startsWith('/api/assistant/'))return handleAssistant(request,security,env,{member:async original=>{
+      // Ask the account service, through this Worker's own /api/session route, who is signed in.
+      const lookup=new Request(url.origin+'/api/session',{headers:{Cookie:original.headers.get('Cookie')||'',Accept:'application/json','CF-Connecting-IP':original.headers.get('CF-Connecting-IP')||''}});
+      const reply=await worker.fetch(lookup,env,context);if(!reply.ok)return null;
+      const data=await reply.json();const user=data?.user||data?.session?.user;
+      return user?.id&&user.emailConfirmed!==false?{id:user.id,setCookie:reply.headers.get('Set-Cookie')}:null;
+    }});
     if(url.pathname==='/api/internal/research-index'&&await authorisedResearchIndex(request,env)){
       try{return Response.json(await runResearchIndex(env,{batches:4}),{headers:{...security,'Cache-Control':'no-store'}});}catch{return Response.json({error:'Indexing will retry'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
     }
@@ -233,4 +239,5 @@ export default {
     return new Response(request.method==='HEAD'?null:body,{headers:{...security,'Content-Type':asset.type,'X-Robots-Tag':production&&['/favicon.png','/assets/brand/id-ebp-approved.webp'].includes(path)?'index, follow':security['X-Robots-Tag'],'Cache-Control':'public, max-age=60'}});
   }
 };
+export default worker;
 
