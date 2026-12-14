@@ -63,10 +63,15 @@ export function safeUrl(value) {
 // Accept only well-formed catalogue rows; everything the model sees comes from here.
 export function cleanRecord(row) {
   if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
-  const id = clip(row.id, 120), title = clip(row.title, 400), url = safeUrl(row.url);
+  const id = clip(row.id, 120), original = clip(row.title, 400), url = safeUrl(row.url);
+  // Prefer the English title (publisher's or a checked translation); keep the original for display.
+  const english = clip(row.title_en, 400);
+  const title = english || original;
   if (!id || !title) return null;
   return {
     id, title, url,
+    originalTitle: english && english !== original ? original : '',
+    language: /^[a-z]{2,3}$/.test(row.language || '') ? row.language : '',
     authors: clip(row.authors, 300),
     year: recordYear(row.publication),
     publication: clip(String(row.publication ?? ''), 60),
@@ -526,5 +531,5 @@ export function validQuestion(value) {
 
 // What the browser receives for a record: public catalogue fields only.
 export function publicRecord(r) {
-  return {ref: r.ref, id: r.id, title: r.title, url: r.url, authors: r.authors, year: r.year, kind: r.kind, source: r.source, sourceSlug: r.sourceSlug, relevance: r.relevance, theme: r.theme, design: r.design, sms: r.sms || 'Not applicable', country: r.country, note: r.note, access: r.access};
+  return {ref: r.ref, id: r.id, title: r.title, originalTitle: r.originalTitle || '', language: r.language || '', url: r.url, authors: r.authors, year: r.year, kind: r.kind, source: r.source, sourceSlug: r.sourceSlug, relevance: r.relevance, theme: r.theme, design: r.design, sms: r.sms || 'Not applicable', country: r.country, note: r.note, access: r.access};
 }
