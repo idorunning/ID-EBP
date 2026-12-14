@@ -63,3 +63,4 @@
  .home-explore .section-heading h2,.home-category-heading h2{font-size:26px}
  .source-owner-strip{margin:24px 16px;width:auto}
 }
+.home-hero .research-form-home .research-input-row input::placeholder{color:#7A7F88}
