@@ -1,40 +1,151 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gunzipSync } from 'node:zlib';
-import { generateKeyPairSync, privateDecrypt, createDecipheriv, constants } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import worker from '../../ops/backup-worker/worker.js';
 
-test('paged export is assembled into one verified, encrypted idebp-backup-v1 file', async () => {
-  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048,
-    publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
-  const data = { 'public.sources': Array.from({ length: 134 }, (_, i) => ({ id: i })),
-    'public.research_records': Array.from({ length: 17090 }, (_, i) => ({ id: `R${String(i).padStart(5, '0')}` })) };
+// Workers runtime pieces that Node lacks.
+globalThis.crypto.DigestStream ??= class {
+  constructor() {
+    const h = createHash('sha256'); let done;
+    this.digest = new Promise((r) => { done = r; });
+    return Object.assign(new WritableStream({ write: (c) => { h.update(c); }, close: () => done(h.digest().buffer) }), { digest: this.digest });
+  }
+};
+globalThis.FixedLengthStream ??= class extends TransformStream { constructor() { super(); } };
+
+function fakeR2() {
+  const store = new Map();
+  const bytes = async (v) => {
+    if (typeof v === 'string') return new TextEncoder().encode(v);
+    if (v instanceof ReadableStream) { const parts = []; for await (const c of v) parts.push(c); return new Uint8Array(Buffer.concat(parts)); }
+    return new Uint8Array(v);
+  };
+  const obj = (k) => { const b = store.get(k).data; return { size: b.byteLength, body: new Blob([b]).stream(), json: async () => JSON.parse(Buffer.from(b)), arrayBuffer: async () => b.buffer }; };
+  return {
+    store,
+    put: async (k, v, meta) => { store.set(k, { data: await bytes(v), meta }); },
+    get: async (k) => (store.has(k) ? obj(k) : null),
+    delete: async (k) => { store.delete(k); },
+    list: async (o = {}) => ({ objects: [...store.keys()].filter((k) => k.startsWith(o.prefix ?? '')).map((key) => ({ key })) }),
+    createMultipartUpload: async (key, meta) => {
+      const parts = new Map(), sizes = [];
+      return {
+        uploadPart: async (n, data) => { parts.set(n, new Uint8Array(data)); sizes.push(data.byteLength); return { partNumber: n, etag: `p${n}` }; },
+        complete: async (list) => {
+          const nonLast = sizes.slice(0, -1);
+          assert.ok(nonLast.every((s) => s === nonLast[0]), 'R2 needs equal part sizes');
+          store.set(key, { data: new Uint8Array(Buffer.concat(list.map((p) => parts.get(p.partNumber)))), meta }); return { etag: 'x' };
+        },
+        abort: async () => {},
+      };
+    },
+  };
+}
+
+function fakeExport(data) {
   const calls = [];
   globalThis.fetch = async (_url, init) => {
     const body = JSON.parse(init.body); calls.push(body);
-    if (body.op === 'tables') return Response.json({ tables: Object.keys(data).map(table => ({ table, columns: [{ name: 'id' }], key: ['id'] })) });
-    const rows = data[body.table], start = body.after ? rows.findIndex(r => String(r.id) === body.after[0]) + 1 : 0;
+    if (body.op === 'counts') return Response.json({ counts: Object.fromEntries(Object.entries(data).map(([t, r]) => [t, r.length])) });
+    if (body.op === 'schema') return Response.json({ schemas: ['public'], ddl: 'create table public.sources (id int primary key);' });
+    if (body.op === 'tables') return Response.json({ tables: Object.keys(data).map((table) => ({ table, columns: [{ name: 'id', type: 'text' }, { name: 'note', type: 'text' }], key: ['id'] })) });
+    const rows = data[body.table], start = body.after ? rows.findIndex((r) => String(r.id) === body.after[0]) + 1 : 0;
     const page = rows.slice(start, start + body.limit);
-    const lines = page.map(r => JSON.stringify({ kind: 'row', t: body.table, r }));
+    const lines = page.map((r) => JSON.stringify({ kind: 'row', t: body.table, r }));
     lines.push(JSON.stringify({ kind: 'page', table: body.table, n: page.length, next: page.length === body.limit ? [String(page.at(-1).id)] : null }));
     return new Response(lines.join('\n') + '\n');
   };
-  const store = new Map(), mail = [];
-  const env = { EXPORT_TOKEN: 'x'.repeat(40), PUBLIC_KEY: publicKey, EMAIL: { send: async m => mail.push(m.subject) },
-    BACKUPS: { put: async (k, v) => store.set(k, typeof v === 'string' ? v : new Uint8Array(v)),
-      get: async k => store.has(k) ? { arrayBuffer: async () => store.get(k).buffer ?? store.get(k), json: async () => JSON.parse(store.get(k)) } : null,
-      list: async () => ({ objects: [] }) } };
-  await worker.scheduled({ scheduledTime: Date.parse('2026-11-21T02:23:00Z') }, env, { waitUntil() {} });
-  assert.deepEqual(mail, []);
-  const manifest = JSON.parse(store.get('latest.json'));
-  assert.deepEqual(manifest.counts, { 'public.sources': 134, 'public.research_records': 17090 });
-  assert.ok(calls.filter(c => c.table === 'public.research_records').length === 9);
-  const blob = Buffer.from(store.get('daily/2026-11-21.idebp.enc'));
-  assert.equal(blob.subarray(0, 8).toString(), 'IDEBPBK1');
-  const len = blob.readUInt32BE(8), wrapped = blob.subarray(12, 12 + len), iv = blob.subarray(12 + len, 24 + len), ct = blob.subarray(24 + len);
-  const key = privateDecrypt({ key: privateKey, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, wrapped);
-  const d = createDecipheriv('aes-256-gcm', key, iv); d.setAuthTag(ct.subarray(ct.length - 16));
-  const lines = gunzipSync(Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()])).toString().trim().split('\n').map(JSON.parse);
-  assert.equal(lines[0].kind, 'header'); assert.equal(lines.at(-1).kind, 'footer');
-  assert.equal(lines.filter(l => l.kind === 'row').length, 17224);
+  return calls;
+}
+
+const keys = () => generateKeyPairSync('rsa', { modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+
+// Random-ish text so gzip output spans several 4 MB frames and 16 MB parts.
+const noise = () => randomBytes(450).toString('base64');
+
+test('nightly run streams a verified idebp-backup-v2 file that decrypt-backup.py opens with either key', async () => {
+  const nathan = keys(), second = keys();
+  const data = { 'public.sources': Array.from({ length: 140 }, (_, i) => ({ id: String(i).padStart(4, '0'), note: 's' })),
+    'public.research_records': Array.from({ length: 50000 }, (_, i) => ({ id: `R${String(i).padStart(6, '0')}`, note: noise() })) };
+  const calls = fakeExport(data);
+  const r2 = fakeR2(), mail = [];
+  const env = { EXPORT_TOKEN: 'x'.repeat(40), PUBLIC_KEY: nathan.publicKey, EXTRA_PUBLIC_KEY: second.publicKey,
+    EMAIL: { send: async (m) => mail.push(m) }, BACKUPS: r2 };
+  // 2026-12-06 is a Sunday: the run also makes a weekly copy.
+  await worker.scheduled({ scheduledTime: Date.parse('2026-12-06T02:23:00Z') }, env);
+
+  assert.equal(mail.length, 1, mail.map((x) => x.subject + ' ' + x.text).join(' | '));
+  assert.match(mail[0].subject, /^ID-EBP backup OK: nightly backup 2026-12-06, 50,000 records/);
+  const m = JSON.parse(Buffer.from(r2.store.get('latest.json').data));
+  assert.deepEqual(m.counts, { 'public.sources': 140, 'public.research_records': 50000 });
+  assert.deepEqual(m.incomplete, []); assert.equal(m.key_fingerprints.length, 2);
+  assert.deepEqual(m.copies, ['weekly/2026-12-06.idebp.enc']);
+  assert.ok(m.frames > 2, `expected several frames, got ${m.frames}`);
+  assert.ok(m.encrypted_bytes > 16 * 1024 * 1024, 'expected a multipart upload');
+  assert.ok(calls.some((c) => c.op === 'counts') && calls.some((c) => c.op === 'schema'));
+  const blob = r2.store.get('daily/2026-12-06.idebp.enc').data;
+  assert.equal(createHash('sha256').update(blob).digest('hex'), m.sha256);
+  assert.deepEqual(r2.store.get('weekly/2026-12-06.idebp.enc').data, blob);
+  assert.ok(!r2.store.has('locks/running.json'));
+
+  const dir = mkdtempSync(join(tmpdir(), 'idebp-bk-'));
+  writeFileSync(join(dir, 'b.enc'), blob);
+  for (const [name, k] of [['nathan', nathan], ['second', second]]) {
+    writeFileSync(join(dir, `${name}.pem`), k.privateKey);
+    execFileSync('python3', ['ops/backup-worker/decrypt-backup.py', join(dir, `${name}.pem`), join(dir, 'b.enc'), join(dir, `${name}.jsonl`)]);
+    const lines = readFileSync(join(dir, `${name}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.equal(lines[0].kind, 'header'); assert.equal(lines[1].kind, 'schema'); assert.equal(lines.at(-1).kind, 'footer');
+    assert.equal(lines.filter((l) => l.kind === 'row').length, 50140);
+  }
+  // A truncated file is refused.
+  writeFileSync(join(dir, 'cut.enc'), blob.subarray(0, blob.byteLength - 100));
+  assert.throws(() => execFileSync('python3', ['ops/backup-worker/decrypt-backup.py', join(dir, 'nathan.pem'), join(dir, 'cut.enc'), join(dir, 'cut.jsonl')], { stdio: 'pipe' }));
+});
+
+test('a shortfall against live counts is reported as a warning', async () => {
+  const data = { 'public.sources': Array.from({ length: 140 }, (_, i) => ({ id: String(i).padStart(4, '0') })),
+    'public.research_records': Array.from({ length: 20000 }, (_, i) => ({ id: `R${String(i).padStart(6, '0')}` })) };
+  fakeExport(data);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, init) => {
+    const body = JSON.parse(init.body);
+    if (body.op === 'counts') return Response.json({ counts: { 'public.sources': 140, 'public.research_records': 30000 } });
+    return realFetch(u, init);
+  };
+  const r2 = fakeR2(), mail = [];
+  const env = { EXPORT_TOKEN: 'x'.repeat(40), PUBLIC_KEY: keys().publicKey, EMAIL: { send: async (m) => mail.push(m) }, BACKUPS: r2 };
+  await worker.scheduled({ scheduledTime: Date.parse('2026-12-08T02:23:00Z') }, env);
+  assert.match(mail[0].subject, /WARNING/);
+  assert.match(mail[0].text, /exported 20000 of 30000/);
+});
+
+test('on-demand /run needs the token and a reason', async () => {
+  const data = { 'public.sources': Array.from({ length: 140 }, (_, i) => ({ id: String(i).padStart(4, '0') })),
+    'public.research_records': Array.from({ length: 17100 }, (_, i) => ({ id: `R${String(i).padStart(6, '0')}` })) };
+  fakeExport(data);
+  const r2 = fakeR2(), mail = [];
+  const env = { EXPORT_TOKEN: 'x'.repeat(40), RUN_TOKEN: 't'.repeat(48), PUBLIC_KEY: keys().publicKey, EMAIL: { send: async (m) => mail.push(m) }, BACKUPS: r2 };
+  const call = (auth, body) => worker.fetch(new Request('https://w/run', { method: 'POST', headers: auth ? { authorization: `Bearer ${auth}` } : {}, body: JSON.stringify(body) }), env);
+  assert.equal((await call(null, { reason: 'before bulk update' })).status, 403);
+  assert.equal((await call('t'.repeat(47) + 'u', { reason: 'before bulk update' })).status, 403);
+  assert.equal((await call('t'.repeat(48), { reason: 'short' })).status, 400);
+  const res = await call('t'.repeat(48), { reason: 'before bulk update of titles' });
+  assert.equal(res.status, 202);
+  const { id } = await res.json();
+  const status = async () => (await worker.fetch(new Request(`https://w/status?id=${id}`, { headers: { authorization: `Bearer ${'t'.repeat(48)}` } }), env)).json();
+  assert.equal((await status()).status, 'queued');
+  await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.now() }, env);
+  const out = await status();
+  assert.equal(out.status, 'done'); assert.equal(out.ok, true); assert.equal(out.research_records, 17100); assert.match(out.key, /^ondemand\//);
+  assert.match(mail[0].subject, /on-demand/);
+  assert.equal(r2.store.get(out.key).meta.customMetadata.reason, 'before bulk update of titles');
+  assert.ok(![...r2.store.keys()].some((k) => k.startsWith('requests/') || k.startsWith('locks/')));
+  // Nothing queued: the minute cron does nothing.
+  await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.now() }, env);
+  assert.equal(mail.length, 1);
 });

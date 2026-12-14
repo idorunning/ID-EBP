@@ -1,8 +1,8 @@
 import {PGlite} from '@electric-sql/pglite';
 import fs from 'node:fs';
-// Usage (from repo root): node tests/ops/safety-catch.pglite.mjs supabase/migrations/20261116100605_database_safety_catch.sql supabase/migrations/20261116102848_safety_catch_null_approval_fix.sql
+// Usage (from repo root): node tests/ops/safety-catch.pglite.mjs supabase/migrations/20261116100605_database_safety_catch.sql supabase/migrations/20261116102848_safety_catch_null_approval_fix.sql supabase/migrations/20261214043000_pre_change_snapshots.sql
 const db=new PGlite();
-await db.exec(`create schema private; create role anon; create role authenticated;
+await db.exec(`create schema private; create role anon; create role authenticated; create role service_role;
 create table public.sources(id uuid primary key default gen_random_uuid(), slug text, name text);
 create table public.research_records(id text primary key, title text, search_vector tsvector);
 insert into public.sources(slug,name) select 's'||g,'n'||g from generate_series(1,40) g;
@@ -21,7 +21,8 @@ await t('1 source delete',`delete from public.sources where slug='s40'`);
 await t('500 record updates',`update public.research_records set title='u' where id in (select 'R'||g from generate_series(1,500) g)`);
 await t('501 record updates blocked',`update public.research_records set title='u' where id in (select 'R'||g from generate_series(1,501) g)`,true);
 await t('short reason refused',`select private.allow_bulk_change('x'); update public.research_records set title='v'`,true);
-await t('override with reason',`select private.allow_bulk_change('test override by Claude'); update public.research_records set title='v'`);
+await t('override with reason but no snapshot blocked',`select private.allow_bulk_change('test override by Claude'); update public.research_records set title='v'`,true);
+await t('override with reason and snapshot',`select * from private.snapshot_before_change(array['public.research_records'],'test override by Claude'); select private.allow_bulk_change('test override by Claude'); update public.research_records set title='v'`);
 await t('26 record deletes blocked',`delete from public.research_records where id in (select 'R'||g from generate_series(1,26) g)`,true);
 await t('truncate sources blocked',`truncate public.sources`,true);
 await t('truncate records blocked even with reason',`select private.allow_bulk_change('test override by Claude'); truncate public.research_records`,true);
