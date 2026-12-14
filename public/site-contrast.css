@@ -1,0 +1,66 @@
+/* Section contrast, December 2026. The homepage alternates navy, warm grey and white bands
+   so each section reads as its own block. Palette: ID-EBP navy, TAP burgundy, warm grey. */
+:root{--band-navy:#263244;--band-warm:#F3F1EE;--accent-on-dark:#F2C9D3}
+.band-fill{border-image:conic-gradient(var(--band-bg) 0 0) fill 0//0 100vw}
+
+/* Hero: navy band, search first */
+.home-hero{background:var(--band-navy);color:#fff;border-bottom:0}
+.home-hero .eyebrow{color:var(--accent-on-dark)}
+.home-hero h1{color:#fff}
+.home-hero .hero-copy{color:#D9DEE6}
+.home-hero .research-input-row{background:#fff;border:0;border-radius:999px;min-height:60px;padding:6px 6px 6px 22px;box-shadow:0 10px 30px #0000003d}
+.home-hero .research-input-row input{border:0;background:transparent}
+.home-hero .research-submit{border-radius:999px;min-width:48px;min-height:48px;padding:0 20px}
+.home-hero .research-help{color:#C9CFD8}
+.home-hero .research-help:empty{display:none}
+.home-hero .research-advanced{border:0;padding:0}
+.home-hero .research-advanced>summary{color:#fff}
+.home-hero .research-advanced-grid{color:var(--ink)}
+.home-hero .research-filter-section legend{color:var(--accent-on-dark)}
+.home-hero .research-filter-note,.home-hero .research-exact-label{color:#D9DEE6}
+.home-hero .research-advanced .research-clear{color:#fff}
+.home-hero .research-chips button.selected{background:#ffffff1f;color:#fff;border-color:#ffffff59}
+.home-hero .hero-quicklinks{border-top:0;padding-bottom:4px}
+.home-hero .hero-quicklinks a{color:#fff;border-bottom-color:#ffffff59}
+.home-hero .hero-scope{margin-top:26px;border-top:1px solid #ffffff2e}
+.home-hero .hero-scope li{border-bottom-color:#ffffff2e}
+.home-hero .hero-scope strong{color:#fff}
+.home-hero .hero-scope span{color:#C9CFD8}
+.home-hero .hero-scope .icon{color:var(--accent-on-dark)}
+
+/* Warm grey bands */
+.stats-section,.home-category-heading{--band-bg:var(--band-warm);border-image:conic-gradient(var(--band-bg) 0 0) fill 0//0 100vw}
+.stats-section{padding-top:44px;padding-bottom:44px;margin-top:0;margin-bottom:0}
+.stats-section .stats-panel{background:#fff;border-color:#E2DED8;box-shadow:0 1px 2px #20242b0d}
+.tap-ownership{background:var(--band-warm);border-color:#E2DED8}
+.tap-ownership .tap-card{background:#fff}
+
+/* White band with filled tiles */
+.home-explore{padding-top:48px;padding-bottom:48px}
+.home-explore .explore-tile{background:var(--band-warm);border:0;border-top:4px solid var(--brand-burgundy,#8C293E);border-radius:0 0 6px 6px}
+.home-explore .explore-tile:hover{background:#ECE8E2}
+
+/* Source owners: a white card with a clear edge */
+.source-owner-strip{background:#fff;border:1px solid #E2DED8;border-left:5px solid var(--brand-burgundy,#8C293E);border-radius:6px;box-shadow:0 1px 2px #20242b0d;margin-top:32px;margin-bottom:32px}
+
+/* Topic shortcuts: a slim navy band */
+.topic-strip{background:var(--band-navy);color:#fff;border:0}
+.topic-strip .container>span{color:var(--accent-on-dark)!important}
+.topic-strip a{color:#fff}
+
+/* Clearer section headings */
+.home-explore .section-heading h2,.home-category-heading h2,.stats-section h2,.tap-ownership h2,.source-owner-strip h2{position:relative}
+.home-explore .section-heading .eyebrow:before,.home-category-heading .section-heading .eyebrow:before,.stats-section .stats-intro .eyebrow:before{content:'';display:inline-block;width:18px;height:3px;background:currentColor;vertical-align:middle;margin-right:8px}
+
+@media(max-width:760px){
+ .home-hero .research-input-row{min-height:56px;padding:5px 5px 5px 18px}
+ .home-hero .research-submit{padding:0;width:46px;min-width:46px;min-height:46px}
+ .home-hero h1{font-size:31px}
+ .home-hero .hero-copy{font-size:16px;line-height:1.55}
+ .home-hero .hero-scope{display:none}
+ .stats-section{padding-top:30px;padding-bottom:30px}
+ .home-explore{padding-top:34px;padding-bottom:34px}
+ .home-explore .section-heading h2,.home-category-heading h2{font-size:26px}
+ .source-owner-strip{margin:24px 16px;width:auto}
+}
+.home-hero .research-form-home .research-input-row input::placeholder{color:#7A7F88}
