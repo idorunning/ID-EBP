@@ -2,6 +2,9 @@
 -- Records that enrichment has excluded as not policing research (kind_std = 'not-research')
 -- are left out of every count, so totals fall as well as rise while enrichment runs.
 -- Keys 'total' and 'sources' keep their meaning for existing callers.
+-- research_records.language comes from the title-translation migration; keep this file safe to run on its own.
+alter table public.research_records add column if not exists language text;
+
 create or replace function public.research_stats() returns jsonb
 language sql stable security invoker set search_path='' as $$
  with visible as (
