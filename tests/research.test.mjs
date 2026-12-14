@@ -96,5 +96,5 @@ test('search page opens on areas of interest and hands the topic to the research
  assert.equal(search.pathname,'/research-assistant');assert.equal(search.searchParams.get('mode'),'search');assert.equal(search.searchParams.get('start'),'1');
  assert.equal(new URL(assistantLink('robbery','report'),'https://www.id-ebp.org').searchParams.has('start'),false,'a full report waits for the framework choice');
  const html=assistantPanel('"><img src=x onerror=alert(1)>');
- assert.ok(!html.includes('<img'));assert.equal(assistantPanel('  '),'');
+ assert.ok(!html.includes("<img"));assert.match(assistantPanel("robbery"),/mode=search&amp;start=1/);assert.equal(assistantPanel('  '),'');
 });

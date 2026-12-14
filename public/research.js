@@ -36,9 +36,9 @@ export function researchForm(query='',home=false,params=new URLSearchParams(),so
  </form>`;
 }
 
-export function researchPage(params,sources=[]){return `<section class="container research-head search-hero"><p class="eyebrow">Search ID-EBP</p><h1>Find policing research</h1><p class="research-intro">Type a topic, such as robbery, and press the magnifying glass. You can then ask the research assistant to explore it further.</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
+export function researchPage(params,sources=[]){return `<section class="container research-head search-hero" id="search-hero"><p class="eyebrow">Search ID-EBP</p><h1>Find policing research</h1><p class="research-intro">Type a topic, such as robbery, and press the magnifying glass. You can then ask the research assistant to explore it further.</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
  ${searchLanding()}
- <section class="container research-layout" id="search-results"><div><div id="search-assistant" class="search-assistant-host"></div><div class="research-toolbar"><p id="research-count" role="status">Preparing your search…</p><button type="button" class="research-clear" data-clear-research>Clear search</button></div>
+ <section class="container research-layout" id="search-results"><div><div id="search-assistant" class="search-assistant-host"></div><div class="research-toolbar"><p id="research-count" role="status">Preparing your search…</p></div>
  <section id="search-source-results" class="search-source-results" aria-label="Source results"></section><section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>Research</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
  <aside class="research-aside"><div id="research-related-topics"></div><details><summary>About these results</summary><p><strong>Research</strong> includes studies, evidence reviews, practical resources and collection pages. <strong>Sources</strong> are organisations, publications and people that share them.</p><p>Search matches indicate relevance, not research quality. Independent appraisal and some publication, tagging and full-text checks are still pending.</p><p>Search topics may be identified automatically from the available catalogue text. Access information describes what was recorded during cataloguing; check the original website for current availability.</p><p>Related results use the meaning of available titles and descriptions. Records with limited descriptions may be harder to find.</p></details><a class="text-link" href="/directory">Browse all sources →</a></aside></section>`;}
 
@@ -70,8 +70,7 @@ export function assistantQuestion(topic){const text=String(topic||'').trim().rep
 export function assistantLink(topic,mode){const p=new URLSearchParams({q:assistantQuestion(topic),mode});if(mode!=='report')p.set('start','1');return '/research-assistant?'+p;}
 export function assistantPanel(topic){
  const text=String(topic||'').trim();if(!text)return '';
- const options=[['search','Find the key studies','Grouped by theme · about a minute'],['summary','Summarise the research','How much, where and which methods · about two minutes'],['report','Write a full report','Cited options, EMMIE or SARA · about five minutes']];
- return `<aside class="search-assistant" aria-labelledby="search-assistant-title"><p class="search-assistant-kicker">Research assistant</p><h2 id="search-assistant-title">Explore “${escape(text)}” further</h2><p>The assistant reads the research records for you and explains what they say, with a link to every study.</p><ul>${options.map(([mode,label,hint])=>`<li><a class="search-assistant-option" href="${escape(assistantLink(text,mode))}"><strong>${label}</strong><span>${hint}</span></a></li>`).join('')}</ul></aside>`;
+ return `<aside class="search-assistant" aria-labelledby="search-assistant-title"><div><h2 id="search-assistant-title">What does this research say?</h2><p>The research assistant reads these records and explains them, with a link to every study.</p></div><a class="search-assistant-go" href="${escape(assistantLink(text,'search'))}">Ask the research assistant</a></aside>`;
 }
 
 function usefulSummary(text){return text&&!/Stage \d+ inventory record|Item.level review has not yet been performed|Login or Register for Access|Hit enter to search or ESC to close|^Publisher-listed resource\. Metadata recorded for discovery; independent evidence appraisal pending\.$|^Public repository metadata entry\. Eligibility and the underlying publication have not been verified\.$|^Resource identified in the official source listing\. Content and evidence have not yet been independently appraised\.$/i.test(text.trim());}
@@ -192,7 +191,7 @@ export function bindResearch({params,sources=[],searchSources}){
   // With nothing to search for, show the areas of interest instead of the whole catalogue.
   const landing=document.getElementById('search-landing'),layout=document.getElementById('search-results'),scopeTabs=form.querySelector('.search-scope'),assistant=document.getElementById('search-assistant');
   const empty=!query&&!tags.length&&![...requestParams.keys()].some(key=>['source','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage'].includes(key));
-  if(landing)landing.hidden=!empty;if(layout)layout.hidden=empty;if(scopeTabs)scopeTabs.hidden=empty;
+  if(landing)landing.hidden=!empty;if(layout)layout.hidden=empty;if(scopeTabs)scopeTabs.hidden=true;document.getElementById('search-hero')?.classList.toggle('is-compact',!empty);
   if(assistant)assistant.innerHTML=empty?'':assistantPanel([query,...tags].filter(Boolean).join(', '));
   if(empty){results.setAttribute('aria-busy','false');return;}
   const collection=scope(),count=document.getElementById('research-count'),recordCount=document.getElementById('research-record-count');
@@ -212,9 +211,9 @@ export function bindResearch({params,sources=[],searchSources}){
    const response=await fetch('/api/research?'+requestParams,{signal:controller.signal});if(!response.ok)throw Error();
    const data=await response.json();if(!Array.isArray(data.results)||!Number.isFinite(Number(data.total)))throw Error();if(disposed||runId!==sequence)return;
    page=data.page||page;if(page>1)requestParams.set('page',String(page));else requestParams.delete('page');setUrl(false,requestParams);
-   count.textContent=collection==='both'?`${fmt(data.total)} research records · ${fmt(matched.length)} sources`:`${fmt(data.total)} research records`;
+   count.textContent=`${fmt(data.total)} research ${data.total===1?'record':'records'}`+(collection==='both'&&matched.length?` · ${fmt(matched.length)} ${matched.length===1?'source':'sources'}`:'')+(query||tags.length?` for “${[query,...tags].filter(Boolean).join(', ')}”`:'');
    recordCount.textContent=fmt(data.total)+' records'+(data.relatedTotal?' · '+fmt(data.relatedTotal)+' related':'');
-   document.getElementById('research-interpretation').innerHTML=interpretationHtml(data,query);
+   document.getElementById('research-interpretation').innerHTML=data.interpretation?.corrections?.length?interpretationHtml(data,query):'';
    let relatedHeading=false;
    results.innerHTML=data.results.length?data.results.map(record=>{let heading='';if(!relatedHeading&&['meaning','similar-wording'].includes(record.match_type)){relatedHeading=true;heading='<h2 class="research-related-heading">Related research</h2>';}return heading+researchCard(record,sourceIds);}).join(''):'<div class="empty-state"><h3>No matching research records</h3><p>Try a broader topic or remove a selected topic or advanced filter.</p><button class="button button-outline" type="button" data-clear-research>Clear search</button></div>';
    pagination(data.total,'research');
