@@ -6,18 +6,20 @@ const fmt=n=>Number(n).toLocaleString('en-GB');
 const scopeValue=value=>['research','sources'].includes(value)?value:'both';
 const unique=values=>[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 function href(value){try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?escape(u.href):'#';}catch{return '#';}}
+const MAGNIFIER='<svg class="research-submit-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
 function options(values,current){return values.map(value=>`<option value="${escape(value)}"${value===current?' selected':''}>${escape(value)}</option>`).join('');}
 
 export function researchForm(query='',home=false,params=new URLSearchParams(),sources=[]){
  const scope=scopeValue(params.get('scope'));
  const advanced=['source','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage','exact'].some(key=>params.get(key));
  return `<form class="research-form ${home?'research-form-home':''}" id="research-form" action="/research" method="get" role="search" aria-label="Search the directory and research catalogue">
-  ${home?'<input type="hidden" name="scope" value="both">':`<fieldset class="search-scope"><legend>Search for</legend>${[['both','Both'],['research','Research'],['sources','Sources']].map(([value,label])=>`<label><input type="radio" name="scope" value="${value}"${scope===value?' checked':''}><span>${label}</span></label>`).join('')}</fieldset>`}
+  ${home?'<input type="hidden" name="scope" value="both">':''}
   <label class="research-query-label${home?' sr-only':''}" for="research-query">Topic or keyword</label>
-  <div class="research-query-wrap"><div class="research-input-row"><span aria-hidden="true">⌕</span><input type="search" id="research-query" name="q" value="${escape(query)}" maxlength="300" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="research-suggestions" aria-describedby="research-help"><button class="button" type="submit">Search</button></div><div id="research-suggestions" class="research-suggestions" role="listbox" aria-label="Suggested topics" hidden></div></div>
+  <div class="research-query-wrap"><div class="research-input-row"><input type="search" id="research-query" name="q" value="${escape(query)}" maxlength="300" autocomplete="off" placeholder="Type a topic, for example robbery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="research-suggestions" aria-describedby="research-help"><button class="button research-submit" type="submit" aria-label="Search">${MAGNIFIER}<span class="research-submit-text">Search</span></button></div><div id="research-suggestions" class="research-suggestions" role="listbox" aria-label="Suggested topics" hidden></div></div>
   <div id="research-selected" class="research-chips research-selected" aria-label="Selected search topics"></div>
+  ${home?'':`<fieldset class="search-scope"><legend class="sr-only">Show</legend>${[['both','All'],['research','Research'],['sources','Sources']].map(([value,label])=>`<label><input type="radio" name="scope" value="${value}"${scope===value?' checked':''}><span>${label}</span></label>`).join('')}</fieldset>`}
   <div class="research-form-footer"><p class="research-help" id="research-help"></p>
-  <details class="research-advanced"${advanced?' open':''}><summary>Advanced search<span id="research-filter-count"></span></summary><div class="research-advanced-content">
+  <details class="research-advanced"${advanced?' open':''}><summary>Filters<span id="research-filter-count"></span></summary><div class="research-advanced-content">
    <fieldset class="research-filter-section" data-filter-scope="research"><legend>Research filters</legend><div class="research-advanced-grid">
     <label>Source<select id="research-source" name="source"><option value="">All sources</option>${sources.filter(s=>s.status!=='hidden').slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${escape(s.id)}"${params.get('source')===s.id?' selected':''}>${escape(s.name)}</option>`).join('')}${params.get('source')&&!sources.some(s=>s.status!=='hidden'&&s.id===params.get('source'))?`<option value="${escape(params.get('source'))}" selected>${escape(sources.find(s=>s.id===params.get('source'))?.name||params.get('source'))}</option>`:''}</select></label>
     <label>Published from<input id="research-year-from" name="yearFrom" type="number" inputmode="numeric" min="1000" max="2100" step="1" placeholder="Any year" value="${escape(params.get('yearFrom')||'')}"></label>
@@ -34,10 +36,42 @@ export function researchForm(query='',home=false,params=new URLSearchParams(),so
  </form>`;
 }
 
-export function researchPage(params,sources=[]){return `<section class="container research-head"><p class="eyebrow">THE ID-EBP DIRECTORY &amp; CATALOGUE</p><h1>Find policing research and sources</h1><p class="research-intro">Search studies and resources, the organisations behind them, or both. To describe a problem in your own words, use the <a href="/research-assistant">research assistant</a>.</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
- <section class="container research-layout"><div><div class="research-toolbar"><p id="research-count" role="status">Preparing your search…</p><button type="button" class="research-clear" data-clear-research>Clear search</button></div>
+export function researchPage(params,sources=[]){return `<section class="container research-head search-hero" id="search-hero"><p class="eyebrow">Search ID-EBP</p><h1>Find policing research</h1><p class="research-intro">Type a topic, such as robbery, and press the magnifying glass. You can then ask the research assistant to explore it further.</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
+ ${searchLanding()}
+ <section class="container research-layout" id="search-results"><div><div id="search-assistant" class="search-assistant-host"></div><div class="research-toolbar"><p id="research-count" role="status">Preparing your search…</p></div>
  <section id="search-source-results" class="search-source-results" aria-label="Source results"></section><section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>Research</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
  <aside class="research-aside"><div id="research-related-topics"></div><details><summary>About these results</summary><p><strong>Research</strong> includes studies, evidence reviews, practical resources and collection pages. <strong>Sources</strong> are organisations, publications and people that share them.</p><p>Search matches indicate relevance, not research quality. Independent appraisal and some publication, tagging and full-text checks are still pending.</p><p>Search topics may be identified automatically from the available catalogue text. Access information describes what was recorded during cataloguing; check the original website for current availability.</p><p>Related results use the meaning of available titles and descriptions. Records with limited descriptions may be harder to find.</p></details><a class="text-link" href="/directory">Browse all sources →</a></aside></section>`;}
+
+// The search page opens on a short list of areas to click into, not the whole catalogue.
+export const SEARCH_AREAS=[
+ ['Robbery','Street and commercial robbery'],
+ ['Burglary','Homes, businesses and repeat burglary'],
+ ['Domestic abuse','Including coercive control'],
+ ['Serious violence','Knife crime, gangs and homicide'],
+ ['Hot spots policing','Focusing patrols where crime clusters'],
+ ['Neighbourhood policing','Community and local policing'],
+ ['Mental health','Police contact and crisis response'],
+ ['Child exploitation','Including county lines'],
+ ['Public trust','Confidence and legitimacy'],
+ ['Stop and search','Use, fairness and outcomes'],
+ ['Fraud','Including cybercrime'],
+ ['Use of force','Including de-escalation']
+];
+const OTHER_WAYS=[
+ ['/research-assistant','Research assistant','Describe a problem in your own words'],
+ ['/directory','Research sources','Organisations, publishers and writers'],
+ ['/map','Research map','Research by country'],
+ ['/explore','Explore','Research in practice, news, trials and events']
+];
+export function searchLanding(){return `<section class="search-landing" id="search-landing" aria-labelledby="search-areas-title"><div class="container"><h2 id="search-areas-title">Start with an area of interest</h2><p class="search-landing-intro">Choose an area to see its research, or type your own topic above.</p><ul class="search-areas">${SEARCH_AREAS.map(([label,hint])=>`<li><button type="button" class="search-area" data-topic-query="${escape(label)}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></button></li>`).join('')}</ul><h2 class="search-other-title">Other ways in</h2><ul class="search-other">${OTHER_WAYS.map(([path,label,hint])=>`<li><a href="${path}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></a></li>`).join('')}</ul></div></section>`;}
+
+// The research assistant picks up the searched topic as its question.
+export function assistantQuestion(topic){const text=String(topic||'').trim().replace(/\s+/g,' ').slice(0,300);if(!text)return '';return /\?$/.test(text)||text.split(' ').length>8?text:`What does the research say about ${text}?`;}
+export function assistantLink(topic,mode){const p=new URLSearchParams({q:assistantQuestion(topic),mode});if(mode!=='report')p.set('start','1');return '/research-assistant?'+p;}
+export function assistantPanel(topic){
+ const text=String(topic||'').trim();if(!text)return '';
+ return `<aside class="search-assistant" aria-labelledby="search-assistant-title"><div><h2 id="search-assistant-title">What does this research say?</h2><p>The research assistant reads these records and explains them, with a link to every study.</p></div><a class="search-assistant-go" href="${escape(assistantLink(text,'search'))}">Ask the research assistant</a></aside>`;
+}
 
 function usefulSummary(text){return text&&!/Stage \d+ inventory record|Item.level review has not yet been performed|Login or Register for Access|Hit enter to search or ESC to close|^Publisher-listed resource\. Metadata recorded for discovery; independent evidence appraisal pending\.$|^Public repository metadata entry\. Eligibility and the underlying publication have not been verified\.$|^Resource identified in the official source listing\. Content and evidence have not yet been independently appraised\.$/i.test(text.trim());}
 export function researchCard(r,sourceIds){return `<article class="research-result"><p class="research-origin"><span class="result-kind-badge result-kind-badge--research">Research</span> ${escape(r.source)} <span>· ${escape(r.kind||'Resource')}</span></p><h2><a href="${href(r.url)}" target="_blank" rel="noopener noreferrer">${escape(r.title)} <span aria-hidden="true">↗</span></a></h2>${r.authors||r.publication?`<p class="research-byline">${escape(r.authors||'Author not yet recorded')}${r.publication?' · '+escape(r.publication):''}</p>`:''}${usefulSummary(r.summary)?`<p class="research-summary">${escape(r.summary)}</p>`:''}${r.match_type==='meaning'?'<p class="research-match-note">Related by meaning</p>':r.match_type==='similar-wording'?'<p class="research-match-note">Similar wording</p>':''}<div class="research-chips">${(r.tags||[]).slice(0,5).map(t=>`<button type="button" data-result-tag="${escape(t)}">${escape(t)}</button>`).join('')}</div><details><summary>Access and catalogue details</summary><p>${escape(r.access||'Full-text access not yet checked.')}</p><p>${escape(r.status)}</p>${r.search_topics?.length?`<p>Search topics identified from this record: ${escape(r.search_topics.join(', '))}.</p>`:''}<p>Record: ${escape(r.id)}${r.checked?' · Checked '+escape(r.checked):''}</p>${sourceIds.has(r.source_slug)?`<a href="/source/${encodeURIComponent(r.source_slug)}">View source profile →</a>`:''}</details></article>`;}
@@ -142,7 +176,7 @@ export function bindResearch({params,sources=[],searchSources}){
  }
  function renderSources(matches){
   const collection=scope(),host=document.getElementById('search-source-results');host.hidden=collection==='research';
-  if(collection==='research'){host.innerHTML='';return;}
+  if(collection==='research'||collection==='both'&&!matches.length){host.hidden=true;host.innerHTML='';return;}
   const shown=collection==='sources'?matches.slice((page-1)*20,page*20):matches.slice(0,3);
   host.innerHTML=`<div class="search-section-heading"><h2>Sources</h2><p>${fmt(matches.length)} ${matches.length===1?'source':'sources'}</p></div>`+
    (shown.length?shown.map(sourceSearchCard).join(''):'<div class="empty-state"><h3>No matching sources</h3><p>Try a broader topic or remove a source filter.</p></div>')+
@@ -154,6 +188,12 @@ export function bindResearch({params,sources=[],searchSources}){
   dismissSuggestions();chips();updateScope();
   const requestParams=urlParams(),query=input.value.trim();setUrl(push,requestParams);
   document.getElementById('research-help').textContent='';
+  // With nothing to search for, show the areas of interest instead of the whole catalogue.
+  const landing=document.getElementById('search-landing'),layout=document.getElementById('search-results'),scopeTabs=form.querySelector('.search-scope'),assistant=document.getElementById('search-assistant');
+  const empty=!query&&!tags.length&&![...requestParams.keys()].some(key=>['source','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage'].includes(key));
+  if(landing)landing.hidden=!empty;if(layout)layout.hidden=empty;if(scopeTabs)scopeTabs.hidden=true;document.getElementById('search-hero')?.classList.toggle('is-compact',!empty);
+  if(assistant)assistant.innerHTML=empty?'':assistantPanel([query,...tags].filter(Boolean).join(', '));
+  if(empty){results.setAttribute('aria-busy','false');return;}
   const collection=scope(),count=document.getElementById('research-count'),recordCount=document.getElementById('research-record-count');
   const matched=sourceMatches();if(collection==='sources')page=Math.min(page,Math.max(1,Math.ceil(matched.length/20)));
   renderSources(matched);document.getElementById('search-research-section').hidden=collection==='sources';
@@ -171,9 +211,9 @@ export function bindResearch({params,sources=[],searchSources}){
    const response=await fetch('/api/research?'+requestParams,{signal:controller.signal});if(!response.ok)throw Error();
    const data=await response.json();if(!Array.isArray(data.results)||!Number.isFinite(Number(data.total)))throw Error();if(disposed||runId!==sequence)return;
    page=data.page||page;if(page>1)requestParams.set('page',String(page));else requestParams.delete('page');setUrl(false,requestParams);
-   count.textContent=collection==='both'?`${fmt(data.total)} research records · ${fmt(matched.length)} sources`:`${fmt(data.total)} research records`;
+   count.textContent=`${fmt(data.total)} research ${data.total===1?'record':'records'}`+(collection==='both'&&matched.length?` · ${fmt(matched.length)} ${matched.length===1?'source':'sources'}`:'')+(query||tags.length?` for “${[query,...tags].filter(Boolean).join(', ')}”`:'');
    recordCount.textContent=fmt(data.total)+' records'+(data.relatedTotal?' · '+fmt(data.relatedTotal)+' related':'');
-   document.getElementById('research-interpretation').innerHTML=interpretationHtml(data,query);
+   document.getElementById('research-interpretation').innerHTML=data.interpretation?.corrections?.length?interpretationHtml(data,query):'';
    let relatedHeading=false;
    results.innerHTML=data.results.length?data.results.map(record=>{let heading='';if(!relatedHeading&&['meaning','similar-wording'].includes(record.match_type)){relatedHeading=true;heading='<h2 class="research-related-heading">Related research</h2>';}return heading+researchCard(record,sourceIds);}).join(''):'<div class="empty-state"><h3>No matching research records</h3><p>Try a broader topic or remove a selected topic or advanced filter.</p><button class="button button-outline" type="button" data-clear-research>Clear search</button></div>';
    pagination(data.total,'research');
