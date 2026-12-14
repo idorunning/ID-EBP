@@ -331,6 +331,26 @@ document.addEventListener('click', async (event) => {
 $('ra-form').addEventListener('submit', submit);
 $('ra-form').addEventListener('change', showAllowance);
 try { const saved = localStorage.getItem(FRAMEWORK_KEY); const input = document.querySelector(`input[name="framework"][value="${saved === 'sara' ? 'sara' : 'emmie'}"]`); if (input) input.checked = true; } catch {}
+
+// A topic handed over from the search page fills in the question and the mode. Search and
+// summary start straight away; a full report waits so the reader can choose its framework.
+async function startFromSearch() {
+  if (location.hash) return;
+  const params = new URLSearchParams(location.search), question = (params.get('q') || '').trim().slice(0, 1200);
+  if (!question) return;
+  const mode = ['search', 'summary', 'report'].includes(params.get('mode')) ? params.get('mode') : 'search';
+  $('ra-question').value = question;
+  const choice = document.querySelector(`input[name="mode"][value="${mode}"]`);
+  if (choice) choice.checked = true;
+  history.replaceState(null, '', location.pathname);
+  showAllowance();
+  if (mode === 'report' || !params.has('start') || question.length < 8) {
+    $('ra-form').scrollIntoView({block: 'start'}); $('ra-submit').focus({preventScroll: true}); return;
+  }
+  await loadStatus();
+  if (status?.enabled && !current) $('ra-form').requestSubmit();
+}
+startFromSearch();
 renderRecent();
 loadStatus();
 openFromHash();
