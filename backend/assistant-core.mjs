@@ -122,7 +122,7 @@ export function planPrompt(question, mode) {
 ${question}
 </question>
 
-Plan the search of the ID-EBP research catalogue (about 17,000 policing research records). The catalogue search matches keywords, policing topics and meaning in titles and summaries, so short queries of two to five words work best.
+Plan the search of the ID-EBP research catalogue (tens of thousands of policing research records, in many languages). The catalogue search matches keywords, policing topics and meaning in titles and summaries, so short queries of two to five words work best.
 
 Return:
 - in_scope: false only if the question is not about policing, crime, community safety, criminal justice or public protection, or if it asks for personal information about individuals. Questions about partner agencies' work with the police are in scope.

@@ -18,7 +18,7 @@ I am writing to introduce the **International Directory of Evidence-Based Polici
 
 [Direct ID-EBP listing link]
 
-ID-EBP is a free international, searchable directory dedicated to policing research. It currently brings together more than 17,000 records from 134 sources, organised by research topic and linked to original publications.
+ID-EBP is a free international, searchable directory dedicated to policing research. It currently brings together more than 29,000 records from more than 200 sources in 69 countries, organised by research topic and linked to original publications.
 
 **Registration and source claims are free.** If you represent a listed research source, you are welcome to claim its profile so that authorised representatives can keep organisational and contact details up to date. There is no charge, obligation or request for a contribution.
 

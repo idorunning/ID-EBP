@@ -1,6 +1,9 @@
-{
+(async()=>{
+// Live counts (records excluded by enrichment as not research are already left out).
+const LIVE=await Promise.race([fetch('/api/research/stats',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(r,2500,null))]).catch(()=>null);
+const LIVE_N=LIVE&&LIVE.bySource&&typeof LIVE.bySource==='object'?LIVE.bySource:null;
 const CN=window.CN,SITE='',BUR='#8C293E',BLUE='#254AA5';
-const S=window.RAW.split('\n').map(l=>{const[slug,name,city,la,lo,cc,n]=l.split('|');return{slug,name,city,lat:+la,lon:+lo,cc,n:+n}});
+const S=window.RAW.split('\n').map(l=>{const[slug,name,city,la,lo,cc,n]=l.split('|');const live=LIVE_N?Number(LIVE_N[slug]||0):+n;return{slug,name,city,lat:+la,lon:+lo,cc,n:Number.isSafeInteger(live)&&live>=0?live:+n}});
 const byC={};for(const s of S){(byC[s.cc]??={cc:s.cc,name:CN[s.cc][0],id:String(CN[s.cc][1]).padStart(3,'0'),src:[],n:0}).src.push(s);byC[s.cc].n+=s.n}
 const C=Object.values(byC).sort((a,b)=>b.n-a.n||b.src.length-a.src.length);
 for(const c of C)c.src.sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
@@ -9,7 +12,7 @@ const fmt=d3.format(',');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('sSrc').textContent=S.length;$('sCty').textContent=C.length;$('sRec').textContent=fmt(d3.sum(S,s=>s.n));
+$('sSrc').textContent=S.length;$('sCty').textContent=C.length;$('sRec').textContent=fmt(Number.isSafeInteger(LIVE?.total)?LIVE.total:d3.sum(S,s=>s.n));
 
 const shade=d3.scaleLinear().domain([0,0.6,1]).range(['#d5ddef',BLUE,'#263244']).interpolate(d3.interpolateLab);
 const col=n=>shade(Math.min(1,Math.log10(n+1)/4));
@@ -216,4 +219,4 @@ fetch('/assets/geo/countries-50m.json').then(r=>r.json()).then(topo=>{
  new ResizeObserver(()=>{if(fig.clientWidth&&(fig.clientWidth!==W||fig.clientHeight!==H))layout()}).observe(fig);layout();
  document.fonts&&document.fonts.ready.then(req);
 }).catch(()=>{fig.insertAdjacentHTML('beforeend','<p class="fail">The map could not load. The source list still works.</p>')});
-}
+})();

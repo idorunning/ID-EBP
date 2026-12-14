@@ -1,6 +1,7 @@
 // ID-EBP Research Assistant page. The browser talks only to /api/assistant on this
 // site. Results are rendered from the server's JSON with every value escaped.
 import {verifyHuman} from './human-check.js';
+import {applyLiveStats} from './live-stats.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -335,3 +336,6 @@ renderRecent();
 loadStatus();
 openFromHash();
 window.addEventListener('hashchange', openFromHash);
+
+// Keep the catalogue size in the introduction current (the HTML holds a safe fallback).
+fetch('/api/research/stats', {headers: {Accept: 'application/json'}}).then(r => r.ok ? r.json() : null).then(applyLiveStats).catch(() => {});
