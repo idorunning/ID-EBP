@@ -141,10 +141,7 @@ async function assistantHumanCheck(request,env,token){
   return data?.success===true&&data.hostname===new URL(request.url).hostname&&data.action==='assistant';
  }catch{return false;}
 }
-// Full reports are for signed-in members. `member` asks the account service who is
-// signed in (from the session cookie) and returns {id, setCookie} or null.
-const hasSession=request=>/(?:^|;\s*)__Host-idebp_session=/.test(request.headers.get('Cookie')||'');
-export async function handleAssistant(request,security={},env={},{member}={}){
+export async function handleAssistant(request,security={},env={}){
  const u=new URL(request.url),sub=u.pathname.slice('/api/assistant'.length);
  const headers={...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store, max-age=0'};
  const fail=(status,code,message)=>new Response(JSON.stringify({error:{code,message}}),{status,headers});
@@ -152,8 +149,7 @@ export async function handleAssistant(request,security={},env={},{member}={}){
  if(!route)return fail(404,'not_found','Not found');
  if(!env.ASSISTANT_PROXY_SECRET)return fail(503,'unavailable','The research assistant is not available on this version of the site.');
  const forward={'X-IDEBP-Assistant-Key':env.ASSISTANT_PROXY_SECRET,'X-IDEBP-Client-IP':request.headers.get('CF-Connecting-IP')||'unknown'};
- let body,signedIn=null;
- const whoIsSignedIn=async()=>{if(!member||!hasSession(request))return null;try{const found=await member(request);return found&&/^[0-9a-f-]{36}$/i.test(found.id||'')?found:null;}catch{return null;}};
+ let body;
  if(route==='create'){
   if(request.headers.get('Origin')!==u.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403,'origin_denied','Send requests from this website.');
   if(Number(request.headers.get('Content-Length'))>4096)return fail(413,'too_large','The question is too long.');
@@ -161,18 +157,14 @@ export async function handleAssistant(request,security={},env={},{member}={}){
   let parsed;try{parsed=JSON.parse(text);}catch{return fail(400,'bad_request','Invalid request.');}
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail(400,'bad_request','Invalid request.');
   if(env.AUTH_HUMAN_CHECK_REQUIRED==='true'&&parsed.mode!=='search'&&!await assistantHumanCheck(request,env,request.headers.get('X-IDEBP-Human-Token')))return fail(400,'human_check_failed','Complete the quick check and try again.');
-  if(parsed.mode==='report'){signedIn=await whoIsSignedIn();if(!signedIn)return fail(401,'sign_in_required','Full reports are for members. Sign in or register free to request one.');forward['X-IDEBP-Member-Id']=signedIn.id;}
   body=JSON.stringify({mode:parsed.mode,question:parsed.question,...(parsed.mode==='report'&&typeof parsed.framework==='string'?{framework:parsed.framework.slice(0,20)}:{})});forward['Content-Type']='application/json';
  }
- if(route==='status'){signedIn=await whoIsSignedIn();if(signedIn)forward['X-IDEBP-Member-Id']=signedIn.id;}
  if(route==='job'){const token=request.headers.get('X-Assistant-Token')||'';if(!/^[A-Za-z0-9-]{20,100}$/.test(token))return fail(404,'not_found','This request was not found.');forward['X-Assistant-Token']=token;}
  try{
   const reply=await fetch(ASSISTANT_ENDPOINT+sub,{method:request.method,headers:forward,body,redirect:'manual',signal:AbortSignal.timeout(20000)});
   const text=await reply.text();if(text.length>3000000)throw Error('Too large');
   let data=JSON.parse(text);
   if(route==='status'&&reply.ok)data={...data,humanCheck:{required:env.AUTH_HUMAN_CHECK_REQUIRED==='true',sitekey:env.TURNSTILE_SITE_KEY||null}};
-  // A refreshed sign-in session from the member lookup must reach the browser.
-  const out=new Headers(headers);if(signedIn?.setCookie)out.append('Set-Cookie',signedIn.setCookie);
-  return new Response(JSON.stringify(data),{status:reply.status,headers:out});
+  return new Response(JSON.stringify(data),{status:reply.status,headers});
  }catch{return fail(503,'unavailable','The research assistant is temporarily unavailable. Please try again.');}
 }

@@ -531,11 +531,10 @@ function afterSignIn(context){
   const claim=state.claimTarget||(next.startsWith('claim:')?next.slice(6):'');state.claimTarget='';
   if(claim)return `/source-workspace?claim=${safeId(claim)}`;
   if(context.params?.get('next')==='add-source'||next==='add-source')return '/source-workspace?add=1';
-  if(context.params?.get('next')==='research-assistant'||next==='research-assistant')return '/research-assistant';
   return state.session.user?.admin?'/admin':'/account';
 }
 function rememberNext(context){
-  const next=state.claimTarget?'claim:'+state.claimTarget:['add-source','research-assistant'].includes(context.params?.get('next'))?context.params.get('next'):'';
+  const next=state.claimTarget?'claim:'+state.claimTarget:context.params?.get('next')==='add-source'?'add-source':'';
   try{if(next)globalThis.sessionStorage?.setItem('idebp-after-sign-in',next);}catch{}
 }
 // Chrome and Android save credentials more reliably when told explicitly.

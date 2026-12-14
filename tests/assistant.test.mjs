@@ -83,12 +83,10 @@ async function setup(settingsPatch) {
   db.config.proxy_key_hash = await sha256(PROXY);
   const pending = [], model = fakeModel();
   const assistant = createAssistant({db, callModel: model, fetchImpl: searchFetch, waitUntil: p => pending.push(p), continueUrl: null});
-  const call = (path, init = {}, ip = '1.2.3.4', memberId = MEMBER) => assistant.handle(new Request('https://x.supabase.co/functions/v1/research-assistant' + path, {...init, headers: {'X-IDEBP-Assistant-Key': PROXY, ...(init.headers || {})}}), {clientIp: ip, memberId});
+  const call = (path, init = {}, ip = '1.2.3.4') => assistant.handle(new Request('https://x.supabase.co/functions/v1/research-assistant' + path, {...init, headers: {'X-IDEBP-Assistant-Key': PROXY, ...(init.headers || {})}}), {clientIp: ip});
   const settle = async () => { while (pending.length) await pending.shift(); };
   return {db, model, call, settle, assistant};
 }
-
-const MEMBER = '11111111-2222-4333-8444-555555555555';
 
 test('a full report runs plan, retrieval, screening, draft, review and revision, and keeps only real citations', async () => {
   const {db, model, call, settle} = await setup();
@@ -286,35 +284,4 @@ test('Maryland levels agree with the screened design', () => {
   assert.equal(smsFor({design: 'Systematic review or meta-analysis', sms: 'Level 4'}), 'Not applicable');
   assert.equal(smsFor({design: 'Observational or correlational study', sms: 'Level 1'}), 'Level 1');
   assert.equal(smsFor({design: 'Not clear from the record', sms: 'nonsense'}), 'Not applicable');
-});
-
-test('full reports need a signed-in member and are counted per member', async () => {
-  const {call} = await setup();
-  const report = (member, ip = '9.9.9.9') => call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'How can we reduce burglaries in rural areas?'})}, ip, member);
-  const anonymous = await report('');
-  assert.equal(anonymous.status, 401);
-  assert.equal((await anonymous.json()).error.code, 'sign_in_required');
-  assert.equal((await report('not-a-member-id')).status, 401, 'only a well-formed member id counts');
-  const signedOut = await (await call('/status', {}, '9.9.9.9', '')).json();
-  assert.equal(signedOut.member, false);assert.equal(signedOut.remaining.report, 0);
-  const signedIn = await (await call('/status', {}, '9.9.9.9', MEMBER)).json();
-  assert.equal(signedIn.member, true);assert.equal(signedIn.remaining.report, 20, 'twenty full reports a day for each member');
-});
-
-test('the Worker asks who is signed in before forwarding a full report', async () => {
-  const original = global.fetch;let forwarded;
-  global.fetch = async (url, init) => {forwarded = init;return new Response(JSON.stringify({id: 'x'}), {status: 201});};
-  try {
-    const env = {ASSISTANT_PROXY_SECRET: 'p'.repeat(40)};
-    const post = (cookie, member) => handleAssistant(new Request('https://www.id-ebp.org/api/assistant/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'rural burglary'}), headers: {Origin: 'https://www.id-ebp.org', ...(cookie ? {Cookie: cookie} : {})}}), {}, env, {member});
-    const noCookie = await post('', async () => ({id: MEMBER}));
-    assert.equal(noCookie.status, 401, 'no session cookie, no report');
-    assert.equal(forwarded, undefined);
-    const stranger = await post('__Host-idebp_session=abc', async () => null);
-    assert.equal(stranger.status, 401);
-    const ok = await post('__Host-idebp_session=abc', async () => ({id: MEMBER, setCookie: '__Host-idebp_session=new; Path=/'}));
-    assert.equal(ok.status, 201);
-    assert.equal(forwarded.headers['X-IDEBP-Member-Id'], MEMBER);
-    assert.match(ok.headers.get('Set-Cookie'), /idebp_session=new/, 'a refreshed session reaches the browser');
-  } finally { global.fetch = original; }
 });

@@ -49,11 +49,7 @@ function showAllowance() {
   $('ra-frameworks').hidden = mode !== 'report';
   try { if (data.get('framework')) localStorage.setItem(FRAMEWORK_KEY, data.get('framework')); } catch {}
   const left = status?.remaining?.[mode];
-  // Full reports are for signed-in members (free to join), with a daily allowance each.
-  const signInNeeded = mode === 'report' && status && !status.member;
-  $('ra-submit').disabled = Boolean(signInNeeded);
-  if (signInNeeded) { $('ra-allowance').innerHTML = 'Full reports are for members. <a href="/login?next=research-assistant">Sign in</a> or <a href="/register?next=research-assistant">register free</a> to request one.'; return; }
-  $('ra-allowance').textContent =typeof left === 'number' ? (left > 0 ? `${left} ${MODE_LABEL[mode].toLowerCase()} request${left === 1 ? '' : 's'} left today on this connection.` : `No ${MODE_LABEL[mode].toLowerCase()} requests left today on this connection.`) : '';
+  $('ra-allowance').textContent = typeof left === 'number' ? (left > 0 ? `${left} ${MODE_LABEL[mode].toLowerCase()} request${left === 1 ? '' : 's'} left today on this connection.` : `No ${MODE_LABEL[mode].toLowerCase()} requests left today on this connection.`) : '';
 }
 
 // ---------- Submitting and following a request ----------
