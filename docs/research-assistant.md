@@ -25,8 +25,9 @@ Checks carried out in code, not by the model: citations that point to records th
 
 All values live in the single row of `assistant.settings` and can be changed without a deployment.
 
-- Per visitor (hashed IP address) per 24 hours: 20 searches, 8 summaries, 3 reports.
-- One open request per visitor; at most 3 running at once across the site.
+- Per visitor (hashed IP address) per 24 hours: 20 searches and 8 summaries.
+- Full reports need a signed-in member. The Worker finds the member through `/api/session` and forwards the member id; reports are counted per member (hashed), 20 per 24 hours. The number is `MEMBER_REPORT_DAILY` in `backend/assistant-service.mjs`, or `per_member_daily.report` if that key is added to the settings row.
+- One open request per visitor (per member for reports); at most 3 running at once across the site.
 - Spending caps for the assistant alone: $10 a day and $40 a month. Each request holds an amount before it starts and is charged its real usage when it ends. The Anthropic Console monthly limit remains the hard stop for all API use, enrichment included.
 - Jobs and questions are deleted after 90 days by `assistant.prune()`.
 

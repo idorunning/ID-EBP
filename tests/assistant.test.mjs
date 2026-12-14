@@ -6,6 +6,7 @@ import {mergeCandidates, applyScreening, finaliseReport, landscapeStats, cleanCi
 import {handleAssistant} from '../backend/research.mjs';
 import {printable} from '../public/assistant-pdf.js';
 
+const MEMBER = '5f0c2a1e-8b3d-4c7a-9e21-3b4d5c6e7f80';
 const PROXY = 'p'.repeat(40);
 const row = (n, extra = {}) => ({id: 'rec-' + n, title: 'Study ' + n + ' of rural burglary', url: 'https://example.org/study-' + n, authors: 'A. Author', publication: String(2000 + n), kind: 'Report', source: 'Example Institute', source_slug: 'example-institute', summary: 'An evaluation of a rural burglary prevention scheme number ' + n + ' with mixed results.', tags: ['burglary'], ...extra});
 
@@ -83,7 +84,7 @@ async function setup(settingsPatch) {
   db.config.proxy_key_hash = await sha256(PROXY);
   const pending = [], model = fakeModel();
   const assistant = createAssistant({db, callModel: model, fetchImpl: searchFetch, waitUntil: p => pending.push(p), continueUrl: null});
-  const call = (path, init = {}, ip = '1.2.3.4') => assistant.handle(new Request('https://x.supabase.co/functions/v1/research-assistant' + path, {...init, headers: {'X-IDEBP-Assistant-Key': PROXY, ...(init.headers || {})}}), {clientIp: ip});
+  const call = (path, init = {}, ip = '1.2.3.4', memberId = MEMBER) => assistant.handle(new Request('https://x.supabase.co/functions/v1/research-assistant' + path, {...init, headers: {'X-IDEBP-Assistant-Key': PROXY, ...(init.headers || {})}}), {clientIp: ip, memberId});
   const settle = async () => { while (pending.length) await pending.shift(); };
   return {db, model, call, settle, assistant};
 }
@@ -149,11 +150,13 @@ test('requests without the proxy secret, bad tokens and bad input are refused', 
 
 test('per-person limits, open requests and spending caps refuse new jobs', async () => {
   const check = limitCheck('report');
-  const s = {enabled: true, per_ip_daily: {report: 3}, max_running: 3, reserve_usd: {report: 2.5}, daily_cap_usd: 10, monthly_cap_usd: 40};
+  const s = {enabled: true, per_ip_daily: {summary: 8, report: 3}, max_running: 3, reserve_usd: {report: 2.5}, daily_cap_usd: 10, monthly_cap_usd: 40};
   const u = {ip_mode: 0, ip_open: 0, open: 0, day_usd: 0, month_usd: 0};
   assert.equal(check(s, u), null);
   assert.equal(check({...s, enabled: false}, u), 'disabled');
-  assert.equal(check(s, {...u, ip_mode: 3}), 'ip_limit');
+  assert.equal(check(s, {...u, ip_mode: 19}), null, 'members get 20 full reports a day');
+  assert.equal(check(s, {...u, ip_mode: 20}), 'member_limit');
+  assert.equal(limitCheck('summary')(s, {...u, ip_mode: 8}), 'ip_limit');
   assert.equal(check(s, {...u, ip_open: 1}), 'ip_open');
   assert.equal(check(s, {...u, open: 3}), 'busy');
   assert.equal(check(s, {...u, day_usd: 8}), 'daily_cap');
@@ -250,7 +253,7 @@ test('the Worker route forwards only known routes with the proxy secret, checks 
     assert.equal(calls[0].init.headers['X-IDEBP-Client-IP'], '8.8.8.8');
     assert.deepEqual(JSON.parse(calls[0].init.body), {mode: 'search', question: 'rural burglary'});
     assert.ok(!JSON.stringify(await ok.json()).includes(PROXY));
-    const human = await handleAssistant(new Request('https://www.id-ebp.org/api/assistant/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'rural burglary'}), headers: {Origin: 'https://www.id-ebp.org'}}), {}, {...env, AUTH_HUMAN_CHECK_REQUIRED: 'true', TURNSTILE_SECRET: 's', TURNSTILE_SITE_KEY: 'k'});
+    const human = await handleAssistant(new Request('https://www.id-ebp.org/api/assistant/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'rural burglary'}), headers: {Origin: 'https://www.id-ebp.org'}}), {}, {...env, AUTH_HUMAN_CHECK_REQUIRED: 'true', TURNSTILE_SECRET: 's', TURNSTILE_SITE_KEY: 'k'}, {session: async () => Response.json({user: {id: MEMBER}})});
     assert.equal(human.status, 400, 'reports need the human check when it is switched on');
   } finally { global.fetch = original; }
 });
@@ -284,4 +287,46 @@ test('Maryland levels agree with the screened design', () => {
   assert.equal(smsFor({design: 'Systematic review or meta-analysis', sms: 'Level 4'}), 'Not applicable');
   assert.equal(smsFor({design: 'Observational or correlational study', sms: 'Level 1'}), 'Level 1');
   assert.equal(smsFor({design: 'Not clear from the record', sms: 'nonsense'}), 'Not applicable');
+});
+
+test('full reports need a signed-in member and are counted per member', async () => {
+  const {db, call} = await setup();
+  const anonymous = await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'How can we reduce burglaries in rural areas?'})}, '1.2.3.4', '');
+  assert.equal(anonymous.status, 401);
+  assert.equal((await anonymous.json()).error.code, 'sign_in_required');
+  assert.equal((await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'search', question: 'rural burglary prevention'})}, '1.2.3.4', '')).status, 201, 'search stays open to everyone');
+  const status = await (await call('/status', {}, '1.2.3.4', '')).json();
+  assert.equal(status.remaining.report, 0);
+  assert.equal(status.limits.report, 20);
+  assert.equal(status.reportRequiresSignIn, true);
+  const one = await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'How can we reduce burglaries in rural areas?'})}, '1.2.3.4');
+  const two = await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'search', question: 'rural burglary prevention'})}, '1.2.3.4');
+  assert.equal(one.status, 201);
+  const jobs = [...db.jobs.values()];
+  const report = jobs.find(j => j.mode === 'report'), search = jobs.filter(j => j.mode === 'search').at(-1);
+  assert.notEqual(report.ip_hash, search.ip_hash, 'reports are keyed to the member, not the connection');
+  assert.equal(two.status, 201);
+});
+
+test('the Worker asks for sign-in before a full report and forwards the member', async () => {
+  const original = global.fetch;
+  const calls = [];
+  global.fetch = async (url, init) => { calls.push({url, init}); return Response.json(String(url).endsWith('/status') ? {enabled: true, remaining: {report: 20}} : {id: 'x', token: 't'}, {status: String(url).endsWith('/status') ? 200 : 201}); };
+  const env = {ASSISTANT_PROXY_SECRET: PROXY};
+  const post = () => new Request('https://www.id-ebp.org/api/assistant/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'rural burglary'}), headers: {Origin: 'https://www.id-ebp.org'}});
+  try {
+    const signedOut = await handleAssistant(post(), {}, env, {session: async () => Response.json({user: null})});
+    assert.equal(signedOut.status, 401);
+    assert.equal((await signedOut.json()).error.code, 'sign_in_required');
+    assert.equal(calls.length, 0);
+    const session = async () => Response.json({user: {id: MEMBER}}, {headers: {'Set-Cookie': 'idebp_session=new; Path=/; HttpOnly'}});
+    const signedIn = await handleAssistant(post(), {}, env, {session});
+    assert.equal(signedIn.status, 201);
+    assert.equal(calls[0].init.headers['X-IDEBP-Member'], MEMBER);
+    assert.match(signedIn.headers.get('Set-Cookie'), /idebp_session=new/, 'a refreshed session cookie reaches the browser');
+    const status = await (await handleAssistant(new Request('https://www.id-ebp.org/api/assistant/status'), {}, env, {session})).json();
+    assert.equal(status.signedIn, true);
+    const failing = await handleAssistant(post(), {}, env, {session: async () => { throw Error('down'); }});
+    assert.equal(failing.status, 401, 'an account outage does not open reports to everyone');
+  } finally { global.fetch = original; }
 });

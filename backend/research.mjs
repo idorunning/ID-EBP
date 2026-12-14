@@ -141,21 +141,34 @@ async function assistantHumanCheck(request,env,token){
   return data?.success===true&&data.hostname===new URL(request.url).hostname&&data.action==='assistant';
  }catch{return false;}
 }
-export async function handleAssistant(request,security={},env={}){
+// Full reports are for signed-in members. The member is found through the site's own
+// session endpoint; a refreshed session cookie is passed back to the browser.
+async function assistantMember(lookup){
+ if(typeof lookup!=='function')return {id:null,cookies:[]};
+ try{
+  const reply=await lookup();const cookies=typeof reply.headers.getSetCookie==='function'?reply.headers.getSetCookie():[reply.headers.get('Set-Cookie')].filter(Boolean);
+  if(!reply.ok)return {id:null,cookies};
+  const data=await reply.json();const id=typeof data?.user?.id==='string'&&/^[0-9a-f-]{36}$/i.test(data.user.id)?data.user.id:null;
+  return {id,cookies};
+ }catch{return {id:null,cookies:[]};}
+}
+export async function handleAssistant(request,security={},env={},{session}={}){
  const u=new URL(request.url),sub=u.pathname.slice('/api/assistant'.length);
- const headers={...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store, max-age=0'};
+ const headers=new Headers({...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store, max-age=0','Vary':'Cookie'});
  const fail=(status,code,message)=>new Response(JSON.stringify({error:{code,message}}),{status,headers});
  const route=sub==='/status'&&request.method==='GET'?'status':sub==='/jobs'&&request.method==='POST'?'create':/^\/jobs\/[0-9a-f-]{36}$/.test(sub)&&request.method==='GET'?'job':null;
  if(!route)return fail(404,'not_found','Not found');
  if(!env.ASSISTANT_PROXY_SECRET)return fail(503,'unavailable','The research assistant is not available on this version of the site.');
  const forward={'X-IDEBP-Assistant-Key':env.ASSISTANT_PROXY_SECRET,'X-IDEBP-Client-IP':request.headers.get('CF-Connecting-IP')||'unknown'};
- let body;
+ let body,member={id:null,cookies:[]};
+ if(route==='status'||route==='create'){member=await assistantMember(session);for(const c of member.cookies)headers.append('Set-Cookie',c);if(member.id)forward['X-IDEBP-Member']=member.id;}
  if(route==='create'){
   if(request.headers.get('Origin')!==u.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403,'origin_denied','Send requests from this website.');
   if(Number(request.headers.get('Content-Length'))>4096)return fail(413,'too_large','The question is too long.');
   const text=await request.text();if(text.length>4096)return fail(413,'too_large','The question is too long.');
   let parsed;try{parsed=JSON.parse(text);}catch{return fail(400,'bad_request','Invalid request.');}
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail(400,'bad_request','Invalid request.');
+  if(parsed.mode==='report'&&!member.id)return fail(401,'sign_in_required','Full reports are for ID-EBP members. Sign in, or create a free account, to run one.');
   if(env.AUTH_HUMAN_CHECK_REQUIRED==='true'&&parsed.mode!=='search'&&!await assistantHumanCheck(request,env,request.headers.get('X-IDEBP-Human-Token')))return fail(400,'human_check_failed','Complete the quick check and try again.');
   body=JSON.stringify({mode:parsed.mode,question:parsed.question,...(parsed.mode==='report'&&typeof parsed.framework==='string'?{framework:parsed.framework.slice(0,20)}:{})});forward['Content-Type']='application/json';
  }
@@ -164,7 +177,7 @@ export async function handleAssistant(request,security={},env={}){
   const reply=await fetch(ASSISTANT_ENDPOINT+sub,{method:request.method,headers:forward,body,redirect:'manual',signal:AbortSignal.timeout(20000)});
   const text=await reply.text();if(text.length>3000000)throw Error('Too large');
   let data=JSON.parse(text);
-  if(route==='status'&&reply.ok)data={...data,humanCheck:{required:env.AUTH_HUMAN_CHECK_REQUIRED==='true',sitekey:env.TURNSTILE_SITE_KEY||null}};
+  if(route==='status'&&reply.ok)data={...data,signedIn:Boolean(member.id),humanCheck:{required:env.AUTH_HUMAN_CHECK_REQUIRED==='true',sitekey:env.TURNSTILE_SITE_KEY||null}};
   return new Response(JSON.stringify(data),{status:reply.status,headers});
  }catch{return fail(503,'unavailable','The research assistant is temporarily unavailable. Please try again.');}
 }

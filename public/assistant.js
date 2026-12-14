@@ -44,11 +44,14 @@ async function loadStatus() {
   }
 }
 const FRAMEWORK_KEY = 'idebp-assistant-framework';
+const SIGN_IN = '/login?next=research-assistant';
 function showAllowance() {
   const data = new FormData($('ra-form')), mode = data.get('mode');
   $('ra-frameworks').hidden = mode !== 'report';
   try { if (data.get('framework')) localStorage.setItem(FRAMEWORK_KEY, data.get('framework')); } catch {}
   const left = status?.remaining?.[mode];
+  if (mode === 'report' && status && !status.signedIn) { $('ra-allowance').innerHTML = `Full reports are for members. <a href="${SIGN_IN}">Sign in or create a free account</a>.`; return; }
+  if (mode === 'report' && typeof left === 'number') { $('ra-allowance').textContent = left > 0 ? `${left} full report${left === 1 ? '' : 's'} left today on your account.` : 'No full reports left today on your account.'; return; }
   $('ra-allowance').textContent = typeof left === 'number' ? (left > 0 ? `${left} ${MODE_LABEL[mode].toLowerCase()} request${left === 1 ? '' : 's'} left today on this connection.` : `No ${MODE_LABEL[mode].toLowerCase()} requests left today on this connection.`) : '';
 }
 
@@ -57,6 +60,7 @@ async function submit(event) {
   event.preventDefault();
   const form = $('ra-form'), question = $('ra-question').value.trim(), mode = new FormData(form).get('mode'), framework = new FormData(form).get('framework') || 'emmie';
   if (question.length < 8) { notice('Describe the problem in a little more detail, in at least a short sentence.'); $('ra-question').focus(); return; }
+  if (mode === 'report' && status && !status.signedIn) { notice('Full reports are for ID-EBP members. Sign in, or create a free account, to run one.', false, true); return; }
   notice('');
   const button = $('ra-submit');
   button.disabled = true;
@@ -70,14 +74,15 @@ async function submit(event) {
     follow(entry);
     loadStatus();
   } catch (error) {
+    if (error.code === 'sign_in_required') { notice(error.message, false, true); return; }
     notice(error.code === 'human_check_failed' || error.message === 'human_check_failed' ? 'The quick check was not completed. Please try again.' : error.message);
   } finally { button.disabled = false; }
 }
 
-function notice(message, retry) {
+function notice(message, retry, signIn) {
   const box = $('ra-notice');
   box.hidden = !message;
-  box.innerHTML = message ? `<p>${esc(message)}</p>${retry ? '<button type="button" class="ra-secondary" data-retry>Try again</button>' : ''}` : '';
+  box.innerHTML = message ? `<p>${esc(message)}</p>${retry ? '<button type="button" class="ra-secondary" data-retry>Try again</button>' : ''}${signIn ? `<p><a href="${SIGN_IN}">Sign in or create a free account</a></p>` : ''}` : '';
 }
 
 function follow(entry) {
