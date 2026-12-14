@@ -22,7 +22,7 @@ export const BLOG_POSTS=[
 <h2>Why I started ID-EBP</h2>
 <p>I am a serving police officer. I read research on my rest days, mostly because I keep asking the same question: <em>“Why do we do it like that?”</em></p>
 <p>Often someone has already looked at it. The answer is in a dissertation, a blog, a society newsletter in another country, or a language I cannot read.</p>
-<p>ID-EBP is a free directory that tries to bring that work into one place. It lists sources from more than 60 countries. I run it in my own time and pay the costs myself.</p>
+<p>ID-EBP is a free directory that tries to bring that work into one place. It lists <span data-live-stat="publishedSources">more than 200</span> sources from <span data-live-stat="countries">more than 60</span> countries, with <span data-live-stat="total" data-live-format="over">more than 29,000</span> research records. I run it in my own time and pay the costs myself.</p>
 <p>From here I can only find so much, especially outside the UK and outside English. That is where I need help.</p>
 <h2>What a regional volunteer does</h2>
 <p>Someone who lives and works in a country knows things a search engine does not: the national society, the university doing policing work, the force that tried something and wrote it up internally, the blogger people there actually read.</p>

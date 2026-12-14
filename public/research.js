@@ -1,4 +1,4 @@
-import {catalogueTotal} from './live-stats.js';
+import {catalogueTotal,applyLiveStats} from './live-stats.js';
 import {topicSuggestions,planSearch,normaliseSearch} from './search-topics.js';
 
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -272,6 +272,7 @@ export async function refreshResearchTotal(){
   const response=await fetch('/api/research/stats',{cache:'no-store'});
   if(!response.ok)return null;
   const data=await response.json();
+  applyLiveStats(data);
   const total=catalogueTotal(data);
   if(total===null)return null;
   for(const element of document.querySelectorAll('[data-research-total]')){

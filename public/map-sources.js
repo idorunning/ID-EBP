@@ -1,6 +1,6 @@
-// ID-EBP published sources with base city and research record counts (ID-EBP database, 7 Dec 2026).
+// ID-EBP published sources with base city and research record counts (ID-EBP database, 14 Dec 2026; map.js replaces the counts with live ones from /api/research/stats).
 // "National network" / "Online" / "International network" sources sit at their country's centre.
-window.CN={AE:["United Arab Emirates",784],AR:["Argentina",32],AT:["Austria",40],AU:["Australia",36],BA:["Bosnia and Herzegovina",70],BD:["Bangladesh",50],BE:["Belgium",56],BG:["Bulgaria",100],BR:["Brazil",76],CA:["Canada",124],CH:["Switzerland",756],CL:["Chile",152],CO:["Colombia",170],CY:["Cyprus",196],CZ:["Czechia",203],DE:["Germany",276],DK:["Denmark",208],EC:["Ecuador",218],EE:["Estonia",233],ES:["Spain",724],ET:["Ethiopia",231],FI:["Finland",246],FR:["France",250],GB:["United Kingdom",826],GH:["Ghana",288],GR:["Greece",300],HK:["Hong Kong",344],HR:["Croatia",191],HU:["Hungary",348],ID:["Indonesia",360],IE:["Ireland",372],IL:["Israel",376],IN:["India",356],IS:["Iceland",352],IT:["Italy",380],JM:["Jamaica",388],JP:["Japan",392],KE:["Kenya",404],KG:["Kyrgyzstan",417],KR:["South Korea",410],KZ:["Kazakhstan",398],LT:["Lithuania",440],LU:["Luxembourg",442],MK:["North Macedonia",807],MT:["Malta",470],MX:["Mexico",484],NG:["Nigeria",566],NL:["Netherlands",528],NO:["Norway",578],NZ:["New Zealand",554],PE:["Peru",604],PG:["Papua New Guinea",598],PL:["Poland",616],PT:["Portugal",620],PY:["Paraguay",600],RS:["Serbia",688],SA:["Saudi Arabia",682],SE:["Sweden",752],SI:["Slovenia",705],SK:["Slovakia",703],SN:["Senegal",686],SV:["El Salvador",222],TT:["Trinidad and Tobago",780],TW:["Taiwan",158],UA:["Ukraine",804],US:["United States",840],UZ:["Uzbekistan",860],ZA:["South Africa",710]};
+window.CN={AE:["United Arab Emirates",784],AR:["Argentina",32],AT:["Austria",40],AU:["Australia",36],BA:["Bosnia and Herzegovina",70],BD:["Bangladesh",50],BE:["Belgium",56],BG:["Bulgaria",100],BR:["Brazil",76],CA:["Canada",124],CH:["Switzerland",756],CL:["Chile",152],CO:["Colombia",170],CY:["Cyprus",196],CZ:["Czechia",203],DE:["Germany",276],DK:["Denmark",208],EC:["Ecuador",218],EE:["Estonia",233],ES:["Spain",724],ET:["Ethiopia",231],FI:["Finland",246],FR:["France",250],GB:["United Kingdom",826],GH:["Ghana",288],GR:["Greece",300],HK:["Hong Kong",344],HR:["Croatia",191],HU:["Hungary",348],ID:["Indonesia",360],IE:["Ireland",372],IL:["Israel",376],IN:["India",356],IS:["Iceland",352],IT:["Italy",380],JM:["Jamaica",388],JP:["Japan",392],KE:["Kenya",404],KG:["Kyrgyzstan",417],KR:["South Korea",410],KZ:["Kazakhstan",398],LT:["Lithuania",440],LU:["Luxembourg",442],MK:["North Macedonia",807],MT:["Malta",470],MX:["Mexico",484],NG:["Nigeria",566],NL:["Netherlands",528],NO:["Norway",578],NZ:["New Zealand",554],PE:["Peru",604],PG:["Papua New Guinea",598],PL:["Poland",616],PT:["Portugal",620],PY:["Paraguay",600],RS:["Serbia",688],SA:["Saudi Arabia",682],SE:["Sweden",752],SI:["Slovenia",705],SK:["Slovakia",703],SN:["Senegal",686],SV:["El Salvador",222],TR:["Türkiye",792],TT:["Trinidad and Tobago",780],TW:["Taiwan",158],UA:["Ukraine",804],US:["United States",840],UZ:["Uzbekistan",860],ZA:["South Africa",710]};
 // slug | name | city | lat | lon | country | records
 window.RAW=`rabdan-academy-policing-research|Rabdan Academy — policing and security research|Abu Dhabi|24.45|54.38|AE|0
 delito-sociedad|Delito y Sociedad — university criminology journal|Santa Fe|-31.63|-60.70|AR|10
@@ -30,6 +30,8 @@ paz-ciudadana|Fundación Paz Ciudadana|Santiago|-33.45|-70.67|CL|4
 sochicrim-blog|Sociedad Chilena de Criminología — research blog|Santiago|-33.45|-70.67|CL|2
 uchile-cesc|University of Chile — Centre for Citizen Security Studies|Santiago|-33.45|-70.67|CL|3
 ideas-paz|Fundación Ideas para la Paz|Bogotá|4.71|-74.07|CO|2
+logos-policia-colombia|Revista Logos Ciencia & Tecnología — Colombian National Police|Bogotá|4.71|-74.07|CO|164
+revista-criminalidad|Revista Criminalidad — Colombian National Police criminological journal|Bogotá|4.71|-74.07|CO|112
 nicosia-criminal-studies|University of Nicosia — Institute of Criminal Studies and Criminology|Nicosia|35.17|33.36|CY|0
 czech-institute-criminology-social-prevention|Czech Institute of Criminology and Social Prevention|Prague|50.08|14.44|CZ|0
 czech-police-academy-research|Police Academy of the Czech Republic — Research and Science|Prague|50.08|14.44|CZ|0
@@ -42,13 +44,18 @@ copenhagen-centre-criminology|University of Copenhagen — Copenhagen Centre for
 vive|VIVE — Danish Center for Social Science Research|Copenhagen|55.68|12.57|DK|382
 flacso-urvio|FLACSO Ecuador — URVIO security studies journal|Quito|-0.18|-78.47|EC|1
 estonian-academy-security-research|Estonian Academy of Security Sciences — Research and Development|Tallinn|59.44|24.75|EE|0
+boletin-criminologico-malaga|Boletín Criminológico — Andalusian Interuniversity Institute of Criminology (Málaga)|Málaga|36.72|-4.42|ES|39
+ciencia-policial|Ciencia Policial — Spanish National Police Institute of Police Studies journal|Madrid|40.42|-3.70|ES|581
 notes-seguretat|Notes de seguretat|Barcelona|41.39|2.17|ES|73
+reic-criminologia|Revista Española de Investigación Criminológica (REIC)|Online|40.2|-3.7|ES|47
 umh-crimina|Crímina — Miguel Hernández University|Elche|38.27|-0.70|ES|3
 upf-empiric|Pompeu Fabra University — EmpiriC Criminology Research Group|Barcelona|41.39|2.17|ES|0
 oromia-police-college-ijpsjd|International Journal of Police Science, Justice and Development — Oromia Police College|Sendafa|9.15|39.02|ET|0
+doria-finland|Doria — National Library of Finland repository (police research)|Helsinki|60.17|24.94|FI|44
 polamk|Police University College Finland — research|Tampere|61.50|23.76|FI|6
 cesdip|CESDIP — sociological research on law and penal institutions|Guyancourt|48.77|2.07|FR|71
 efus|European Forum for Urban Security|Paris|48.86|2.35|FR|197
+hal-open-archive|HAL open archive (France) — French-language police research|Villeurbanne|45.77|4.88|FR|1710
 paris-icp-criminology|Paris-Panthéon-Assas University — Institute of Criminology and Criminal Law|Paris|48.86|2.35|FR|0
 ben-bradford|Ben Bradford — public writing|London|51.52|-0.13|GB|3
 birmingham-ccjp|University of Birmingham — Centre for Crime, Justice and Policing|Birmingham|52.45|-1.93|GB|3
@@ -126,6 +133,11 @@ chrips|Centre for Human Rights and Policy Studies|Nairobi|-1.29|36.82|KE|10
 mia-academy-kyrgyzstan|Academy of the Ministry of Internal Affairs of Kyrgyzstan|Bishkek|42.87|74.59|KG|0
 kicj|Korean Institute of Criminology and Justice — research reports|Sejong|36.48|127.29|KR|3
 korea-police-science|Korean National Police University — Police Science Institute reports|Asan|36.79|127.00|KR|1
+korean-police-science-review|The Korean Association of Police Science Review (한국경찰학회보)|National network|36.5|127.9|KR|1683
+korean-police-studies-review|Korean Police Studies Review (한국경찰연구)|National network|36.5|127.9|KR|1255
+korean-police-university-journal|Journal of Police Science (경찰학연구) — Korean National Police University|Asan|36.79|127.00|KR|908
+korean-public-police-security|Journal of Korean Public Police and Security Studies|National network|36.5|127.9|KR|747
+police-science-journal-kr|The Police Science Journal (Korea)|National network|36.5|127.9|KR|588
 karaganda-academy-mia-kazakhstan|Karaganda Academy of the Ministry of Internal Affairs of Kazakhstan|Karaganda|49.81|73.09|KZ|0
 mykolas-romeris-public-security-research|Mykolas Romeris University — Public Security Academy|Kaunas|54.90|23.90|LT|0
 luxembourg-criminal-law-research|University of Luxembourg — Criminal Law Research Group|Esch-sur-Alzette|49.50|5.95|LU|0
@@ -139,6 +151,8 @@ nscr|Netherlands Institute for the Study of Crime and Law Enforcement — police
 politieacademie-research|Netherlands Police Academy — knowledge and research|Apeldoorn|52.21|5.97|NL|4
 sebp-nl|Society of Evidence-based Policing Nederland|National network|52.2|5.4|NL|4
 secondant|Secondant — crime prevention and safety|Utrecht|52.09|5.12|NL|2
+wodc-repository|WODC Repository — Dutch Ministry of Justice and Security research|The Hague|52.08|4.30|NL|69
+nordic-journal-studies-policing|Nordic Journal of Studies in Policing (Nordisk politiforskning)|Oslo|59.91|10.75|NO|109
 phs|Norwegian Police University College|Oslo|59.91|10.75|NO|10
 nz-ebpc|New Zealand Evidence-Based Policing Centre|Wellington|-41.29|174.78|NZ|2
 revista-escpogra-pnp|Revista ESCPOGRA PNP — Peruvian National Police Postgraduate School|Lima|-12.05|-77.04|PE|0
@@ -149,15 +163,25 @@ isepol-paraguay|Instituto Superior de Educación Policial (ISEPOL)|Asunción|-25
 belgrade-police-university|University of Criminal Investigation and Police Studies — Research|Belgrade|44.79|20.45|RS|0
 nauss-research-and-studies|Naif Arab University for Security Sciences — research and studies|Riyadh|24.71|46.68|SA|0
 bra|Swedish National Council for Crime Prevention|Stockholm|59.33|18.07|SE|17
+diva-portal|DiVA — Swedish academic archive (police research)|Online|62.0|15.0|SE|887
+lund-university-publications|Lund University Publications (LUP) — police research|Lund|55.70|13.19|SE|147
 malmo|Malmö Centre for Policing and Prevention|Malmö|55.60|13.00|SE|36
 uppsala-centre-police-research|Uppsala University — Centre for Police Research|Uppsala|59.86|17.64|SE|0
 maribor-criminal-justice-security|University of Maribor — Faculty of Criminal Justice and Security|Ljubljana|46.06|14.51|SI|0
 bratislava-police-academy-research|Academy of the Police Force in Bratislava — Science and Research|Bratislava|48.15|17.11|SK|0
 laspad-hira|Gaston Berger University — HIRA safeguarding research|Saint-Louis|16.06|-16.42|SN|3
 ansp-revista-policia-seguridad-publica|Revista Policía y Seguridad Pública — National Public Security Academy|Santa Tecla|13.68|-89.29|SV|0
+guvenlik-bilimleri-dergisi|Güvenlik Bilimleri Dergisi — Journal of Security Sciences|Ankara|39.93|32.86|TR|74
+polis-bilimleri-dergisi|Polis Bilimleri Dergisi — Turkish Journal of Police Studies|Ankara|39.93|32.86|TR|71
 uwi-st-augustine-police-research-group|UWI St Augustine Police Research Group|St Augustine|10.64|-61.40|TT|0
 taiwan-cpu-publications|Central Police University — publications and police knowledge repository|Taoyuan|25.02|121.30|TW|3
+criminological-association-ukraine-bulletin|Bulletin of the Criminological Association of Ukraine|National network|49.0|31.4|UA|191
+dnipro-suia-bulletin|Scientific Bulletin of Dnipropetrovsk State University of Internal Affairs|Dnipro|48.46|35.05|UA|316
+kharkiv-nuia-bulletin|Bulletin of Kharkiv National University of Internal Affairs|Kharkiv|49.99|36.23|UA|333
 kharkiv-pretrial-investigation|Kharkiv National University of Internal Affairs — Pre-trial Investigation Research Laboratory|Kharkiv|49.99|36.23|UA|1
+law-and-safety-kharkiv|Law and Safety — Kharkiv National University of Internal Affairs|Kharkiv|49.99|36.23|UA|134
+naia-law-journal|Law Journal of the National Academy of Internal Affairs (Kyiv)|Kyiv|50.45|30.52|UA|23
+ukrainian-policeistics|Ukrainian Policeistics: Theory, Legislation, Practice|National network|49.0|31.4|UA|355
 asebp|American Society of Evidence-Based Policing|National network|39.5|-98.5|US|2
 campbell|Campbell Crime and Justice|International network|39.5|-98.5|US|72
 cebcp|Center for Evidence-Based Crime Policy|Fairfax, VA|38.83|-77.31|US|489
