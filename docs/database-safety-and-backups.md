@@ -114,9 +114,10 @@ curl "https://idebp-backup.ntracey.workers.dev/status?id=<id>" -H "Authorization
 # -> {"status":"done","ok":true,"key":"ondemand/…","research_records":…,"verified":true}
 ```
 
-`RUN_TOKEN` is a Worker secret. (Storing a copy in Supabase Vault as `backup_run_token`, so any
-session with database access can queue a run, is waiting for Nathan's approval.) An email confirms each
-on-demand run too.
+`RUN_TOKEN` is a Worker secret, also kept in Supabase Vault as `backup_run_token` (Nathan approved,
+14 Dec 2026) so any session with database access can queue a run:
+`select decrypted_secret from vault.decrypted_secrets where name = 'backup_run_token';`.
+An email confirms each on-demand run too.
 
 ### Restoring
 
@@ -149,7 +150,7 @@ not switched on.
 | --- | --- | --- |
 | Backup private key | Nathan only (`idebp-backup-private-key.pem`). Keep two copies offline (password manager plus USB). Without it the off-site backups cannot be opened. | Make a new key pair, set `PUBLIC_KEY` on the Worker; keep the old private key for older backups. |
 | `EXPORT_TOKEN` | Worker secret; Vault holds only its SHA-256 (`backup_export_token_sha256`) | New token on the Worker, new hash in Vault. |
-| `RUN_TOKEN` | Worker secret (and Vault `backup_run_token` once approved) | Set both. |
+| `RUN_TOKEN` | Worker secret and Vault `backup_run_token` | Set both. |
 
 ## 5. Checks done
 
