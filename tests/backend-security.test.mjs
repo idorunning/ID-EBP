@@ -16,7 +16,8 @@ function fixture({shortExpiry=false,rejectCodes=false,identityFor=()=>identity,e
       return Response.json(issuedSession(body.email?identityFor(body.email):members.get(body.refresh_token)));
     }
     if(path==='/auth/v1/user')return Response.json(members.get(bearer)||identity);
-    if(path==='/auth/v1/admin/generate_link')return Response.json({email_otp:'123456',verification_type:body.type});
+    if(path==='/auth/v1/admin/generate_link')return Response.json({email_otp:'123456',hashed_token:'f'.repeat(56),verification_type:body.type});
+    if(path==='/auth/v1/verify'&&body.token_hash)return rejectCodes?Response.json({message:'Invalid link'},{status:403}):Response.json(issuedSession(identity));
     if(path==='/auth/v1/verify')return rejectCodes?Response.json({message:'Invalid code'},{status:400}):Response.json(issuedSession(identityFor(body.email)));
     if(path==='/rest/v1/rpc/directory_api'){
       if(body.p_action==='reserve_auth_email'){
@@ -71,7 +72,7 @@ test('invalid refresh credentials still clear the unusable browser session',asyn
   const result=await c.call('/api/session');assert.equal(result.response.status,400);assert.equal(c.jar.has('__Host-idebp_session'),false);
 });
 
-for(const kind of ['login','claim'])test(kind+' OTP guessing is bounded across changing client IP addresses',async()=>{
+for(const kind of ['claim'])test(kind+' OTP guessing is bounded across changing client IP addresses',async()=>{
   const f=fixture({rejectCodes:true}),c=f.client(),requestPath=kind==='login'?'/api/auth/request':'/api/sources/research/claim-code',verifyPath=kind==='login'?'/api/auth/verify':'/api/sources/research/claim';
   assert.equal((await c.call(requestPath,{email:identity.email})).response.status,200);
   for(let attempt=0;attempt<10;attempt++)assert.equal((await c.call(verifyPath,{email:identity.email,token:'999999'},{clientIp:'192.0.2.'+(attempt+2)})).response.status,400);
@@ -127,54 +128,52 @@ test('upstream response streams are cancelled once they exceed the 4 MiB budget'
   assert.equal(result.status,503);assert.equal(cancelled,true);assert.ok(reads<=6);
 });
 
-test('login and source-claim forms share one mailbox guessing budget',async()=>{
+test('email-link confirmations are bounded per client IP and invalid links never sign in',async()=>{
   const f=fixture({rejectCodes:true}),c=f.client();
-  await c.call('/api/auth/request',{email:identity.email});await c.call('/api/sources/research/claim-code',{email:identity.email});
-  for(let i=0;i<10;i++)assert.equal((await c.call(i%2?'/api/auth/verify':'/api/sources/research/claim',{email:identity.email,token:'999999'},{clientIp:'192.0.2.'+(i+1)})).response.status,400);
-  assert.equal((await c.call('/api/auth/verify',{email:identity.email,token:'999999'},{clientIp:'198.51.100.7'})).response.status,429);
-  assert.equal(f.calls.filter(x=>x.path==='/auth/v1/verify').length,10);
+  for(let i=0;i<120;i++)assert.equal((await c.call('/api/auth/confirm',{token:'e'.repeat(56),type:'recovery'})).response.status,400);
+  assert.equal((await c.call('/api/auth/confirm',{token:'e'.repeat(56),type:'recovery'})).response.status,429);
+  assert.equal(c.jar.has('__Host-idebp_session'),false);
 });
 
-test('64 email-code sign-ins complete from one shared IP without identity crossover (mocked Auth)',async()=>{
+test('64 password sign-ins complete from one shared IP without identity crossover (mocked Auth)',async()=>{
   const identities=new Map(Array.from({length:64},(_,i)=>['mail'+i+'@research.test',{...identity,id:'10000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),email:'mail'+i+'@research.test'}]));
   const f=fixture({identityFor:email=>identities.get(email)}),clients=[...identities.keys()].map(email=>({email,client:f.client(email)}));
-  const requests=await Promise.all(clients.map(({email,client})=>client.call('/api/auth/request',{email})));assert.equal(requests.every(x=>x.response.status===200),true);
-  const verifications=await Promise.all(clients.map(({email,client})=>client.call('/api/auth/verify',{email,token:'123456'})));
+  const verifications=await Promise.all(clients.map(({email,client})=>client.call('/api/auth/password',{email,password:'Only a fixture password'})));
   verifications.forEach(({response,result},i)=>{assert.equal(response.status,200);assert.equal(result.user.email,clients[i].email);});
   assert.equal(new Set(verifications.map(x=>x.result.csrfToken)).size,64);
 });
 
-test('email login and claim requests share the default 120 per-IP hourly budget',async()=>{
-  const f=fixture();const results=await Promise.all(Array.from({length:121},(_,i)=>f.client().call(i%2?'/api/auth/request':'/api/sources/research/claim-code',{email:'request'+i+'@research.test'})));
+test('password-reset and claim emails share the default 120 per-IP hourly budget',async()=>{
+  const f=fixture();const results=await Promise.all(Array.from({length:121},(_,i)=>f.client().call(i%2?'/api/auth/request':'/api/sources/research/claim-code',{email:'request'+i+'@research.test',purpose:'reset'})));
   assert.equal(results.filter(x=>x.response.status===200).length,120);assert.equal(results.filter(x=>x.response.status===429).length,1);
   assert.equal(f.calls.filter(x=>x.path==='/auth/v1/admin/generate_link').length,120);
 });
 
-test('email login and claim requests share the default 150 global hourly budget across IPs',async()=>{
-  const f=fixture();const results=await Promise.all(Array.from({length:151},(_,i)=>f.client().call(i%2?'/api/auth/request':'/api/sources/research/claim-code',{email:'global'+i+'@research.test'},{clientIp:'198.51.100.'+(i+1)})));
+test('password-reset and claim emails share the default 150 global hourly budget across IPs',async()=>{
+  const f=fixture();const results=await Promise.all(Array.from({length:151},(_,i)=>f.client().call(i%2?'/api/auth/request':'/api/sources/research/claim-code',{email:'global'+i+'@research.test',purpose:'reset'},{clientIp:'198.51.100.'+(i+1)})));
   assert.equal(results.filter(x=>x.response.status===200).length,150);assert.equal(results.filter(x=>x.response.status===429).length,1);
   assert.equal(f.calls.filter(x=>x.path==='/auth/v1/admin/generate_link').length,150);
 });
 
 test('all Auth email purposes reserve the shared rolling24-hour budget before code creation',async()=>{
   const f=fixture({envOverrides:{AUTH_EMAIL_DAILY_LIMIT:'1000'}}),member=f.client();await member.signIn();
-  const requests=await Promise.all(Array.from({length:149},(_,i)=>f.client().call(i%2?'/api/auth/request':'/api/sources/research/claim-code',{email:'daily'+i+'@research.test'},{clientIp:'198.51.100.'+(i+1)})));
+  const requests=await Promise.all(Array.from({length:149},(_,i)=>f.client().call(i%2?'/api/auth/request':'/api/sources/research/claim-code',{email:'daily'+i+'@research.test',purpose:'reset'},{clientIp:'198.51.100.'+(i+1)})));
   assert.equal(requests.every(x=>x.response.status===200),true);
   // Simulate the hourly window expiring without removing the separate rolling
   // reservations; database tests cover the ledger's actual timestamp behaviour.
   f.advanceHour();
   assert.equal((await member.call('/api/account/verification',{kind:'deletion'})).response.status,200);
   assert.equal((await member.call('/api/account/verification',{kind:'email_current'})).response.status,429);
-  assert.equal((await f.client().call('/api/auth/request',{email:'one-too-many@research.test'},{clientIp:'203.0.113.7'})).response.status,429);
+  assert.equal((await f.client().call('/api/auth/request',{email:'one-too-many@research.test',purpose:'reset'},{clientIp:'203.0.113.7'})).response.status,429);
   assert.equal(f.calls.filter(x=>x.path==='/auth/v1/admin/generate_link').length,149);
   assert.equal(f.calls.filter(x=>x.body?.p_action==='account_challenge').length,1);
   const daily=f.calls.filter(x=>x.body?.p_action==='reserve_auth_email');
   assert.ok(daily.length>150);assert.equal(daily.every(x=>x.body.p_payload.limit===150),true);
 });
 
-test('mailbox request caps remain three per ten minutes for sign-in and claims',async()=>{
+test('mailbox request caps remain three per ten minutes for password resets and claims',async()=>{
   for(const path of ['/api/auth/request','/api/sources/research/claim-code']){
-    const f=fixture(),c=f.client();const results=await Promise.all(Array.from({length:4},()=>c.call(path,{email:identity.email})));
+    const f=fixture(),c=f.client();const results=await Promise.all(Array.from({length:4},()=>c.call(path,{email:identity.email,purpose:'reset'})));
     assert.equal(results.filter(x=>x.response.status===200).length,3);assert.equal(results.filter(x=>x.response.status===429).length,1);
   }
 });

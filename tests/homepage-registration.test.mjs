@@ -25,10 +25,13 @@ test('registration route is translated into all three supported interface langua
   assert.equal(html.includes("${esc(tr(lang,"),false);
  }
 });
-test('existing homepage collections, flags and original research/practice/source icon names remain',()=>{
+test('homepage keeps its icons and callouts and links out to separate pages instead of one long page',()=>{
  const script=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
- for(const part of ["icon('research')","icon('shield')","icon('people')","homeCategories.map(c=>sourceCollection(c,visible))",'class="country-band"',"tapClaimCallout(button)"])
+ for(const part of ["icon('research')","icon('shield')","icon('people')",'class="container home-explore"','href="/directory?category=','href="/countries"',"tapClaimCallout(button)"])
   assert.ok(script.includes(part),part+' must remain in the homepage');
+ // Source carousels and the full country grid now live on their own pages.
+ assert.equal(script.includes("homeCategories.map(c=>sourceCollection(c,visible))"),false);
+ assert.equal(script.includes('class="country-band"'),false);
  assert.ok(script.includes('sourceOwnerTitle')&&script.includes('sourceVerifyListing'));
 });
 test('mobile verify action is not hidden under inherited narrow-screen header styles',()=>{

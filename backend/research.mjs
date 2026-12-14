@@ -80,3 +80,91 @@ export async function authorisedResearchIndex(request,env){
  const hashes=await Promise.all([supplied,'Bearer '+env.RESEARCH_INDEX_TOKEN].map(t=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))));
  const a=new Uint8Array(hashes[0]),b=new Uint8Array(hashes[1]);return a.reduce((d,v,i)=>d|(v^b[i]),0)===0;
 }
+// Explore pages: read-only public functions, one per page. Inputs are validated here
+// and again by the database functions.
+const EXPLORE={
+ practice:p=>({rpc:'explore_practice',body:{p_stage:['field-tested','adopted','scaled','policy'].includes(p.get('stage'))?p.get('stage'):'',p_country:/^[A-Za-z]{2}$/.test(p.get('country')||'')?p.get('country').toUpperCase():''}}),
+ discussed:()=>({rpc:'explore_discussed',body:{p_limit:40}}),
+ practitioner:p=>({rpc:'explore_practitioner',body:{p_page:Math.max(1,Math.min(500,parseInt(p.get('page'),10)||1)),p_q:(p.get('q')||'').slice(0,100)}}),
+ news:p=>({rpc:'explore_news',body:{p_weeks:Math.max(1,Math.min(52,parseInt(p.get('weeks'),10)||8)),p_language:/^[a-z]{2}$/.test(p.get('language')||'')?p.get('language'):''}}),
+ trials:()=>({rpc:'explore_trials',body:{}}),
+ events:()=>({rpc:'explore_events',body:{}}),
+ calendar:p=>({rpc:'explore_events_calendar',body:{p_scope:p.get('scope')==='past'?'past':'upcoming'}}),
+ 'event.ics':p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_events_calendar',body:{p_scope:'upcoming',p_id:Number(p.get('id'))},ics:true}:null,
+ countries:()=>({rpc:'explore_countries',body:{}}),
+ country:p=>/^[A-Za-z]{2}$/.test(p.get('code')||'')?{rpc:'explore_country',body:{p_code:p.get('code').toUpperCase()}}:null
+};
+// One event as an iCalendar file (RFC 5545): an all-day entry from the first to the
+// last day, so it shows on the right days in every time zone.
+const icsText=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
+// Lines longer than 75 octets are folded (RFC 5545 3.1), counting whole code points so
+// that a multi-byte character or a surrogate pair is never split.
+const icsFold=line=>{const enc=new TextEncoder(),out=[];let cur='',size=0,limit=75;for(const ch of line){const n=enc.encode(ch).length;if(size+n>limit){out.push(cur);cur=' ';size=1;limit=75;}cur+=ch;size+=n;}out.push(cur);return out.join('\r\n');};
+const icsDate=d=>String(d).slice(0,10).replaceAll('-','');
+const icsNextDay=d=>{const t=new Date(String(d).slice(0,10)+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10).replaceAll('-','');};
+export function eventIcs(e,now=new Date()){
+ const place=e.format==='online'?'Online':[e.city,e.country].filter(Boolean).join(', ')+(e.format==='hybrid'?' and online':'');
+ const notes=[e.description,'Organiser: '+e.organiser,e.cost?'Cost: '+e.cost:'',e.cfpDeadline?'Call for papers closes '+String(e.cfpDeadline).slice(0,10):'','Check details on the organiser\'s page before making plans. Listed by ID-EBP (www.id-ebp.org), which signposts events and does not endorse them.'].filter(Boolean).join('\n\n');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ID-EBP//Events calendar//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+  'UID:event-'+e.id+'@id-ebp.org','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),
+  'DTSTART;VALUE=DATE:'+icsDate(e.startsOn),'DTEND;VALUE=DATE:'+icsNextDay(e.endsOn||e.startsOn),
+  'SUMMARY:'+icsText(e.name),'LOCATION:'+icsText(place),'DESCRIPTION:'+icsText(notes),'URL:'+String(e.url||'').replace(/[\r\n]/g,''),'TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR'];
+ return lines.map(icsFold).join('\r\n')+'\r\n';
+}
+export async function handleExplore(request,security={}){
+ const u=new URL(request.url),name=u.pathname.slice('/api/explore/'.length);
+ if(!['GET','HEAD'].includes(request.method))return Response.json({error:'Read-only endpoint'},{status:405,headers:{...security,Allow:'GET, HEAD'}});
+ const plan=Object.hasOwn(EXPLORE,name)?EXPLORE[name](u.searchParams):null;
+ if(!plan)return Response.json({error:'Not found'},{status:404,headers:{...security,'Cache-Control':'no-store'}});
+ try{
+  const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+plan.rpc,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(12000)});
+  if(!reply.ok)throw Error('Catalogue unavailable');
+  const text=await reply.text();
+  if(plan.ics){
+   const event=JSON.parse(text)?.items?.[0];
+   if(!event)return Response.json({error:'Not found'},{status:404,headers:{...security,'Cache-Control':'no-store'}});
+   return new Response(request.method==='HEAD'?null:eventIcs(event),{headers:{...security,'Content-Type':'text/calendar; charset=utf-8','Content-Disposition':`attachment; filename="id-ebp-event-${event.id}.ics"`,'Cache-Control':'public, max-age=3600'}});
+  }
+  return new Response(request.method==='HEAD'?null:text,{headers:{...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=300'}});
+ }catch{return Response.json({error:'This list is temporarily unavailable. Please try again.'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
+}
+// Research Assistant: the browser talks only to this Worker, which forwards to the
+// research-assistant Edge Function with a proxy secret and the client address for
+// per-person limits. Summaries and reports pass a Turnstile check when it is on.
+const ASSISTANT_ENDPOINT='https://hvwmystbqlocjixvwgfl.supabase.co/functions/v1/research-assistant';
+async function assistantHumanCheck(request,env,token){
+ if(!env.TURNSTILE_SECRET||!env.TURNSTILE_SITE_KEY)return false;
+ if(!token||token.length>2048)return false;
+ try{
+  const reply=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:token,remoteip:request.headers.get('CF-Connecting-IP')||undefined}),signal:AbortSignal.timeout(8000)});
+  if(!reply.ok)return false;const data=await reply.json();
+  return data?.success===true&&data.hostname===new URL(request.url).hostname&&data.action==='assistant';
+ }catch{return false;}
+}
+export async function handleAssistant(request,security={},env={}){
+ const u=new URL(request.url),sub=u.pathname.slice('/api/assistant'.length);
+ const headers={...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store, max-age=0'};
+ const fail=(status,code,message)=>new Response(JSON.stringify({error:{code,message}}),{status,headers});
+ const route=sub==='/status'&&request.method==='GET'?'status':sub==='/jobs'&&request.method==='POST'?'create':/^\/jobs\/[0-9a-f-]{36}$/.test(sub)&&request.method==='GET'?'job':null;
+ if(!route)return fail(404,'not_found','Not found');
+ if(!env.ASSISTANT_PROXY_SECRET)return fail(503,'unavailable','The research assistant is not available on this version of the site.');
+ const forward={'X-IDEBP-Assistant-Key':env.ASSISTANT_PROXY_SECRET,'X-IDEBP-Client-IP':request.headers.get('CF-Connecting-IP')||'unknown'};
+ let body;
+ if(route==='create'){
+  if(request.headers.get('Origin')!==u.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403,'origin_denied','Send requests from this website.');
+  if(Number(request.headers.get('Content-Length'))>4096)return fail(413,'too_large','The question is too long.');
+  const text=await request.text();if(text.length>4096)return fail(413,'too_large','The question is too long.');
+  let parsed;try{parsed=JSON.parse(text);}catch{return fail(400,'bad_request','Invalid request.');}
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail(400,'bad_request','Invalid request.');
+  if(env.AUTH_HUMAN_CHECK_REQUIRED==='true'&&parsed.mode!=='search'&&!await assistantHumanCheck(request,env,request.headers.get('X-IDEBP-Human-Token')))return fail(400,'human_check_failed','Complete the quick check and try again.');
+  body=JSON.stringify({mode:parsed.mode,question:parsed.question,...(parsed.mode==='report'&&typeof parsed.framework==='string'?{framework:parsed.framework.slice(0,20)}:{})});forward['Content-Type']='application/json';
+ }
+ if(route==='job'){const token=request.headers.get('X-Assistant-Token')||'';if(!/^[A-Za-z0-9-]{20,100}$/.test(token))return fail(404,'not_found','This request was not found.');forward['X-Assistant-Token']=token;}
+ try{
+  const reply=await fetch(ASSISTANT_ENDPOINT+sub,{method:request.method,headers:forward,body,redirect:'manual',signal:AbortSignal.timeout(20000)});
+  const text=await reply.text();if(text.length>3000000)throw Error('Too large');
+  let data=JSON.parse(text);
+  if(route==='status'&&reply.ok)data={...data,humanCheck:{required:env.AUTH_HUMAN_CHECK_REQUIRED==='true',sitekey:env.TURNSTILE_SITE_KEY||null}};
+  return new Response(JSON.stringify(data),{status:reply.status,headers});
+ }catch{return fail(503,'unavailable','The research assistant is temporarily unavailable. Please try again.');}
+}

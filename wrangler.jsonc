@@ -4,6 +4,7 @@
   "main": "dist/worker.mjs",
   "compatibility_date": "2026-10-14",
   "workers_dev": true,
+  "build": {"command": "node scripts/build.mjs"},
   "ai": {"binding":"AI"},
   "routes": [
     {"pattern": "id-ebp.org", "custom_domain": true},
@@ -13,5 +14,10 @@
   "keep_vars": true,
   "triggers":{"crons":["*/5 * * * *"]},
   "send_email": [{"name":"EMAIL","allowed_sender_addresses":["sign-in@auth.id-ebp.org"]}],
-  "observability": {"enabled": true, "head_sampling_rate": 0.1, "redact_query_string": true}
+  "observability": {"enabled": true, "head_sampling_rate": 0.1, "redact_query_string": true},
+  "previews": {
+    "vars": {"DIRECTORY_API_URL":"","AUTH_EMAIL_ENABLED":"false","WORKFLOW_NOTIFICATIONS_ENABLED":"false","AUTH_HUMAN_CHECK_REQUIRED":"false","TURNSTILE_SITE_KEY":""},
+    "send_email": [{"name":"EMAIL","allowed_sender_addresses":["sign-in@auth.id-ebp.org"]}],
+    "ai": {"binding":"AI"}
+  }
 }

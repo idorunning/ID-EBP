@@ -4979,7 +4979,7 @@
         "redirected": false,
         "urlIssues": [],
         "bodyBytesRead": 175,
-        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fcrime%2F&y=ipc:90.96.176.29:1792064676.422",
+        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fcrime%2F&y=ipc:[redacted]:1792064676.422",
         "elapsedSeconds": 4.611,
         "references": [
           {
@@ -8546,7 +8546,7 @@
         "redirected": false,
         "urlIssues": [],
         "bodyBytesRead": 243,
-        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fwp-content%2Fuploads%2F2025%2F07%2FCampbell-Collaboration-990-PIC-2023-1.pdf&y=ipr:90.96.176.29:1792064762.932",
+        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fwp-content%2Fuploads%2F2025%2F07%2FCampbell-Collaboration-990-PIC-2023-1.pdf&y=ipr:[redacted]:1792064762.932",
         "elapsedSeconds": 4.214,
         "references": [
           {
@@ -8570,7 +8570,7 @@
         "redirected": false,
         "urlIssues": [],
         "bodyBytesRead": 185,
-        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fcrime%2Freviews%2F&y=ipc:90.96.176.29:1792064762.941",
+        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fcrime%2Freviews%2F&y=ipc:[redacted]:1792064762.941",
         "elapsedSeconds": 4.445,
         "references": [
           {
@@ -8594,7 +8594,7 @@
         "redirected": false,
         "urlIssues": [],
         "bodyBytesRead": 188,
-        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fabout%2Fgovernance%2F&y=ipc:90.96.176.29:1792064762.961",
+        "metaRefresh": "0;/.well-known/sgcaptcha/?r=%2Fabout%2Fgovernance%2F&y=ipc:[redacted]:1792064762.961",
         "elapsedSeconds": 4.467,
         "references": [
           {

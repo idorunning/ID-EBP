@@ -20,13 +20,49 @@ function socialLabel(url){
  const host=new URL(url).hostname.replace(/^www\./,'');
  return /(^|\.)linkedin\.com$/.test(host)?'LinkedIn':/^(x\.com|twitter\.com)$/.test(host)?'X':/facebook\.com$/.test(host)?'Facebook':/(youtube\.com|youtu\.be)$/.test(host)?'YouTube':host;
 }
+const VERIFY_COPY={
+ en:{verifiedBy:'Verified by the source',verifiedOn:'Confirmed {date}',unverified:'Links without a tick were found by ID-EBP and have not yet been confirmed by the source.',vendors:'Buy, order or subscribe',vendorLink:'Official shop'},
+ fr:{verifiedBy:'Vérifié par la source',verifiedOn:'Confirmé le {date}',unverified:'Les liens sans coche ont été trouvés par ID-EBP et ne sont pas encore confirmés par la source.',vendors:'Acheter, commander ou s’abonner',vendorLink:'Boutique officielle'},
+ es:{verifiedBy:'Verificado por la fuente',verifiedOn:'Confirmado el {date}',unverified:'Los enlaces sin marca los encontró ID-EBP y la fuente aún no los ha confirmado.',vendors:'Comprar, pedir o suscribirse',vendorLink:'Tienda oficial'}
+};
+const vcopy=lang=>VERIFY_COPY[lang]||VERIFY_COPY.en;
+// Scheme and host are case-insensitive; path, query and fragment are not.
+function urlKey(value){try{const u=new URL(String(value));return u.protocol+'//'+u.host.toLowerCase()+(u.pathname.replace(/\/+$/,'')||'')+u.search+u.hash;}catch{return null;}}
+const sameUrl=(a,b)=>{const x=urlKey(a);return Boolean(x)&&x===urlKey(b);};
+function vendorLabel(url){try{return new URL(url).hostname.replace(/^www\./,'');}catch{return url;}}
+// The source confirmed a detail only while the live value still matches what
+// it confirmed; anything changed since then is shown as unconfirmed.
+export function ownerVerification(source){
+ const v=source.ownerVerified;
+ if(!v||typeof v!=='object'||!/^\d{4}-\d{2}-\d{2}/.test(String(v.at||'')))return null;
+ const list=value=>Array.isArray(value)?value:[];
+ return {
+  at:String(v.at).slice(0,10),
+  website:sameUrl(source.url,v.website),
+  contactName:Boolean(source.contactName)&&source.contactName===v.contactName,
+  contactEmail:Boolean(source.contactEmail)&&String(source.contactEmail).toLowerCase()===String(v.contactEmail||'').toLowerCase(),
+  contactPage:sameUrl(source.contactPage,v.contactPage),
+  link:url=>list(v.social).some(item=>sameUrl(item,url))||list(v.vendorLinks).some(item=>sameUrl(item,url))
+ };
+}
 export function contactMarkup(source,lang='en'){
- const c=copy(lang),email=validPublicEmail(source.contactEmail);
+ const c=copy(lang),vc=vcopy(lang),email=validPublicEmail(source.contactEmail),verified=ownerVerification(source);
  const social=[...new Set((source.social||[]).map(safeUrl).filter(Boolean))];
+ const vendors=[...new Set((source.vendorLinks||[]).map(safeUrl).filter(Boolean))];
  const evidence=[...new Set((source.contactEvidence||[]).map(item=>typeof item==='string'?item:item.url).filter(safeUrl))];
- const website=link(source.url,c.website,'contact-website');
- const contact=source.contactPage&&source.contactPage!==source.url?link(source.contactPage,c.contactPage):'';
- return `<section class="profile-section source-public-contact"><h2>${esc(c.publicContact)}</h2>${portraitMarkup(source,lang)}${source.contactName?`<p class="contact-name">${esc(source.contactName)}</p>`:''}<div class="source-contact-links">${website}${email?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:''}${contact}${social.map(url=>link(url,socialLabel(url),'contact-social')).join('')}</div>${!email?`<p class="small muted">${esc(c.noEmail)}</p>`:''}${evidence.length?`<details class="check-links"><summary>${esc(c.evidence)}</summary><ul>${evidence.map(url=>`<li>${link(url,url)}</li>`).join('')}</ul></details>`:''}</section>`;
+ const items=[];
+ if(safeUrl(source.url))items.push({ok:verified?.website,html:link(source.url,c.website,'contact-website')});
+ if(email)items.push({ok:verified?.contactEmail,html:`<a href="mailto:${esc(email)}">${esc(email)}</a>`});
+ if(source.contactPage&&source.contactPage!==source.url&&safeUrl(source.contactPage))items.push({ok:verified?.contactPage,html:link(source.contactPage,c.contactPage)});
+ for(const url of social)items.push({ok:verified?.link(url),html:link(url,socialLabel(url),'contact-social')});
+ const vendorItems=vendors.map(url=>({ok:verified?.link(url),html:link(url,vendorLabel(url),'contact-vendor')}));
+ const date=verified?new Intl.DateTimeFormat(lang==='en'?'en-GB':lang,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(verified.at+'T12:00:00Z')):'';
+ const confirmed=[...items,...vendorItems].filter(item=>item.ok);
+ const mark=item=>item.ok?item.html.replace(/^<a /,'<a data-owner-verified="true" '):item.html;
+ const name=source.contactName?`<p class="contact-name">${esc(source.contactName)}${verified?.contactName?` <span class="contact-check" title="${esc(vc.verifiedBy)}">✓</span>`:''}</p>`:'';
+ const header=confirmed.length?`<div class="owner-verified-note"><span class="verified-stamp">${'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7zM8 12l3 3 5-6"/></svg>'}<span>${esc(vc.verifiedBy)}</span></span><small>${esc(vc.verifiedOn.replace('{date}',date))}</small></div>`:'';
+ const unconfirmed=confirmed.length&&[...items,...vendorItems].some(item=>!item.ok)?`<p class="small muted contact-unverified-note">${esc(vc.unverified)}</p>`:'';
+ return `<section class="profile-section source-public-contact${confirmed.length?' has-owner-verified':''}"><h2>${esc(c.publicContact)}</h2>${header}${portraitMarkup(source,lang)}${name}<div class="source-contact-links">${items.map(mark).join('')}</div>${vendorItems.length?`<h3 class="contact-vendors-title">${esc(vc.vendors)}</h3><div class="source-contact-links contact-vendor-links">${vendorItems.map(mark).join('')}</div>`:''}${unconfirmed}${!email?`<p class="small muted">${esc(c.noEmail)}</p>`:''}${evidence.length?`<details class="check-links"><summary>${esc(c.evidence)}</summary><ul>${evidence.map(url=>`<li>${link(url,url)}</li>`).join('')}</ul></details>`:''}</section>`;
 }
 export function portraitMarkup(source,lang='en',placement='profile'){
  const photo=source.portrait;

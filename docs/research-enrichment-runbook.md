@@ -46,8 +46,9 @@ Check with `select jobid, jobname, schedule, active from cron.job order by jobid
 - `doi-openalex-bulk-every-5-minutes` — every 5 minutes
 - `doi-datacite-fallback` — every 15 minutes
 - `id-ebp-research-assurance-hourly` — at minute 50 UTC, screens up to 250 previously unscreened records and records evidence references and exceptions in the existing assurance tables.
+- `id-ebp-research-stage-refresh` — at minute 40 UTC, records each record's stage and any change (Live Enrichment stage panel).
 - `id-ebp-research-enrichment-hourly` — at minute 55 UTC, targets 250 records. It runs short invocations of up to 16 records and uses the same batch ID throughout. The lease prevents overlapping runs. The next hourly tick can resume the remaining work after a failed or expired batch.
-- The previous minute-by-minute OpenAlex and publisher triggers are disabled. The worker makes up to 35 single-concurrency OpenAlex title searches per hour, subject to the remaining budget and a 1,000-credit reserve for existing discovery. It can continue publisher checks while OpenAlex is deferred. Each billable OpenAlex caller shares the same database request lock.
+- The previous minute-by-minute OpenAlex and publisher triggers are disabled. The worker makes up to 35 single-concurrency OpenAlex title searches per hour, subject to the remaining budget and a 1,000-credit reserve for existing discovery. It can continue publisher checks while OpenAlex is deferred. OpenAlex searches go to scholarly record kinds first. Since 20 November, a publisher fetch that times out, cannot connect or returns HTTP 5xx is retried after 30 minutes, 3, 12, 24 and 72 hours (six attempts in all), with the reason and host in the note; a host that fails twice within one invocation is skipped for the rest of that chunk. Other 4xx responses are final. A record waiting for a publisher retry is not title-searched in OpenAlex until that retry settles (so one record is never checked by both methods in one chunk). Each billable OpenAlex caller shares the same database request lock.
 - `doi-queue-add-discovered` — every 30 minutes, adds newly recovered DOIs
 - `doi-enrichment-recover-stalled`, `doi-datacite-recover-stalled`, `non-doi-recover-stalled`, `non-doi-publisher-recover-stalled` — interrupted-job recovery
 
@@ -94,3 +95,65 @@ To pause a scheduled job without discarding its queue or schedule, use `cron.alt
 ## Definition of finished
 
 All eligible records have a terminal, evidence-backed disposition: verified; inapplicable resource; or documented unresolved exception. Missing-but-inapplicable fields should be marked as such, not populated with invented values. Check website search and counters separately from database completeness. Full evidence appraisal requires a separate review programme.
+
+## Advance research records to sign-off
+
+Run from the repository with Node.js 22+ and `psql`. Use an authorised database connection via
+`PGSERVICE`/`PGPASSFILE` or standard PostgreSQL connection environment variables. Do not place a
+password in the command line or in a review file.
+
+```sh
+node scripts/advance-research-stages.mjs
+node scripts/advance-research-stages.mjs --details > /path/to/stage-review-queue.json
+node scripts/advance-research-stages.mjs --apply --advance --reviews /path/to/reviewed-records.json
+```
+
+The default run is read-only and gives the highest documented stage per record, with a count for each
+blocker. Blockers can overlap. `--details` exports the records, their fingerprints and their outstanding
+checks. `--advance` screens the outstanding Stage 1 records and, when the existing worker is eligible,
+dispatches one publisher/registry batch. It uses the existing lease and publishes its batch ID on
+standard error. The catalogue's usual schedule continues processing later runs.
+
+Use the details export to prepare a JSON array of reviewed records. A reviewer should check each
+current field against the evidence supplied. `primary` is convenient when one source supports every
+field. Add per-field URLs where the evidentiary sources differ. The supported field keys are
+`title`, `authors`, `year`, `source`, `summary`, `tags` and `url`.
+
+```json
+[
+  {
+    "id": "IDEBP-R1234",
+    "fingerprint": "00000000000000000000000000000000",
+    "reviewer": "Named reviewer",
+    "evidence": {
+      "primary": "https://example.org/research/report",
+      "source": "https://example.org/research"
+    },
+    "final": {
+      "relevance_evidence": "https://example.org/research/report",
+      "duplicate_reviewed": true,
+      "checked_url": "https://example.org/research/report",
+      "link_verified_at": "2026-11-19T20:00:00Z"
+    }
+  }
+]
+```
+
+The example is illustrative. Copy the current record fingerprint from the export and use the actual
+review date and evidence. Omit `final` to record Stage 4 only. For a qualifying non-publication resource
+with no applicable year, provide `year_not_applicable: {"reason":"…" }` and supporting year evidence.
+Resolve outstanding review and duplicate flags through the existing assurance workflow. Apply any
+reviewed catalogue corrections through the established catalogue workflow before exporting the
+fingerprint again.
+
+Stage 4 uses current publication evidence, published source attribution, meaningful metadata and
+reviewer-supplied field evidence. The script treats known catalogue placeholder summaries as missing.
+Stage 5 additionally requires a current reviewer link check, relevance evidence, duplicate review,
+no open assurance issues, a current search index and an exact record match on ID-EBP's live search.
+It records the gate outcomes as an assurance checkpoint. A changed catalogue row requires a fresh
+review, and repeating a successfully applied run creates no duplicate checkpoint.
+
+## Editorial job (summaries and evidenced gap filling)
+
+See `docs/research-editorial-job.md`. Original summaries, missing authors/years/tags and per-field evidence are
+written by a scheduled, leased batch job inside this database; it records Stage 4 and Stage 5 through the same gates.

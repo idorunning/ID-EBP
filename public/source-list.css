@@ -1,0 +1,103 @@
+/* Compact source rows: more sources visible top to bottom. One row per source,
+   small mark on the left, two lines of description, actions on the right. */
+.result-list{display:grid;grid-template-columns:1fr;gap:10px}
+.result-list .source-row{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"brand body actions";align-items:start;gap:0 16px;padding:14px 16px;min-height:0;border:1px solid #d6d1ca;border-radius:4px;background:#fff;box-shadow:none}
+.result-list .source-brand{grid-area:brand;width:64px;height:64px!important;min-height:64px!important;padding:6px!important;border:1px solid #e2ded9!important;border-radius:4px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.result-list .source-brand img{max-width:100%!important;max-height:100%!important;object-fit:contain}
+.result-list .source-brand .source-brand-name[hidden]{display:none!important}
+.result-list .source-brand .source-brand-name{font-size:9px;line-height:1.15;font-weight:750;text-align:center;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.result-list .source-body{grid-area:body;padding:0!important;min-width:0;display:block!important}
+.result-list .source-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;margin:0 0 4px!important;color:#5d6066}
+.result-list .source-meta .country-flag{font-size:16px}
+.result-list .source-body h3{font-size:16px;line-height:1.3;margin:0 0 4px!important;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.result-list .source-body>p[lang]{font-size:13px;line-height:1.5;margin:0 0 6px;color:#3f4247;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.result-list .audit-summary-label,.result-list .source-card-portrait,.result-list .source-translation{display:none!important}
+.result-list .tags{margin:0!important;gap:4px;max-height:26px;overflow:hidden}
+.result-list .tag{font-size:10px;padding:3px 6px}
+.result-list .community-source-tags,.result-list .match-reason{font-size:11px;margin:4px 0 0}
+.result-list .source-actions{grid-area:actions;width:auto!important;border:0!important;background:none!important;padding:0!important;margin:0!important;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.result-list .source-actions .access-tag{font-size:10px;white-space:nowrap}
+.result-list .source-actions .text-link{font-size:12px;white-space:nowrap;min-height:36px}
+.result-list .source-actions .icon-button{min-width:40px;min-height:40px}
+.result-list .source-row.is-verified{border-left:3px solid #1f7a4d}
+@media(max-width:760px){
+ .result-list .source-row{grid-template-columns:44px minmax(0,1fr) 40px;grid-template-areas:"brand body actions";gap:0 10px;padding:11px 10px 11px 12px}
+ .result-list .source-brand{width:44px;height:44px!important;min-height:44px!important;padding:3px!important}
+ .result-list .source-brand .source-brand-name{font-size:7px}
+ .result-list .source-body h3{font-size:15px}
+ .result-list .source-body>p[lang]{font-size:12.5px}
+ /* The whole row opens the profile, so the phone layout keeps only the save button. */
+ .result-list .source-actions .access-tag,.result-list .source-actions .text-link{display:none}
+ .result-list .source-body .tags{display:none}
+ .result-list .source-body>p[lang]{margin-bottom:0}
+}
+
+/* Verified: a quiet, consistent credential mark (seal + label), not a stamp. */
+.verified-stamp{display:inline-flex;align-items:center;gap:4px;flex:none;height:22px;padding:0 8px 0 4px;border:1px solid #b9dcc8;border-radius:999px;background:#eef7f2;color:#14613b;font-size:11.5px;font-weight:650;letter-spacing:.01em;line-height:1;white-space:nowrap;vertical-align:middle;position:relative;z-index:2}
+.verified-stamp .verified-seal{width:15px;height:15px;flex:none;color:#1f7a4d}
+.verified-stamp-large{height:28px;padding:0 11px 0 6px;font-size:13px;gap:6px}
+.verified-stamp-large .verified-seal{width:19px;height:19px}
+.profile-verified{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 12px;font-size:13px;color:#2f4f3e}
+.source-track .source-row.is-verified{border-color:#9fcdb3;box-shadow:inset 0 3px 0 #1f7a4d}
+.source-track .source-body h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.source-profile .related>.source-row.is-verified{border-left:3px solid #1f7a4d}
+
+/* Contact details confirmed by the source owner. */
+.owner-verified-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 16px}
+.owner-verified-note small{font-size:11px;color:#2f4f3e}
+.source-public-contact a[data-owner-verified]{position:relative;padding-right:30px!important}
+.source-public-contact a[data-owner-verified]::after{content:"✓";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#1f7a4d;font-weight:800;font-size:14px}
+.profile-contact-box .source-contact-links .contact-website[data-owner-verified]::after{color:#bfe8cf}
+.profile-contact-box .source-contact-links .contact-social[data-owner-verified]:after{content:"✓";float:none}
+.source-public-contact.has-owner-verified{}
+.contact-check{color:#1f7a4d;font-weight:800}
+.contact-vendors-title{font-size:14px;margin:4px 0 10px}
+.contact-vendor-links a{background:#fffaf0!important}
+.contact-unverified-note{font-size:11px;margin:0 0 12px}
+
+/* Tighter source carousels: less grey band, smaller cards, more sources per screen. */
+.source-collection{margin-block:20px}
+.source-collection .container{padding-top:16px;padding-bottom:10px}
+.source-collection .section-heading{margin-bottom:12px}
+.source-track{padding-bottom:10px}
+.source-track .source-body{padding:10px 13px 8px}
+.source-track .source-body>p:not(.verified-source):not(.source-translation){margin-bottom:6px}
+.source-track .tags{max-height:52px;overflow:hidden}
+@media(max-width:760px){
+ .source-collection{margin-block:8px;border-left-width:3px}
+ .source-collection .container{padding-top:12px;padding-bottom:6px}
+ .source-collection .section-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-bottom:8px}
+ .source-collection .section-heading>div:first-child{flex:1 1 100%}
+ .source-collection h2{font-size:19px;margin:0 0 2px}
+ .collection-intro{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .collection-tools{margin-top:0;gap:8px}
+ .collection-tools .text-link{min-height:32px;font-size:12px}
+ /* Swiping replaces the arrow buttons on phones. */
+ .collection-arrows{display:none}
+ .source-track{gap:10px;padding:2px 3px 8px}
+ .source-track>.source-row{flex-basis:64%;min-width:210px;max-width:260px}
+ .source-track .source-brand{height:48px;min-height:48px;padding:6px 12px}
+ .source-track .source-brand img{max-height:34px}
+ .source-track .source-brand-name{font-size:13px}
+ .source-track .source-body{padding:8px 11px 6px}
+ .source-track .source-meta{margin-bottom:4px;font-size:10px}
+ .source-track .source-meta .country-flag{font-size:18px}
+ .source-track .source-body h3{font-size:14px;line-height:1.3;margin-bottom:4px;gap:3px 6px}
+ .source-track .source-body>p:not(.verified-source):not(.source-translation){font-size:11.5px;line-height:1.45;margin-bottom:5px}
+ .source-track .audit-summary-label{font-size:10px;margin:0 0 5px}
+ .source-track .tags{max-height:24px}
+ .source-track .tag{font-size:9px;padding:3px 5px}
+ .source-track .source-actions{padding:2px 6px 2px 11px;gap:4px}
+ .source-track .source-actions .access-tag{font-size:9.5px}
+ .source-track .source-actions .text-link{font-size:11px;min-height:36px}
+ .source-track .source-actions .icon-button{min-width:36px;min-height:36px}
+ /* Photos stay, but small, so one card with a portrait doesn't stretch the whole row. */
+ .source-track .source-card-portrait{width:44px;margin:0 0 4px 8px}
+ .source-track .source-card-portrait img{width:44px;height:52px}
+ .source-track .source-card-portrait figcaption{font-size:7px!important;line-height:9px!important;margin-top:2px;max-height:18px;overflow:hidden;text-overflow:ellipsis}
+ .source-track .source-card-portrait figcaption a{display:inline!important}
+ .source-track .source-card-portrait~.source-meta>span{display:inline}
+ .source-track .source-card-portrait~.source-meta{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;line-height:1.4}
+ .source-track .verified-stamp{height:19px;font-size:10.5px;padding:0 6px 0 3px}
+ .source-track .verified-stamp .verified-seal{width:13px;height:13px}
+}

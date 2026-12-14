@@ -19,6 +19,9 @@ import {INDEX} from './search-index.js';
 import {normalise,queryWords,buildSearchEntry,signature,tokenMatches} from './search.js';
 import {planSearch,identifyTopics} from './search-topics.js';
 export {normalise} from './search.js';
+// Topics differing only in case or punctuation share one /topics/ URL, so match by slug
+// (the same rule the server uses for hub pages).
+export const topicSlug=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const cache=new WeakMap();
 function indexed(s){
   const sig=signature(s),cached=cache.get(s);
@@ -32,7 +35,7 @@ export function searchSources(sources,filters={}) {
   return sources.filter(s=>s.status!=='hidden').filter(s=>{
     const entry=indexed(s);
     const concepts=identifyTopics(Object.values(entry.fields).join(' ')).map(t=>t.id);
-    return plan.topicGroups.every(group=>group.some(id=>concepts.includes(id)))&&words.every(w=>entry.tokens.some(token=>tokenMatches(token,w)))&&(!filters.based||s.country===filters.based)&&(!filters.country||s.coverage.includes(filters.country))&&(!filters.type||s.types.includes(filters.type))&& (filters.collection!=='resources'||s.types.some(type=>['Research collection','Practice collection','Official','Professional society','Charity','Company','Learning provider'].includes(type)))&&(!filters.content||s.content.includes(filters.content))&&(!filters.access||s.access===filters.access)&&(!filters.language||s.languages.includes(filters.language))&&(!filters.topic||s.topics.includes(filters.topic));
+    return plan.topicGroups.every(group=>group.some(id=>concepts.includes(id)))&&words.every(w=>entry.tokens.some(token=>tokenMatches(token,w)))&&(!filters.based||s.country===filters.based)&&(!filters.country||s.coverage.includes(filters.country))&&(!filters.type||s.types.includes(filters.type))&& (filters.collection!=='resources'||s.types.some(type=>['Research collection','Practice collection','Official','Professional society','Charity','Company','Learning provider'].includes(type)))&&(!filters.content||s.content.includes(filters.content))&&(!filters.access||s.access===filters.access)&&(!filters.language||s.languages.includes(filters.language))&&(!filters.topic||s.topics.some(t=>topicSlug(t)===topicSlug(filters.topic)));
   }).map(s=>{
     const f=indexed(s).fields;
     const inField=(field,w)=>queryWords(field).some(token=>tokenMatches(token,w));

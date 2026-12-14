@@ -27,6 +27,8 @@
 
 /* Entrance: each tile rises in turn, its bar fills while the number counts */
 .stats-panel .stat{opacity:0;transform:translateY(14px)}
+/* Stagger order is set here, not with style attributes, which the content security policy blocks. */
+.stats-panel .stat:nth-of-type(1){--i:0}.stats-panel .stat:nth-of-type(2){--i:1}.stats-panel .stat:nth-of-type(3){--i:2}
 .stats-panel.is-visible .stat{opacity:1;transform:none;transition:opacity .6s ease calc(var(--i)*220ms),transform .7s cubic-bezier(.2,.8,.2,1) calc(var(--i)*220ms),background .2s}
 .stats-panel.is-visible .stat-bar{transform:scaleX(1);transition:transform 1.8s cubic-bezier(.16,1,.3,1) calc(var(--i)*220ms)}
 @media (prefers-reduced-motion:reduce){
