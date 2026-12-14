@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {handleResearch} from '../backend/research.mjs';
-import {researchPage,researchForm,bindResearch,searchUrlParams,queryAfterTopicSuggestion} from '../public/research.js';
+import {researchPage,researchForm,bindResearch,searchUrlParams,queryAfterTopicSuggestion,assistantPanel,assistantLink,assistantQuestion,searchLanding} from '../public/research.js';
 
 test('research endpoint enforces read-only and bounded searches before upstream access',async()=>{
  assert.equal((await handleResearch(new Request('https://www.id-ebp.org/api/research',{method:'POST'}))).status,405);
@@ -85,4 +85,16 @@ test('opening advanced search protects its state from background updates before 
   assert.equal(input.value,'');
   dispose();assert.equal(summary.listeners.click,undefined);
  }finally{global.document=previousDocument;global.window=previousWindow;}
+});
+
+test('search page opens on areas of interest and hands the topic to the research assistant',()=>{
+ assert.match(researchPage(new URLSearchParams(),[]),/id="search-landing"/);
+ assert.match(searchLanding(),/data-topic-query="Robbery"/);
+ assert.equal(assistantQuestion('robbery'),'What does the research say about robbery?');
+ assert.equal(assistantQuestion('How can we reduce robbery near cash machines?'),'How can we reduce robbery near cash machines?');
+ const search=new URL(assistantLink('robbery','search'),'https://www.id-ebp.org');
+ assert.equal(search.pathname,'/research-assistant');assert.equal(search.searchParams.get('mode'),'search');assert.equal(search.searchParams.get('start'),'1');
+ assert.equal(new URL(assistantLink('robbery','report'),'https://www.id-ebp.org').searchParams.has('start'),false,'a full report waits for the framework choice');
+ const html=assistantPanel('"><img src=x onerror=alert(1)>');
+ assert.ok(!html.includes('<img'));assert.equal(assistantPanel('  '),'');
 });
