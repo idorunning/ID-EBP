@@ -42,7 +42,7 @@ const REFUSALS = {
 };
 
 // Full reports are for signed-in members and are counted per member, not per connection.
-export const MEMBER_REPORT_DAILY = 20;
+export const MEMBER_REPORT_DAILY = 2;
 export function dailyLimit(settings, mode) {
   return mode === 'report' ? Number(settings?.per_member_daily?.report ?? MEMBER_REPORT_DAILY) : Number(settings?.per_ip_daily?.[mode] ?? 0);
 }

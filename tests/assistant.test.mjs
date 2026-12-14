@@ -154,8 +154,8 @@ test('per-person limits, open requests and spending caps refuse new jobs', async
   const u = {ip_mode: 0, ip_open: 0, open: 0, day_usd: 0, month_usd: 0};
   assert.equal(check(s, u), null);
   assert.equal(check({...s, enabled: false}, u), 'disabled');
-  assert.equal(check(s, {...u, ip_mode: 19}), null, 'members get 20 full reports a day');
-  assert.equal(check(s, {...u, ip_mode: 20}), 'member_limit');
+  assert.equal(check(s, {...u, ip_mode: 1}), null, 'members get 2 full reports a day');
+  assert.equal(check(s, {...u, ip_mode: 2}), 'member_limit');
   assert.equal(limitCheck('summary')(s, {...u, ip_mode: 8}), 'ip_limit');
   assert.equal(check(s, {...u, ip_open: 1}), 'ip_open');
   assert.equal(check(s, {...u, open: 3}), 'busy');
@@ -297,7 +297,7 @@ test('full reports need a signed-in member and are counted per member', async ()
   assert.equal((await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'search', question: 'rural burglary prevention'})}, '1.2.3.4', '')).status, 201, 'search stays open to everyone');
   const status = await (await call('/status', {}, '1.2.3.4', '')).json();
   assert.equal(status.remaining.report, 0);
-  assert.equal(status.limits.report, 20);
+  assert.equal(status.limits.report, 2);
   assert.equal(status.reportRequiresSignIn, true);
   const one = await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'report', question: 'How can we reduce burglaries in rural areas?'})}, '1.2.3.4');
   const two = await call('/jobs', {method: 'POST', body: JSON.stringify({mode: 'search', question: 'rural burglary prevention'})}, '1.2.3.4');
