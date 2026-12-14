@@ -1,6 +1,6 @@
 (async()=>{
 // Live counts (records excluded by enrichment as not research are already left out).
-const LIVE=await Promise.race([fetch('/api/research/stats',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(r,2500,null))]).catch(()=>null);
+const LIVE=await Promise.race([fetch('/api/research/stats',{cache:'no-store',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(r,2500,null))]).catch(()=>null);
 const LIVE_N=LIVE&&LIVE.bySource&&typeof LIVE.bySource==='object'?LIVE.bySource:null;
 const CN=window.CN,SITE='',BUR='#8C293E',BLUE='#254AA5';
 const S=window.RAW.split('\n').map(l=>{const[slug,name,city,la,lo,cc,n]=l.split('|');const live=LIVE_N?Number(LIVE_N[slug]||0):+n;return{slug,name,city,lat:+la,lon:+lo,cc,n:Number.isSafeInteger(live)&&live>=0?live:+n}});
@@ -13,6 +13,9 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('sSrc').textContent=S.length;$('sCty').textContent=C.length;$('sRec').textContent=fmt(Number.isSafeInteger(LIVE?.total)?LIVE.total:d3.sum(S,s=>s.n));
+// Same live figure and refresh rate as the homepage counter, so the two always agree.
+const refreshTotal=()=>{if(document.hidden)return;fetch('/api/research/stats',{cache:'no-store',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(d=>{if(Number.isSafeInteger(d?.total)&&d.total>=0)$('sRec').textContent=fmt(d.total)}).catch(()=>{})};
+setInterval(refreshTotal,60000);
 
 const shade=d3.scaleLinear().domain([0,0.6,1]).range(['#d5ddef',BLUE,'#263244']).interpolate(d3.interpolateLab);
 const col=n=>shade(Math.min(1,Math.log10(n+1)/4));
