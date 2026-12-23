@@ -1,4 +1,5 @@
 import {catalogueTotal,applyLiveStats} from './live-stats.js';
+import {searchMediaSection,rememberEpisodes,bindPlayers} from './media.js';
 import {topicSuggestions,planSearch,normaliseSearch} from './search-topics.js';
 
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -39,7 +40,7 @@ export function researchForm(query='',home=false,params=new URLSearchParams(),so
 export function researchPage(params,sources=[]){return `<section class="container research-head search-hero" id="search-hero"><p class="eyebrow">Search ID-EBP</p><h1>Find policing research</h1><p class="research-intro">Type a topic, such as robbery, and press the magnifying glass. You can then ask the research assistant to explore it further.</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
  ${searchLanding()}
  <section class="container research-layout" id="search-results"><div><div id="search-assistant" class="search-assistant-host"></div><div class="research-toolbar"><p id="research-count" role="status">Preparing your search…</p></div>
- <section id="search-source-results" class="search-source-results" aria-label="Source results"></section><section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>Research</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
+ <section id="search-source-results" class="search-source-results" aria-label="Source results"></section><section id="search-media-results" class="search-media-results" aria-label="Videos and podcasts" hidden></section><section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>Research</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
  <aside class="research-aside"><div id="research-related-topics"></div><details><summary>About these results</summary><p><strong>Research</strong> includes studies, evidence reviews, practical resources and collection pages. <strong>Sources</strong> are organisations, publications and people that share them.</p><p>Search matches indicate relevance, not research quality. Independent appraisal and some publication, tagging and full-text checks are still pending.</p><p>Search topics may be identified automatically from the available catalogue text. Access information describes what was recorded during cataloguing; check the original website for current availability.</p><p>Related results use the meaning of available titles and descriptions. Records with limited descriptions may be harder to find.</p></details><a class="text-link" href="/directory">Browse all sources →</a></aside></section>`;}
 
 // The search page opens on a short list of areas to click into, not the whole catalogue.
@@ -61,6 +62,7 @@ const OTHER_WAYS=[
  ['/research-assistant','Research assistant','Describe a problem in your own words'],
  ['/directory','Research sources','Organisations, publishers and writers'],
  ['/map','Research map','Research by country'],
+ ['/channels','Channels and audio','Videos and podcasts you can play here'],
  ['/explore','Explore','Research in practice, news, trials and events']
 ];
 export function searchLanding(){return `<section class="search-landing" id="search-landing" aria-labelledby="search-areas-title"><div class="container"><h2 id="search-areas-title">Start with an area of interest</h2><p class="search-landing-intro">Choose an area to see its research, or type your own topic above.</p><ul class="search-areas">${SEARCH_AREAS.map(([label,hint])=>`<li><button type="button" class="search-area" data-topic-query="${escape(label)}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></button></li>`).join('')}</ul><h2 class="search-other-title">Other ways in</h2><ul class="search-other">${OTHER_WAYS.map(([path,label,hint])=>`<li><a href="${path}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></a></li>`).join('')}</ul></div></section>`;}
@@ -182,6 +184,18 @@ export function bindResearch({params,sources=[],searchSources}){
    (shown.length?shown.map(sourceSearchCard).join(''):'<div class="empty-state"><h3>No matching sources</h3><p>Try a broader topic or remove a source filter.</p></div>')+
    (collection==='both'&&matches.length>3?`<button type="button" class="text-link search-view-sources" data-show-sources>View all ${fmt(matches.length)} sources →</button>`:'');
  }
+ // Videos and podcasts sit beside research, never inside its results or counts.
+ async function showMedia(runId){
+  const host=document.getElementById('search-media-results');if(!host)return;host.hidden=true;host.innerHTML='';
+  const f=filterValues(),q=[input.value.trim(),...tags].filter(Boolean).join(' ');
+  if(scope()!=='both'||page>1||!q||f.source||f.yearFrom||f.yearTo)return;
+  try{
+   const response=await fetch('/api/explore/media?'+new URLSearchParams({q:q.slice(0,200),size:'3',...(exact.checked?{exact:'1'}:{})}),{signal:controller.signal});if(!response.ok)return;
+   const data=await response.json();if(disposed||runId!==sequence)return;
+   const html=searchMediaSection(data,q);if(!html)return;
+   rememberEpisodes(data.items);bindPlayers();host.innerHTML=html;host.hidden=false;
+  }catch{/* Research and source results stand on their own. */}
+ }
  async function run({push=false}={}){
   if(home)return;updateScope();if(!validateYears())return;
   const runId=++sequence;controller?.abort();clearTimeout(requestTimer);clearTimeout(slowTimer);controller=new AbortController();
@@ -202,6 +216,7 @@ export function bindResearch({params,sources=[],searchSources}){
    if(page>1)requestParams.set('page',String(page));else requestParams.delete('page');
    setUrl(false,requestParams);results.setAttribute('aria-busy','false');count.textContent=`${fmt(matched.length)} ${matched.length===1?'source':'sources'} found`;pagination(matched.length,'sources');return;
   }
+  void showMedia(runId);
   results.setAttribute('aria-busy','true');results.innerHTML='<div class="research-loading" role="status">Searching the research catalogue…</div>';
   count.textContent=collection==='both'?`${fmt(matched.length)} sources · searching research…`:'Searching research…';recordCount.textContent='';
   let timedOut=false;

@@ -23,7 +23,7 @@ export function directoryEndpoint(value){
  if(endpoint.protocol!=='https:'||!endpoint.hostname.endsWith('.supabase.co')||endpoint.username||endpoint.password||endpoint.port||endpoint.search||endpoint.hash||endpoint.pathname!=='/functions/v1/directory-api')throw Error('Invalid account service configuration');
  return endpoint.href;
 }
-async function publicFetch(value,{fetcher=fetch,maxBytes=1048576}={}){
+export async function publicFetch(value,{fetcher=fetch,maxBytes=1048576}={}){
  return timedOperation(async signal=>{
   let url=publicWebUrl(value);if(!url)throw Error('Unsupported public URL');let redirected=false;
   for(let n=0;n<4;n++){

@@ -11,6 +11,7 @@ The single long homepage is now a short front page that links out to separate pa
 | `/news` | This week in EBP: news and magazine stories that report a named study | `public.news_items`, verified crawler finds |
 | `/trials` | Registered trials not yet reported | `public.trials`: ClinicalTrials.gov weekly, plus verified OSF and crawler finds |
 | `/evidence-gaps` | Search topics with the least research, fewest first | `public.evidence_gap_topics`, refreshed nightly from the catalogue |
+| `/channels`, `/channels/<channel>`, `/channels/<channel>/<id>` | Policing videos and podcasts, playable on the page, and the channels they come from | `public.media_channels`, `public.media_episodes` (see "Channels and audio" below) |
 | `/events` | Upcoming conferences and seminars | `public.events`: editor entries plus verified crawler finds |
 | `/countries`, `/countries/xx` | Every country's sources, research, events and trials; countries with nothing listed ask for sources and a regional volunteer | `explore_countries()`, `explore_country()` |
 
@@ -136,3 +137,24 @@ It requests each upcoming event's page through `pg_net` (at most 200 per run; on
 By region: Europe 17, North America 10, online only 7, Asia 3, Oceania 2, Latin America 1. Languages other than English: Ukrainian 1, Spanish 2, Swedish 1, German 1. Open calls for papers with a stated deadline: NSfK (18 January 2027) and Portsmouth cybercrime conference (15 January 2027).
 
 **Gaps.** No upcoming African event with a confirmed date and an organiser page was found (CRIMSA 2027 is announced without dates; the ISS Evidence-Based Policing South Africa conference was in October 2026). Left out because dates were not confirmed or the event was cancelled: CRIMSA 2027, Pacific LEPH 2027, ANZSOC 2027 (Samoa), CRAVIIC 2027 (organiser page shows no dates), the Leiden "Policing and the Rule of Law" conference (cancelled), IACA 2027, the Moldovan Police Academy conference (only a third-party notice found), and the HMICFRS Research Conference 2027 (19 January 2027; announced only on HMICFRS social media and a listings site, with no page on the inspectorate's own website).
+
+## Channels and audio (23 December 2026)
+
+**What it is.** Channels are treated like sources. Each video or podcast episode has its own page with a player, our own summary, topics, people, date, length, language and any catalogue research it discusses. They appear in the main search beside research, but are counted separately from studies and are not used by the research assistant.
+
+**Tables.** Candidates sit in `staging.candidate_channels` and `staging.candidate_episodes`. Only rows with `verifier_status='passed'`, `review_status='approved'` and no injection flag are published, by `select staging.media_publish()`. It is safe to run again: it publishes new and edited rows and records any refusal in `publish_error`. Take a snapshot first (see `database-safety-and-backups.md`).
+
+**Taking something down.** Set `status` to `hidden` on the row in `public.media_channels` or `public.media_episodes`. Publishing again does not bring it back.
+
+**Players.** YouTube (privacy-enhanced address), Vimeo, Spotify, Apple Podcasts, the podcast's own audio file, or a link only. Nothing loads from these services until a visitor presses play. Preview pictures come through our own Worker (`/media/…`, 1 MB limit). The cookies notice describes this.
+
+**Nightly podcast check.** The edge function `podcast-feeds` (verify_jwt off; checks the shared `openalex_cron_token`) reads the feed of each published podcast and stages episodes from the last 60 days as `unchecked`, with `check_note='nightly podcast check'`. They still need a summary and verification before `media_publish()` will take them. The last result is in `staging.insights_state`, key `podcast_feeds`.
+
+```sql
+select cron.schedule('podcast-feeds-nightly','10 2 * * *',$$
+ select net.http_post(url:='https://hvwmystbqlocjixvwgfl.supabase.co/functions/v1/podcast-feeds',
+  headers:=jsonb_build_object('Content-Type','application/json','x-cron-token',(select decrypted_secret from vault.decrypted_secrets where name='openalex_cron_token')),
+  body:='{}'::jsonb, timeout_milliseconds:=120000) $$);
+```
+
+YouTube is not covered: its robots.txt disallows the channel feeds, so new videos need the YouTube Data API and a key.
