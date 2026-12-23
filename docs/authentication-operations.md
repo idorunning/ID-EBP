@@ -77,3 +77,11 @@ References checked on 17 October 2026:
 These tests mock Supabase Auth. They demonstrate application isolation and policy behaviour; they are not measurements of live capacity, provider token rotation or email delivery. Before a large event, verify the live Auth forwarding setting and mail quota, then run a bounded staging exercise with dedicated test users.
 
 Upstream account responses are limited to 4 MiB. Invalid successful JSON is treated as an incomplete response, not a confirmed success. A lost response after a committed remote write can still leave its outcome uncertain; check the latest status before resubmitting. Temporary refresh failures preserve the session cookie, while explicitly rejected credentials clear it.
+
+## Password changes and administrator invitations
+
+A password change is recorded before and after the sign-in service saves it. If the second record fails, the password has still changed: the member is told so, and the next session check completes the record. Only a digest of the sign-in service's salted hash is stored in `private.password_change_attempts`, never a password.
+
+Administrator invitations expire after seven days. An administrator can see and cancel pending ones under Members & decisions. An invitation stops working if the administrator who sent it loses that role or is suspended. An invitation with no recorded sender works only while the site has no active administrator.
+
+Release order: apply the migration, deploy the `directory-api` Edge Function straight afterwards, then release the website. The older function cannot confirm a password change against the new database rules.
