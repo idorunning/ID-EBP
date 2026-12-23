@@ -37,7 +37,7 @@ Run in the Supabase SQL editor:
 
 ```sql
 -- Model, for example a cheaper one
-update assistant.settings set model = 'claude-sonnet-5-5', updated_at = now();
+update assistant.settings set model = 'claude-sonnet-5-6', updated_at = now();
 
 -- Effort per stage: low, medium, high, xhigh or max
 update assistant.settings
@@ -50,7 +50,7 @@ update assistant.settings set daily_cap_usd = 10, monthly_cap_usd = 40, updated_
 update assistant.settings set enabled = false, updated_at = now();
 ```
 
-If the model is changed, update `prices` to match its per-million-token prices so that the caps stay accurate.
+If the model is changed, update `prices` to match its per-million-token prices so that the caps stay accurate. Since 23 December 2026 the assistant runs on Claude Opus 5.6 (`claude-opus-5-6`): input $4, output $20, cache write $5 and cache read $0.20 per million tokens, the same as Opus 5.5. Opus 5.6 can stop a reply with `schema_enforcement_failed`; the function retries that stage.
 
 ## Spending
 
