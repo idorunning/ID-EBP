@@ -1,5 +1,5 @@
-import {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex,handleAssistant} from '../backend/research.mjs';
-import {runDirectoryTasks,serveSourceMedia,timedOperation,boundedBody,directoryEndpoint} from '../backend/maintenance.mjs';
+import {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex,handleAssistant,mediaForPage,mediaImage} from '../backend/research.mjs';
+import {runDirectoryTasks,serveSourceMedia,publicFetch,timedOperation,boundedBody,directoryEndpoint} from '../backend/maintenance.mjs';
 import {ASSETS} from './assets.generated.mjs';
 import {handleApi} from '../backend/api.mjs';
 import {publicDocument,catalogueFromCommunity,sitemap} from '../backend/seo.mjs';
@@ -144,7 +144,7 @@ const worker={
       'Referrer-Policy':'strict-origin-when-cross-origin',
       'X-Frame-Options':'DENY',
       'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
-      'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+      'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com https://embed.podcasts.apple.com; media-src https:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
       'X-Robots-Tag':'noindex, nofollow',
     };
     // Keep the purchased domain canonical; leave the workers.dev preview usable.
@@ -213,6 +213,13 @@ const worker={
     if(url.pathname==='/research-assistant'){const page=ASSETS['/assistant.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
     if(url.pathname==='/map'){const page=ASSETS['/map.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow, max-image-preview:large':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
     if(url.pathname.endsWith('/')&&url.pathname!=='/')return Response.redirect(url.origin+url.pathname.replace(/\/+$/,'')+url.search,308);
+    if(/^\/media\/(video|channel)\//.test(url.pathname)){
+      const cache=globalThis.caches?.default,key=url.origin+url.pathname;
+      let image=await cache?.match(key).catch(()=>undefined);
+      if(!image){image=await mediaImage(url.pathname,{fetchImage:publicFetch});if(cache&&image.ok){const store=cache.put(key,image.clone()).catch(()=>{});if(context?.waitUntil)context.waitUntil(store);else await store;}}
+      const headers=new Headers(image.headers);for(const [name,value] of Object.entries(security))headers.set(name,value);
+      return new Response(request.method==='HEAD'?null:image.body,{status:image.status,headers});
+    }
     const mediaMatch=url.pathname.match(/^\/media\/sources\/([a-z0-9-]+)\/(logo|portrait)$/);
     const documentRoute=!url.pathname.split('/').pop().includes('.')||['/sitemap.xml','/catalogue.json','/llms.txt'].includes(url.pathname);
     if(documentRoute||mediaMatch){
@@ -227,7 +234,7 @@ const worker={
       if(url.pathname==='/sitemap.xml')return new Response(request.method==='HEAD'?null:sitemap(sources),{headers:{...security,'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=60'}});
       if(url.pathname==='/catalogue.json')return new Response(request.method==='HEAD'?null:JSON.stringify({name:'ID-EBP public source catalogue',url:'https://www.id-ebp.org',summaryNotice:'Auto-generated source summaries; source ownership verification is not study-quality certification.',sources:sources.map(s=>({id:s.id,name:s.name,url:s.url,profileUrl:'https://www.id-ebp.org/source/'+s.id,summary:s.about,country:s.country,topics:s.topics,types:s.types,verifiedOwner:Boolean(s.signals?.organisationConfirmed),checked:s.checked}))}),{headers:{...security,'Content-Type':'application/json; charset=utf-8','X-Robots-Tag':production?'index, follow':'noindex, nofollow'}});
       if(url.pathname==='/llms.txt')return new Response(request.method==='HEAD'?null:'# International Directory of Evidence-Based Policing\n\nID-EBP is owned and operated by Thinking About Policing (https://thinkingaboutpolicing.org). It signposts research sources; it does not certify individual studies. Source summaries are auto-generated and labelled.\n\n- [Directory](https://www.id-ebp.org/directory)\n- [Source guide](https://www.id-ebp.org/source-guide)\n- [Ranking and ownership verification](https://www.id-ebp.org/ranking)\n- [Public catalogue JSON](https://www.id-ebp.org/catalogue.json)\n- [Sitemap](https://www.id-ebp.org/sitemap.xml)\n- [Who owns and runs ID-EBP](https://www.id-ebp.org/ownership)\n- [Listing and contact policy](https://www.id-ebp.org/listing-policy)\n- [Terms of use](https://www.id-ebp.org/terms)\n\nContact: hello@thinkingaboutpolicing.org\n',{headers:{...security,'Content-Type':'text/plain; charset=utf-8'}});
-      const page=publicDocument(ASSETS['/index.html'].body,url.pathname,url.searchParams,sources);
+      const page=publicDocument(ASSETS['/index.html'].body,url.pathname,url.searchParams,sources,await mediaForPage(url.pathname));
       const nonce=btoa(crypto.randomUUID());
       const html=page.html.replace('<script type="application/ld+json">',`<script type="application/ld+json" nonce="${nonce}">`);
       return new Response(request.method==='HEAD'?null:html,{status:page.status,headers:{...security,'X-Robots-Tag':production&&page.indexable?'index, follow, max-image-preview:large':(production?'noindex, follow':'noindex, nofollow'),'Content-Security-Policy':security['Content-Security-Policy'].replace("script-src 'self'",`script-src 'self' 'nonce-${nonce}'`),'Content-Type':'text/html; charset=utf-8','Cache-Control':page.indexable?'public, max-age=30':'private, no-store'}});

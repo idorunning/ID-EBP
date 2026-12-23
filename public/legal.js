@@ -6,6 +6,7 @@ import {TAP} from './tap.js';
 export const SUPPORT_URL='https://buymeacoffee.com/thinkingaboutpolicing';
 export const LEGAL_EFFECTIVE='16 November 2026';
 export const LEGAL_HISTORY=[
+ {version:'1.4',date:'23 December 2026',note:'Cookies notice: added how videos and podcasts played on the site work, and that nothing is requested from their hosts until you press play.'},
  {version:'1.3',date:'7 December 2026',note:'Privacy notice and listing and contact policy: how to delete your account and data, how to have research or a source removed, and a single invitation email with no mailing list.'},
  {version:'1.2',date:'7 December 2026',note:'Privacy notice: added how volunteers’ information is collected, used and kept.'},
  {version:'1.1',date:'16 November 2026',note:'Privacy notice: added the controller\u2019s ICO registration number.'},
@@ -95,7 +96,7 @@ export const LEGAL_DOCS={
   ]
  },
  '/cookies':{
-  nav:'Cookies',eyebrow:'Legal and policies',title:'Cookies and browser storage',version:'1.0',
+  nav:'Cookies',eyebrow:'Legal and policies',title:'Cookies and browser storage',version:'1.1',effective:'23 December 2026',
   summary:'ID-EBP uses only the cookies and browser storage needed for the website to work. There are no advertising or tracking cookies, so we do not ask for cookie consent.',
   sections:[
    ['Cookies',`<p>These cookies are only set when you sign in, register or claim a source. They are strictly necessary for those features, are sent only to id-ebp.org, and cannot be read by scripts on the page.</p>`+table(['Name','Purpose','Lasts'],[
@@ -110,6 +111,7 @@ export const LEGAL_DOCS={
     ['idebp-login-draft, idebp-claim:*','Form drafts, so switching apps does not lose your entries. Verification codes are never stored','Until you close the tab']
    ])+`<p>You can remove saved sources and preferences from this device using the button below, or through your browser settings.</p><p><button class="button button-outline" id="clear-data">Clear this device’s saved sources and preferences</button></p>`],
    ['Analytics',`<p>We use Cloudflare Web Analytics to count page views and measure loading speed. It does not set cookies, does not use browser storage and does not identify you or follow you across other websites.</p>`],
+   ['Videos and podcasts',`<p>Videos and podcast episodes in Channels and audio stay with their owners. Opening a page does not contact the video or podcast host: the preview pictures come through our own website. When you press play, your browser connects to that host (for example YouTube, in its privacy-enhanced mode, Vimeo, Spotify, Apple or the podcast’s own host), which receives your IP address and may set its own cookies or use browser storage under its own policy.</p>`],
    ['Third-party websites',`<p>Links to source websites, social media and Buy Me a Coffee take you to other websites, which set their own cookies under their own policies.</p>`]
   ]
  },
