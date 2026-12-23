@@ -4,6 +4,7 @@
 // public functions); the page shell renders at once and the lists fill in.
 import {countryFlagEmoji} from './initial-profile.js';
 import {eventsPage,bindEvents} from './events.js';
+import {mediaPage,bindMedia,bindSourceMedia,mediaRoute} from './media.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMAIL='hello@thinkingaboutpolicing.org';
@@ -28,10 +29,11 @@ export const SECTIONS=[
  {path:'/news',title:'This week in EBP',eyebrow:'In the news',intro:'News and magazine stories from around the world that report a specific study, trial or evaluation.',icon:'globe'},
  {path:'/trials',title:'Trials in progress',eyebrow:'Coming soon',intro:'Registered policing trials and studies that have not reported yet, so you can see what is coming and avoid running the same study twice.',icon:'replay'},
  {path:'/events',title:'Events',eyebrow:'Calendar',intro:'Conferences, seminars, webinars, workshops and calls for papers on evidence-based policing and police research around the world.',icon:'list'},
+ {path:'/channels',title:'Channels and audio',eyebrow:'Watch and listen',intro:'Videos and podcasts about policing research that you can play here, and the channels, blogs and newsletters behind them.',icon:'play'},
  {path:'/countries',title:'Countries',eyebrow:'Around the world',intro:'Every country’s sources, research, events and trials, and the countries where we are still looking.',icon:'globe'}
 ];
 export const EXPLORE_PATHS=new Set(['/explore',...SECTIONS.map(s=>s.path)]);
-export const isExplorePath=path=>EXPLORE_PATHS.has(path)||/^\/countries\/[a-z]{2}$/.test(path);
+export const isExplorePath=path=>EXPLORE_PATHS.has(path)||Boolean(mediaRoute(path))||/^\/countries\/[a-z]{2}$/.test(path);
 
 const cache=new Map();
 async function load(endpoint){
@@ -86,6 +88,7 @@ export function explorePage(path,params,ctx){
  if(path==='/explore')return exploreHub(ctx);
  if(path==='/countries')return countriesPage(ctx);
  if(path.startsWith('/countries/'))return countryPage(path.slice(11).toUpperCase(),ctx);
+ if(mediaRoute(path))return mediaPage(SECTIONS.find(s=>s.path==='/channels'),path,params);
  const section=SECTIONS.find(s=>s.path===path);
  if(!section)return null;
  if(path==='/in-practice'){
@@ -217,6 +220,7 @@ function countryDetail(d){
 // ---------------------------------------------------------------------------
 
 export function bindExplore(path,params,ctx){
+ if(path.startsWith('/source/'))void bindSourceMedia(load);
  if(!isExplorePath(path))return;
  const fill=async(name,endpoint,renderer)=>{
   const el=document.querySelector(`[data-explore="${name}"]`);if(!el)return;
@@ -246,6 +250,7 @@ export function bindExplore(path,params,ctx){
  if(path==='/news')void fill('news','news',newsList);
  if(path==='/trials')void fill('trials','trials',trialsList);
  if(path==='/events')bindEvents(params);
+ if(mediaRoute(path))bindMedia(SECTIONS.find(s=>s.path==='/channels'),path,params,load);
  if(path==='/countries')void fill('countries','countries',d=>countriesList(d,ctx));
  if(path.startsWith('/countries/')){
   const code=path.slice(11).toUpperCase();

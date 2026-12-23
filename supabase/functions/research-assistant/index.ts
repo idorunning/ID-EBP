@@ -13,7 +13,7 @@ const db = createDb(sql);
 let client: Anthropic | null = null;
 
 // Server-side refusal fallback is available on the current Opus, Sonnet and Fable models.
-const FALLBACK_MODELS = /^claude-(opus-5-5|opus-5|sonnet-5-5|fable-5)/;
+const FALLBACK_MODELS = /^claude-(opus-5-6|opus-5-5|opus-5|sonnet-5-6|sonnet-5-5|fable-5)/;
 
 async function callModel({model, effort, system, content, schema, maxTokens}: {model: string; effort: string; system: string; content: unknown; schema: unknown; maxTokens: number}) {
   if (!client) {
@@ -42,6 +42,8 @@ async function callModel({model, effort, system, content, schema, maxTokens}: {m
   }
   if (message.stop_reason === 'refusal') throw new StageError('Model declined', {retryable: false, userMessage: 'The research assistant could not answer this question. Please rephrase it as a policing or community safety problem.'});
   if (message.stop_reason === 'max_tokens') throw new StageError('Output limit reached', {retryable: true});
+  // Opus 5.6 reports a reply that could not be fitted to the JSON schema with its own stop reason.
+  if (message.stop_reason === 'schema_enforcement_failed') throw new StageError('Schema enforcement failed', {retryable: true});
   const text = message.content.filter((b: {type: string}) => b.type === 'text').map((b: {text: string}) => b.text).join('');
   let parsed;
   try { parsed = JSON.parse(text); } catch { throw new StageError('Invalid JSON from model', {retryable: true}); }

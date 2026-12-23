@@ -1,4 +1,5 @@
 import {catalogueTotal,applyLiveStats} from './live-stats.js';
+import {searchMediaSection,rememberEpisodes,bindPlayers} from './media.js';
 import {topicSuggestions,planSearch,normaliseSearch} from './search-topics.js';
 
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -39,7 +40,7 @@ export function researchForm(query='',home=false,params=new URLSearchParams(),so
 export function researchPage(params,sources=[]){return `<section class="container research-head search-hero" id="search-hero"><p class="eyebrow">Search ID-EBP</p><h1>Find policing research</h1><p class="research-intro">Type a topic, such as robbery, and press the magnifying glass. You can then ask the research assistant to explore it further.</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
  ${searchLanding()}
  <section class="container research-layout" id="search-results"><div><div id="search-assistant" class="search-assistant-host"></div><div class="research-toolbar"><p id="research-count" role="status">Preparing your search…</p></div>
- <section id="search-source-results" class="search-source-results" aria-label="Source results"></section><section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>Research</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
+ <section id="search-source-results" class="search-source-results" aria-label="Source results"></section><section id="search-media-results" class="search-media-results" aria-label="Videos and podcasts" hidden></section><section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>Research</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
  <aside class="research-aside"><div id="research-related-topics"></div><details><summary>About these results</summary><p><strong>Research</strong> includes studies, evidence reviews, practical resources and collection pages. <strong>Sources</strong> are organisations, publications and people that share them.</p><p>Search matches indicate relevance, not research quality. Independent appraisal and some publication, tagging and full-text checks are still pending.</p><p>Search topics may be identified automatically from the available catalogue text. Access information describes what was recorded during cataloguing; check the original website for current availability.</p><p>Related results use the meaning of available titles and descriptions. Records with limited descriptions may be harder to find.</p></details><a class="text-link" href="/directory">Browse all sources →</a></aside></section>`;}
 
 // The search page opens on a short list of areas to click into, not the whole catalogue.
@@ -61,6 +62,7 @@ const OTHER_WAYS=[
  ['/research-assistant','Research assistant','Describe a problem in your own words'],
  ['/directory','Research sources','Organisations, publishers and writers'],
  ['/map','Research map','Research by country'],
+ ['/channels','Channels and audio','Videos and podcasts you can play here'],
  ['/explore','Explore','Research in practice, news, trials and events']
 ];
 export function searchLanding(){return `<section class="search-landing" id="search-landing" aria-labelledby="search-areas-title"><div class="container"><h2 id="search-areas-title">Start with an area of interest</h2><p class="search-landing-intro">Choose an area to see its research, or type your own topic above.</p><ul class="search-areas">${SEARCH_AREAS.map(([label,hint])=>`<li><button type="button" class="search-area" data-topic-query="${escape(label)}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></button></li>`).join('')}</ul><h2 class="search-other-title">Other ways in</h2><ul class="search-other">${OTHER_WAYS.map(([path,label,hint])=>`<li><a href="${path}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></a></li>`).join('')}</ul></div></section>`;}
@@ -74,7 +76,27 @@ export function assistantPanel(topic){
 }
 
 function usefulSummary(text){return text&&!/Stage \d+ inventory record|Item.level review has not yet been performed|Login or Register for Access|Hit enter to search or ESC to close|^Publisher-listed resource\. Metadata recorded for discovery; independent evidence appraisal pending\.$|^Public repository metadata entry\. Eligibility and the underlying publication have not been verified\.$|^Resource identified in the official source listing\. Content and evidence have not yet been independently appraised\.$/i.test(text.trim());}
-export function researchCard(r,sourceIds){return `<article class="research-result"><p class="research-origin"><span class="result-kind-badge result-kind-badge--research">Research</span> ${escape(r.source)} <span>· ${escape(r.kind||'Resource')}</span></p><h2><a href="${href(r.url)}" target="_blank" rel="noopener noreferrer">${escape(r.title)} <span aria-hidden="true">↗</span></a></h2>${r.authors||r.publication?`<p class="research-byline">${escape(r.authors||'Author not yet recorded')}${r.publication?' · '+escape(r.publication):''}</p>`:''}${usefulSummary(r.summary)?`<p class="research-summary">${escape(r.summary)}</p>`:''}${r.match_type==='meaning'?'<p class="research-match-note">Related by meaning</p>':r.match_type==='similar-wording'?'<p class="research-match-note">Similar wording</p>':''}<div class="research-chips">${(r.tags||[]).slice(0,5).map(t=>`<button type="button" data-result-tag="${escape(t)}">${escape(t)}</button>`).join('')}</div><details><summary>Access and catalogue details</summary><p>${escape(r.access||'Full-text access not yet checked.')}</p><p>${escape(r.status)}</p>${r.search_topics?.length?`<p>Search topics identified from this record: ${escape(r.search_topics.join(', '))}.</p>`:''}<p>Record: ${escape(r.id)}${r.checked?' · Checked '+escape(r.checked):''}</p>${sourceIds.has(r.source_slug)?`<a href="/source/${encodeURIComponent(r.source_slug)}">View source profile →</a>`:''}</details></article>`;}
+export function languageName(code){if(!code||!/^[a-z]{2,3}$/.test(code)||code==='en')return '';try{return new Intl.DisplayNames(['en'],{type:'language'}).of(code)||code;}catch{return code;}}
+const uiLanguage=()=>{const value=(globalThis.document?.documentElement?.lang||'en').slice(0,2).toLowerCase();return ['en','fr','es'].includes(value)?value:'en';};
+// The heading in the visitor's site language: the original when it is already in that language, otherwise a
+// meaning-led translation (French and Spanish fall back to the English title).
+export function displayTitle(r,ui=uiLanguage()){
+ const original=String(r.title??'');
+ if(r.language&&r.language===ui)return original;
+ const other=r.title_translations&&typeof r.title_translations==='object'?r.title_translations[ui]:'';
+ const candidate=ui==='en'?r.title_en:(typeof other==='string'&&other.trim()?other:r.title_en);
+ return typeof candidate==='string'&&candidate.trim()?candidate:original;
+}
+const translatedTitle=(r,ui=uiLanguage())=>displayTitle(r,ui)!==String(r.title??'');
+// The translated title is the heading; the publisher's original appears on hover or keyboard focus and stays in the catalogue details.
+export function researchTitle(r,ui=uiLanguage()){
+ const link=title=>`<a href="${href(r.url)}" target="_blank" rel="noopener noreferrer"${title}>`;
+ if(!translatedTitle(r,ui))return `<h2>${link('')}${escape(r.title)} <span aria-hidden="true">↗</span></a></h2>`;
+ const id='original-title-'+String(r.id??'').replace(/[^A-Za-z0-9_-]/g,'-').slice(0,80);
+ const name=languageName(r.language),shown=displayTitle(r,ui);
+ return `<h2 class="research-title-translated" lang="${shown===r.title_en?'en-GB':ui}">${link(` aria-describedby="${escape(id)}"`)}${escape(shown)} <span aria-hidden="true">↗</span></a><span class="research-original-title" id="${escape(id)}" role="tooltip"><span class="research-original-label">Original title${name?` (${escape(name)})`:''}:</span> <span lang="${escape(r.language||'')}">${escape(r.title)}</span></span></h2>`;
+}
+export function researchCard(r,sourceIds){return `<article class="research-result"><p class="research-origin"><span class="result-kind-badge result-kind-badge--research">Research</span> ${escape(r.source)} <span>· ${escape(r.kind||'Resource')}</span>${languageName(r.language)?` <span>· ${escape(languageName(r.language))}</span>`:''}</p>${researchTitle(r)}${r.authors||r.publication?`<p class="research-byline">${escape(r.authors||'Author not yet recorded')}${r.publication?' · '+escape(r.publication):''}</p>`:''}${usefulSummary(r.summary)?`<p class="research-summary">${escape(r.summary)}</p>`:''}${r.match_type==='meaning'?'<p class="research-match-note">Related by meaning</p>':r.match_type==='similar-wording'?'<p class="research-match-note">Similar wording</p>':''}<div class="research-chips">${(r.tags||[]).slice(0,5).map(t=>`<button type="button" data-result-tag="${escape(t)}">${escape(t)}</button>`).join('')}</div><details><summary>Access and catalogue details</summary><p>${escape(r.access||'Full-text access not yet checked.')}</p><p>${escape(r.status)}</p>${r.search_topics?.length?`<p>Search topics identified from this record: ${escape(r.search_topics.join(', '))}.</p>`:''}${translatedTitle(r)?`<p lang="${escape(r.language||'')}">Original title${languageName(r.language)?` (${escape(languageName(r.language))})`:''}: ${escape(r.title)}</p><p>${r.title_en_source==='publisher'?'English title supplied by the publisher; other languages translated by AI.':'Title translated by AI for meaning and checked automatically. Open the original for the exact wording.'}</p>`:''}<p>Record: ${escape(r.id)}${r.checked?' · Checked '+escape(r.checked):''}</p>${sourceIds.has(r.source_slug)?`<a href="/source/${encodeURIComponent(r.source_slug)}">View source profile →</a>`:''}</details></article>`;}
 export function sourceSearchCard(source){return `<article class="research-result source-search-result"><p class="research-origin"><span class="result-kind-badge result-kind-badge--source">Source</span> ${escape(source.country)} <span>· ${escape((source.types||[]).join(', '))}</span></p><h2><a href="/source/${encodeURIComponent(source.id)}">${escape(source.name)} <span aria-hidden="true">→</span></a></h2>${source.about?`<p class="research-summary">${escape(source.about)}</p>`:''}<p class="research-byline">${escape(source.owner||'')}${source.languages?.length?' · '+escape(source.languages.join(', ')):''}</p></article>`;}
 export function interpretationHtml(data,query){
  const i=data.interpretation;if(!i||!query)return '';
@@ -182,6 +204,18 @@ export function bindResearch({params,sources=[],searchSources}){
    (shown.length?shown.map(sourceSearchCard).join(''):'<div class="empty-state"><h3>No matching sources</h3><p>Try a broader topic or remove a source filter.</p></div>')+
    (collection==='both'&&matches.length>3?`<button type="button" class="text-link search-view-sources" data-show-sources>View all ${fmt(matches.length)} sources →</button>`:'');
  }
+ // Videos and podcasts sit beside research, never inside its results or counts.
+ async function showMedia(runId){
+  const host=document.getElementById('search-media-results');if(!host)return;host.hidden=true;host.innerHTML='';
+  const f=filterValues(),q=[input.value.trim(),...tags].filter(Boolean).join(' ');
+  if(scope()!=='both'||page>1||!q||f.source||f.yearFrom||f.yearTo)return;
+  try{
+   const response=await fetch('/api/explore/media?'+new URLSearchParams({q:q.slice(0,200),size:'3',...(exact.checked?{exact:'1'}:{})}),{signal:controller.signal});if(!response.ok)return;
+   const data=await response.json();if(disposed||runId!==sequence)return;
+   const html=searchMediaSection(data,q);if(!html)return;
+   rememberEpisodes(data.items);bindPlayers();host.innerHTML=html;host.hidden=false;
+  }catch{/* Research and source results stand on their own. */}
+ }
  async function run({push=false}={}){
   if(home)return;updateScope();if(!validateYears())return;
   const runId=++sequence;controller?.abort();clearTimeout(requestTimer);clearTimeout(slowTimer);controller=new AbortController();
@@ -202,6 +236,7 @@ export function bindResearch({params,sources=[],searchSources}){
    if(page>1)requestParams.set('page',String(page));else requestParams.delete('page');
    setUrl(false,requestParams);results.setAttribute('aria-busy','false');count.textContent=`${fmt(matched.length)} ${matched.length===1?'source':'sources'} found`;pagination(matched.length,'sources');return;
   }
+  void showMedia(runId);
   results.setAttribute('aria-busy','true');results.innerHTML='<div class="research-loading" role="status">Searching the research catalogue…</div>';
   count.textContent=collection==='both'?`${fmt(matched.length)} sources · searching research…`:'Searching research…';recordCount.textContent='';
   let timedOut=false;

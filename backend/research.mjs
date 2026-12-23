@@ -82,6 +82,7 @@ export async function authorisedResearchIndex(request,env){
 }
 // Explore pages: read-only public functions, one per page. Inputs are validated here
 // and again by the database functions.
+const CHANNEL_SLUG=/^[a-z0-9]+(-[a-z0-9]+)*$/;
 const EXPLORE={
  practice:p=>({rpc:'explore_practice',body:{p_stage:['field-tested','adopted','scaled','policy'].includes(p.get('stage'))?p.get('stage'):'',p_country:/^[A-Za-z]{2}$/.test(p.get('country')||'')?p.get('country').toUpperCase():''}}),
  discussed:()=>({rpc:'explore_discussed',body:{p_limit:40}}),
@@ -91,6 +92,12 @@ const EXPLORE={
  events:()=>({rpc:'explore_events',body:{}}),
  calendar:p=>({rpc:'explore_events_calendar',body:{p_scope:p.get('scope')==='past'?'past':'upcoming'}}),
  'event.ics':p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_events_calendar',body:{p_scope:'upcoming',p_id:Number(p.get('id'))},ics:true}:null,
+ // Channels and audio. The search planner adds the site's own topic labels, so "DV" finds domestic abuse.
+ media:p=>{const q=(p.get('q')||'').slice(0,200),plan=planSearch(q,{exact:p.get('exact')==='1'}),text=k=>(p.get(k)||'').slice(0,80);
+  return {rpc:'explore_media',body:{p_q:plan.corrected||q,p_topics:plan.exact?[]:plan.topics.map(t=>t.label),p_kind:['video','audio'].includes(p.get('kind'))?p.get('kind'):'',p_topic:text('topic'),
+   p_language:/^[a-z]{2,3}$/.test(p.get('language')||'')?p.get('language'):'',p_channel:CHANNEL_SLUG.test(text('channel'))?text('channel'):'',p_page:Math.max(1,Math.min(1000,parseInt(p.get('page'),10)||1)),p_size:Math.max(1,Math.min(48,parseInt(p.get('size'),10)||24))}};},
+ channels:p=>{const slug=(p.get('slug')||'').slice(0,80);return slug&&!CHANNEL_SLUG.test(slug)?null:{rpc:'explore_media_channels',body:{p_slug:slug}};},
+ episode:p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_media_episode',body:{p_id:Number(p.get('id'))}}:null,
  countries:()=>({rpc:'explore_countries',body:{}}),
  country:p=>/^[A-Za-z]{2}$/.test(p.get('code')||'')?{rpc:'explore_country',body:{p_code:p.get('code').toUpperCase()}}:null
 };
@@ -180,4 +187,35 @@ export async function handleAssistant(request,security={},env={},{session}={}){
   if(route==='status'&&reply.ok)data={...data,signedIn:Boolean(member.id),humanCheck:{required:env.AUTH_HUMAN_CHECK_REQUIRED==='true',sitekey:env.TURNSTILE_SITE_KEY||null}};
   return new Response(JSON.stringify(data),{status:reply.status,headers});
  }catch{return fail(503,'unavailable','The research assistant is temporarily unavailable. Please try again.');}
+}
+
+// Channels and audio pages are server-rendered from the same public functions.
+// undefined means the lookup failed; null means there is no such channel or episode.
+export async function mediaForPage(path){
+ const m=/^\/channels(?:\/([a-z0-9-]{2,80})(?:\/([1-9][0-9]{0,11}))?)?$/.exec(path);if(!m)return undefined;
+ const read=async(rpc,body)=>{const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6000)});if(!reply.ok)throw Error('Unavailable');return reply.json();};
+ try{
+  if(m[2]){const episode=await read('explore_media_episode',{p_id:Number(m[2])});return episode?.channel?.slug===m[1]?{episode}:null;}
+  const channels=(await read('explore_media_channels',{p_slug:m[1]||''})).items||[];
+  if(!m[1])return {channels};
+  if(!channels.length)return null;
+  return {channel:channels[0],episodes:(await read('explore_media',{p_channel:m[1]})).items||[]};
+ }catch{return undefined;}
+}
+// Pictures for the play tiles come through this Worker, so opening a page sends
+// nothing about the visitor to YouTube or a podcast host. Only published items resolve.
+export async function mediaImage(path,{fetchImage}){
+ const video=/^\/media\/video\/([A-Za-z0-9_-]{11})\.jpg$/.exec(path),channel=/^\/media\/channel\/([a-z0-9-]{2,80})$/.exec(path);
+ const missing=()=>new Response('Image not found',{status:404,headers:{'Cache-Control':'public, max-age=3600'}});
+ if(!video&&!channel)return missing();
+ try{
+  let url;
+  const row=async query=>{const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/'+query,{headers:{apikey:RESEARCH_KEY},signal:AbortSignal.timeout(6000)});if(!reply.ok)throw Error('Unavailable');return (await reply.json())[0];};
+  if(video)url=await row('media_episodes?select=id&limit=1&player=eq.youtube&player_id=eq.'+video[1])?`https://i.ytimg.com/vi/${video[1]}/hqdefault.jpg`:'';
+  else url=(await row('media_channels?select=artwork_url&limit=1&slug=eq.'+channel[1]))?.artwork_url;
+  if(!url)return missing();
+  const {response,bytes}=await fetchImage(url,{maxBytes:1048576}),type=response.headers.get('Content-Type')?.split(';')[0].toLowerCase();
+  if(!response.ok||!['image/png','image/jpeg','image/webp'].includes(type))return missing();
+  return new Response(bytes,{headers:{'Content-Type':type,'Cache-Control':'public, max-age=86400'}});
+ }catch{return new Response('Image unavailable',{status:404,headers:{'Cache-Control':'no-store'}});}
 }

@@ -1,6 +1,7 @@
 // Public, server-rendered directory pages. The browser enhances the same content.
 import {BLOG_POSTS,blogPostFor} from '../public/editorial.js';
 import {SECTIONS,ISO_CODES} from '../public/explore.js';
+import {mediaRoute} from '../public/media.js';
 const ORIGIN='https://www.id-ebp.org';
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const serialise=value=>JSON.stringify(value).replaceAll('<','\\u003c');
@@ -19,7 +20,7 @@ export function catalogueFromCommunity(seed,community){
  return Object.entries(community.sources||{}).map(([slug,summary])=>{const base=seedBySlug.get(slug)||{},p=summary.profile||{};return {...base,...Object.fromEntries(Object.entries(p.publicDetails||{}).filter(([key])=>['contactName','contactEmail','contactPage','social','summaryGenerated'].includes(key))),id:slug,name:p.name||base.name,about:p.about||base.about,url:p.url||base.url,owner:p.publisher||base.owner,types:p.types||base.types||[],content:p.contentTypes||base.content||[],topics:p.topics||base.topics||[],country:countryName(p.country,countries[p.country]||base.country),countryCode:p.country||base.countryCode,checked:p.checked||base.checked,signals:{organisationConfirmed:summary.organisationConfirmed,domainConfirmed:summary.domainConfirmed},ratingCount:summary.ratingCount,ratingAverage:summary.ratingAverage};});
 }
 function seoCard(source){return `<article class="source-row"><div class="source-body"><h2><a href="/source/${escapeHtml(source.id)}">${escapeHtml(source.name)}</a></h2><p>${escapeHtml(source.about)}</p><p class="small muted">${source.summaryGenerated===false?'Reviewed source summary':'Auto-generated source summary'} · ${escapeHtml(source.country)}${source.signals?.organisationConfirmed?' · Verified source owner':''}</p><p>${(source.topics||[]).map(escapeHtml).join(' · ')}</p></div></article>`;}
-function pageInfo(path,sources,params){
+function pageInfo(path,sources,params,media){
  let title='Evidence-based policing sources, research & resources | ID-EBP',description='Find evidence-based policing sources worldwide: universities, researchers, EBP societies, evidence reviews and practical resources.',heading='Evidence-based policing sources from around the world',content='',status=200,indexable=true;
  const source=path.startsWith('/source/')?sources.find(s=>s.id===path.slice(8)):null;
  let selected=sources;
@@ -37,12 +38,19 @@ function pageInfo(path,sources,params){
   if([...params.keys()].length)indexable=false;
   if((path.startsWith('/countries/')||path.startsWith('/topics/'))&&selected.length<MIN_HUB_SOURCES)indexable=false;
   content=`<p class="body-large">${escapeHtml(description)}</p><p>${selected.length} listed sources.</p><nav class="tags" aria-label="Source categories">${Object.entries(CATEGORIES).map(([slug,c])=>`<a class="tag" href="/sources/${slug}">${escapeHtml(c.name)}</a>`).join('')}</nav>${selected.map(seoCard).join('')}`;
+ }else if(mediaRoute(path)&&path!=='/channels'){
+  const name=media?.episode?.title||media?.channel?.name;selected=[];
+  if(media===null)return {status:404,indexable:false,title:'Not found | ID-EBP',heading:'This is no longer listed',description:'This channel or episode is not listed.',content:'<p><a href="/channels">Channels and audio</a></p>'};
+  heading=name||'Channels and audio';title=heading+' | ID-EBP';
+  if(media?.episode){const e=media.episode;description=e.summary||`${e.kind==='video'?'A video':'A podcast episode'} from ${e.channel.name}.`;indexable=Boolean(e.summary)&&params.size===0;content=`<p class="body-large">${escapeHtml(description)}</p><p>${escapeHtml([e.channel.name,e.publishedOn,...(e.people||[])].filter(Boolean).join(' · '))}</p><p><a href="${escapeHtml(e.url)}" rel="noopener noreferrer">Open the original</a> · <a href="/channels/${escapeHtml(e.channel.slug)}">${escapeHtml(e.channel.name)}</a></p>`;}
+  else if(media?.channel){const c=media.channel;description=c.about;indexable=params.size===0;content=`<p class="body-large">${escapeHtml(c.about)}</p><p><a href="${escapeHtml(c.url)}" rel="noopener noreferrer">${escapeHtml(c.owner)}</a></p>${(media.episodes||[]).map(e=>`<p><a href="/channels/${escapeHtml(c.slug)}/${escapeHtml(e.id)}">${escapeHtml(e.title)}</a></p>`).join('')}`;}
+  else {description='Videos and podcasts about policing research.';indexable=false;}
  }else if(path==='/explore'||SECTIONS.some(s=>s.path===path)){
   const section=SECTIONS.find(s=>s.path===path);
   heading=section?section.title:'Explore the directory';
   description=section?section.intro:'Research in practice, widely discussed research, practitioner-led research, news, trials in progress, events and country profiles.';
   title=heading+(section?': evidence-based policing':'')+' | ID-EBP';selected=[];indexable=params.size===0;
-  content=`<p class="body-large">${escapeHtml(description)}</p><nav class="tags" aria-label="Explore">${SECTIONS.map(s=>`<a class="tag" href="${s.path}">${escapeHtml(s.title)}</a>`).join('')}</nav>`;
+  content=`<p class="body-large">${escapeHtml(description)}</p><nav class="tags" aria-label="Explore">${SECTIONS.map(s=>`<a class="tag" href="${s.path}">${escapeHtml(s.title)}</a>`).join('')}</nav>`+(path==='/channels'?(media?.channels||[]).map(c=>`<p><a href="/channels/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a>: ${escapeHtml(c.about)}</p>`).join(''):'');
  }else if(path==='/research'){
  heading='Search policing research';title='Search policing research and resources | ID-EBP';description='Search the ID-EBP catalogue by topic, title, author or tag. Follow links to original research and resources.';indexable=params.size===0;selected=[];content='<p class="body-large">'+description+'</p><p>Public catalogue metadata. Access checks and independent evidence appraisal remain in progress.</p><p><a href="/directory">Browse research sources</a></p>';
  }else if(['/about','/source-guide','/ranking','/privacy','/ownership','/terms','/cookies','/listing-policy','/legal','/support'].includes(path)){
@@ -63,10 +71,11 @@ function pageInfo(path,sources,params){
  else {status=404;indexable=false;title='Page not found | ID-EBP';heading='Page not found';description='Page not found.';content='<a href="/directory">Browse the research directory</a>';}
  return {title,description,heading,content,status,indexable,source,selected};
 }
-export function publicDocument(template,path,params,sources){
- const page=pageInfo(path,sources,params),canonical=ORIGIN+path,brand='International Directory of Evidence-Based Policing';
+export function publicDocument(template,path,params,sources,media){
+ const page=pageInfo(path,sources,params,media),canonical=ORIGIN+path,brand='International Directory of Evidence-Based Policing';
  const graph=[{'@type':'Organization','@id':ORIGIN+'/#organisation',name:brand,alternateName:'ID-EBP',url:ORIGIN,logo:ORIGIN+'/assets/brand/id-ebp-approved.webp',email:'hello@thinkingaboutpolicing.org',parentOrganization:{'@type':'Organization','@id':'https://thinkingaboutpolicing.org/#organisation',name:'Thinking About Policing',url:'https://thinkingaboutpolicing.org'}},{'@type':'WebSite','@id':ORIGIN+'/#website',url:ORIGIN,name:brand,inLanguage:'en-GB',publisher:{'@id':ORIGIN+'/#organisation'}}];
  if(page.source){graph.push({'@type':'WebPage',url:canonical,name:page.source.name,description:page.source.about,isPartOf:{'@id':ORIGIN+'/#website'},mainEntity:{'@type':'CreativeWork',name:page.source.name,url:page.source.url,description:page.source.about,inLanguage:'en'},dateModified:page.source.checked||undefined});graph.push({'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Directory',item:ORIGIN+'/directory'},{'@type':'ListItem',position:2,name:page.source.name,item:canonical}]});}
+ else if(media?.episode&&page.indexable){const e=media.episode,base={name:e.title,description:page.description,url:canonical,inLanguage:e.language,...(e.duration?{duration:'PT'+e.duration+'S'}:{})};graph.push(e.player==='youtube'&&e.publishedOn?{'@type':'VideoObject',...base,uploadDate:e.publishedOn,thumbnailUrl:`https://i.ytimg.com/vi/${e.playerId}/hqdefault.jpg`,embedUrl:`https://www.youtube-nocookie.com/embed/${e.playerId}`}:{'@type':e.kind==='audio'?'PodcastEpisode':'CreativeWork',...base,...(e.publishedOn?{datePublished:e.publishedOn}:{})});}
  else if(page.indexable)graph.push({'@type':'CollectionPage',name:page.heading,url:canonical,isPartOf:{'@id':ORIGIN+'/#website'},mainEntity:{'@type':'ItemList',numberOfItems:(page.selected||[]).length,itemListElement:(page.selected||[]).map((s,index)=>({'@type':'ListItem',position:index+1,name:s.name,url:ORIGIN+'/source/'+s.id}))}});
  const metadata=`<link rel="canonical" href="${escapeHtml(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="ID-EBP"><meta property="og:title" content="${escapeHtml(page.title)}"><meta property="og:description" content="${escapeHtml(page.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${ORIGIN}/assets/brand/id-ebp-approved.webp"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${serialise({'@context':'https://schema.org','@graph':graph})}</script>`;
  // Function replacers: listing text may contain a dollar sign followed by &, ' or `,
