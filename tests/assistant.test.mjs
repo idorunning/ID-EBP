@@ -12,7 +12,7 @@ const row = (n, extra = {}) => ({id: 'rec-' + n, title: 'Study ' + n + ' of rura
 
 function fakeDb(settingsPatch = {}) {
   const jobs = new Map();
-  const settings = {enabled: true, model: 'claude-opus-5-5', effort: {plan: 'low', screen: 'low', landscape: 'medium', report: 'high'}, monthly_cap_usd: 40, daily_cap_usd: 10, reserve_usd: {search: 0.3, summary: 0.6, report: 2.5}, per_ip_daily: {search: 20, summary: 8, report: 3}, max_running: 3, prices: {input: 4, output: 20, cache_write: 5, cache_read: 0.4}, proxy_key_hash: null, ip_salt: 'salt', internal_token: 'i'.repeat(64), search_endpoint: 'https://www.id-ebp.org/api/research', ...settingsPatch};
+  const settings = {enabled: true, model: 'claude-opus-5-6', effort: {plan: 'low', screen: 'low', landscape: 'medium', report: 'high'}, monthly_cap_usd: 40, daily_cap_usd: 10, reserve_usd: {search: 0.3, summary: 0.6, report: 2.5}, per_ip_daily: {search: 20, summary: 8, report: 3}, max_running: 3, prices: {input: 4, output: 20, cache_write: 5, cache_read: 0.2}, proxy_key_hash: null, ip_salt: 'salt', internal_token: 'i'.repeat(64), search_endpoint: 'https://www.id-ebp.org/api/research', ...settingsPatch};
   return {
     jobs, config: settings,
     settings: async () => settings,
@@ -210,7 +210,7 @@ test('core helpers: merging, citations, costs and questions', () => {
   assert.equal(cleanCitations('Shown [R1, R5] and [R7].', known, removed), 'Shown [R1] and.');
   assert.deepEqual([...removed], ['R5', 'R7']);
   assert.deepEqual(citationsIn('a [R1; R2] b [R3]'), ['R1', 'R2', 'R3']);
-  assert.equal(costOf({input_tokens: 1e6, output_tokens: 1e6}, {input: 4, output: 20, cache_write: 5, cache_read: 0.4}), 24);
+  assert.equal(costOf({input_tokens: 1e6, output_tokens: 1e6}, {input: 4, output: 20, cache_write: 5, cache_read: 0.2}), 24);
   assert.equal(validQuestion('  hi  '), null);
   assert.equal(validQuestion('How   do we reduce\u0000 theft?'), 'How do we reduce theft?');
   const records = applyScreening([{id: 'a'}, {id: 'b'}], {selected: [{c: 'C2', relevance: 'direct', theme: 'T', design: 'Qualitative study', country: 'Spain', note: 'n'}]}, 5);
