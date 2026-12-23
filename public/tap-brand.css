@@ -170,3 +170,11 @@
 .support-why p{font-size:14px;line-height:1.65;margin:0}
 .support-other{padding-left:20px;margin-bottom:24px}.support-other li{margin-bottom:6px}
 @media(max-width:700px){.support-why{grid-template-columns:1fr}}
+
+/* Logo and account controls on one row, menu on the next. The full menu is wider than the
+   page container, so it cannot share the logo's row at any screen width. */
+@media(min-width:761px){
+  .header-inner{flex-wrap:wrap;gap:4px 18px;padding-top:8px;padding-bottom:8px}
+  .header-inner .main-nav{order:3;flex:0 0 100%;width:100%;margin:0;justify-content:center;flex-wrap:wrap;gap:0 22px}
+  .header-actions{margin-left:auto}
+}
