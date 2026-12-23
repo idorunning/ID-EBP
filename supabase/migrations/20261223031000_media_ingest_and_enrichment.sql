@@ -1,5 +1,5 @@
 -- Fetches podcast feeds and video lists into staging, then enriches episodes with the Batches API.
-create table staging.media_fetch (
+create table if not exists staging.media_fetch (
   id bigint generated always as identity primary key,
   channel_candidate_id bigint references staging.candidate_channels(id) on delete cascade,
   kind text not null check (kind in ('rss','youtube-export')),
@@ -11,14 +11,14 @@ create table staging.media_fetch (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create table staging.media_ai_batches (
+create table if not exists staging.media_ai_batches (
   id bigint generated always as identity primary key,
   submit_request bigint, batch_id text, status_request bigint, results_url text, results_request bigint,
   status text, counts jsonb, note text, n int,
   created_at timestamptz not null default now(), collected_at timestamptz
 );
 -- One row per candidate episode found, before it is judged relevant.
-create table staging.media_items (
+create table if not exists staging.media_items (
   id bigint generated always as identity primary key,
   channel_candidate_id bigint not null references staging.candidate_channels(id) on delete cascade,
   canonical_url text not null unique,
@@ -28,9 +28,9 @@ create table staging.media_items (
   output text, result jsonb, note text, tries int not null default 0,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
-create index on staging.media_items(status);
-create index on staging.media_items(channel_candidate_id);
-create index on staging.media_items(batch);
+create index if not exists media_items_status_idx on staging.media_items(status);
+create index if not exists media_items_channel_candidate_id_idx on staging.media_items(channel_candidate_id);
+create index if not exists media_items_batch_idx on staging.media_items(batch);
 alter table staging.media_fetch enable row level security;
 alter table staging.media_ai_batches enable row level security;
 alter table staging.media_items enable row level security;
