@@ -131,7 +131,7 @@ function recordCard(r, {heading = 'h4', showNote = true} = {}) {
   const tags = [`<span class="ra-tag ${r.relevance === 'direct' ? 'ra-tag--direct' : ''}">${r.relevance === 'direct' ? 'Directly relevant' : 'Related'}</span>`, r.design && r.design !== 'Not clear from the record' ? `<span class="ra-tag">${esc(r.design)}</span>` : '', r.sms && r.sms !== 'Not applicable' ? `<span class="ra-tag" title="Maryland Scientific Methods Scale">Maryland ${esc(r.sms)}</span>` : '', r.country ? `<span class="ra-tag">${esc(r.country)}</span>` : ''].join('');
   return `<article class="ra-record" id="rec-${esc(r.ref)}"><div class="ra-record-top"><span class="ra-ref">${esc(r.ref)}</span>${tags}</div>
    <${heading}>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} <span aria-hidden="true">↗</span></a>` : esc(r.title)}</${heading}>
-   ${meta ? `<p class="ra-meta">${meta}</p>` : ''}${showNote && r.note ? `<p class="ra-note">${esc(r.note)}</p>` : ''}
+   ${r.originalTitle ? `<p class="ra-meta">Original title: <span lang="${esc(r.language || '')}">${esc(r.originalTitle)}</span></p>` : ''}${meta ? `<p class="ra-meta">${meta}</p>` : ''}${showNote && r.note ? `<p class="ra-note">${esc(r.note)}</p>` : ''}
    <p class="ra-record-links">${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">Open the original</a>` : ''}${r.sourceSlug ? `<a href="/source/${encodeURIComponent(r.sourceSlug)}">Publisher profile on ID-EBP</a>` : ''}</p></article>`;
 }
 
