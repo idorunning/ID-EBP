@@ -144,7 +144,7 @@ By region: Europe 17, North America 10, online only 7, Asia 3, Oceania 2, Latin 
 
 **Tables.** Candidates sit in `staging.candidate_channels` and `staging.candidate_episodes`. Only rows with `verifier_status='passed'`, `review_status='approved'` and no injection flag are published, by `select staging.media_publish()`. It is safe to run again: it publishes new and edited rows and records any refusal in `publish_error`. Take a snapshot first (see `database-safety-and-backups.md`).
 
-**Taking something down.** Set `status` to `hidden` on the row in `public.media_channels` or `public.media_episodes`. Publishing again does not bring it back.
+**Taking something down.** Set `status` to `hidden` on the row in `public.media_channels` or `public.media_episodes`. Publishing again does not bring it back. Its picture can stay cached for up to an hour.
 
 **Players.** YouTube (privacy-enhanced address), Vimeo, Spotify, Apple Podcasts, the podcast's own audio file, or a link only. Nothing loads from these services until a visitor presses play. Preview pictures come through our own Worker (`/media/…`, 1 MB limit). The cookies notice describes this.
 

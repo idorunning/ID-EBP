@@ -211,11 +211,11 @@ export async function mediaImage(path,{fetchImage}){
  try{
   let url;
   const row=async query=>{const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/'+query,{headers:{apikey:RESEARCH_KEY},signal:AbortSignal.timeout(6000)});if(!reply.ok)throw Error('Unavailable');return (await reply.json())[0];};
-  if(video)url=await row('media_episodes?select=id&limit=1&player=eq.youtube&player_id=eq.'+video[1])?`https://i.ytimg.com/vi/${video[1]}/hqdefault.jpg`:'';
+  if(video)url=await row('media_episodes?select=id,media_channels!inner(id)&limit=1&player=eq.youtube&player_id=eq.'+video[1])?`https://i.ytimg.com/vi/${video[1]}/hqdefault.jpg`:'';
   else url=(await row('media_channels?select=artwork_url&limit=1&slug=eq.'+channel[1]))?.artwork_url;
   if(!url)return missing();
   const {response,bytes}=await fetchImage(url,{maxBytes:1048576}),type=response.headers.get('Content-Type')?.split(';')[0].toLowerCase();
   if(!response.ok||!['image/png','image/jpeg','image/webp'].includes(type))return missing();
-  return new Response(bytes,{headers:{'Content-Type':type,'Cache-Control':'public, max-age=86400'}});
+  return new Response(bytes,{headers:{'Content-Type':type,'Cache-Control':'public, max-age=3600'}});
  }catch{return new Response('Image unavailable',{status:404,headers:{'Cache-Control':'no-store'}});}
 }
