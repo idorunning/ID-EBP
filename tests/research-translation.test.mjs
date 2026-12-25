@@ -62,13 +62,15 @@ test('summary translation checks notice a lost number and count running batches 
   const db=new PGlite();t.after(()=>db.close());
   const part=name=>{const start=sql.indexOf(`create or replace function staging.${name}(`);assert.ok(start>=0,name);return sql.slice(start,sql.indexOf('$function$;',start)+11);};
   await db.exec('create schema staging;'+sql.match(/create table if not exists staging\.sumtr_batches\([\s\S]*?\n\);/)[0]);
-  for(const name of ['sumtr_digits','sumtr_has_number','sumtr_flags','sumtr_spent','sumtr_estimate','sumtr_reserved'])await db.exec(part(name));
+  for(const name of ['sumtr_digits','sumtr_has_number','sumtr_flags','sumtr_elide','sumtr_y_to_e','sumtr_spent','sumtr_estimate','sumtr_reserved'])await db.exec(part(name));
   const flags=async(src,out,lang)=>(await db.query('select staging.sumtr_flags($1,$2,$3) f',[src,out,lang])).rows[0].f;
   assert.deepEqual(await flags('The team visited 3 sites in 2019.','El equipo visitó varios lugares en 2019.','es'),['number-es']);
   assert.deepEqual(await flags('The team visited 3 sites in 2019.','El equipo visitó 13 lugares en 2019.','es'),['number-es']);
   assert.deepEqual(await flags('The team visited 3 sites in 2019.','El equipo visitó tres lugares en 2019.','es'),[]);
   assert.deepEqual(await flags('Crime fell in the 1980s across 1,200 areas.','La delincuencia cayó en los años ochenta en 1.200 zonas.','es'),[]);
   assert.deepEqual(await flags('Crime fell across 80 areas in the city.','La delincuencia cayó en muchas zonas de la ciudad.','es'),['number-es']);
+  const mended=(await db.query("select staging.sumtr_elide('ils ne ont pas vu de auteurs, qui se apaisent lorsque une') f, staging.sumtr_y_to_e('víctima y infractor, y hizo, y hierro, y iones') e")).rows[0];
+  assert.deepEqual(mended,{f:"ils n'ont pas vu d'auteurs, qui s'apaisent lorsqu'une",e:'víctima e infractor, e hizo, y hierro, y iones'});
   await db.exec("insert into staging.sumtr_batches(kind,model,n,status,collected_at,usage_in,usage_out) values ('translate','claude-haiku-5-5',1000,'in_progress',null,null,null),('translate','claude-haiku-5-5',1000,'lost',now(),null,null),('translate','claude-haiku-5-5',1000,'failed',now(),null,null),('verify','claude-opus-5-6',10,'ended',now(),1000000,0)");
   const cost=(await db.query('select staging.sumtr_spent()::float s,staging.sumtr_reserved()::float r')).rows[0];
   assert.deepEqual(cost,{s:2,r:0.4});
