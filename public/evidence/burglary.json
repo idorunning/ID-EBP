@@ -1,0 +1,599 @@
+{
+ "slug": "burglary",
+ "name": "Preventing burglary",
+ "checked": "2026-12-25",
+ "standfirst": "Burglary prevention covers actions by police, partners and residents to stop people entering homes or other buildings illegally to steal. It includes physical security, advice to victims and neighbours, patrols, changes to places, and work with known offenders.",
+ "evidenceBase": "The records cited on this page include summaries of reviews, randomised trials, quasi-experiments, programme profiles, reports and analyses of survey data. Most evaluations of prevention measures come from the United Kingdom and the United States, with others from Denmark and China. One record estimates where burglary rates are likely to be high, and does not test prevention.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-0008",
+    "IDEBP-0010"
+   ],
+   "text": "Reviews summarised by the College of Policing report less residential burglary from schemes that protect recently burgled homes and from lockable alley gates."
+  },
+  {
+   "ids": [
+    "IDEBP-R1191"
+   ],
+   "text": "In Port St. Lucie, Florida, a randomised trial found less crime at short-lived hot spots of residential burglary and theft from vehicles that received bursts of directed patrol than at control hot spots."
+  },
+  {
+   "ids": [
+    "IDEBP-R1342",
+    "IDEBP-R1347"
+   ],
+   "text": "Randomised trials of property marking in Denmark and of contacting known offenders in Port St. Lucie found no significant effect on burglary rates and overall crime respectively."
+  },
+  {
+   "ids": [
+    "IDEBP-R6664",
+    "IDEBP-R11690",
+    "IDEBP-R1281"
+   ],
+   "text": "The main uncertainty is how much quick visits and warnings to neighbours add: a West Midlands trial reported a very modest effect, which CrimeSolutions records as not significant, and a two-county trial found only a small, short-lived drop when results were pooled."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Protecting recently burgled homes shows promise, but trial results are mixed",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-0008"
+     ],
+     "text": "A review of 19 studies, summarised by the College of Policing, suggests that schemes to prevent repeat victimisation reduce residential burglary, particularly through measures such as target hardening, which means making homes physically harder to break into."
+    },
+    {
+     "ids": [
+      "IDEBP-0008"
+     ],
+     "text": "In that review, fuller implementation was associated with greater reductions."
+    },
+    {
+     "ids": [
+      "IDEBP-R6664",
+      "IDEBP-R11690"
+     ],
+     "text": "In the West Midlands, England, a randomised trial gave security items and advice to burgled homes and close neighbours; its authors reported a very modest positive effect, while CrimeSolutions records no significant difference in burglaries."
+    },
+    {
+     "ids": [
+      "IDEBP-R1281"
+     ],
+     "text": "A randomised experiment in two counties, where police volunteers or auxiliaries quickly warned residents near a burglary, found no significant reduction in either county alone, and pooled results showed a small drop lasting only the first one to two weeks."
+    },
+    {
+     "ids": [
+      "IDEBP-R30462"
+     ],
+     "text": "In a Durham randomised trial, officers delivered specially designed prevention leaflets to repeat-burglary postcodes, and burglary fell 8.5% more in treatment areas than in control areas."
+    }
+   ]
+  },
+  {
+   "heading": "Alley gates and better home security are linked to less burglary",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-0010"
+     ],
+     "text": "A review of alley gating, which uses lockable gates to restrict access to residential alleyways, found reduced domestic burglary in a pooled analysis of six higher-quality studies."
+    },
+    {
+     "ids": [
+      "IDEBP-R0590"
+     ],
+     "text": "A European Crime Prevention Network review graded combined target hardening, such as better locks and lighting, as having strong support for preventing domestic burglary."
+    },
+    {
+     "ids": [
+      "IDEBP-R0398"
+     ],
+     "text": "An analysis of Crime Survey for England and Wales data from 1992 to 2011/12 found several linked patterns, including a fall only in forced entries, that its authors say point strongly to security as a cause of the 1990s decline."
+    },
+    {
+     "ids": [
+      "IDEBP-R12106",
+      "IDEBP-R8697"
+     ],
+     "text": "Studies in West Yorkshire, England, of Secured by Design, a police-backed scheme for building security into housing estates, found lower crime than on comparable estates; a 2004 report on the scheme found somewhat lower crime, but the difference was not strongly significant."
+    }
+   ]
+  },
+  {
+   "heading": "Extra patrols at short-lived hot spots reduced crime in one Florida city",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1191"
+     ],
+     "text": "A randomised trial in Port St. Lucie, Florida, tested short bursts of directed patrol at micro-time hot spots, which are brief clusters of residential burglary or theft from vehicles."
+    },
+    {
+     "ids": [
+      "IDEBP-R1191"
+     ],
+     "text": "Treated hot spots had markedly less crime than control hot spots over the following weeks, and no displacement (crime moving elsewhere) was detected."
+    },
+    {
+     "ids": [
+      "IDEBP-R8361"
+     ],
+     "text": "Earlier quasi-experimental studies in the same city, which compared places without random allocation, found nearly 20% fewer subsequent crimes in micro-time hot spots that received a police response than in those that did not."
+    },
+    {
+     "ids": [
+      "IDEBP-R8361"
+     ],
+     "text": "A further analysis there suggested that between four and six directed patrols per day was optimal for residential burglary hot spots, but this was an association in data from one police agency."
+    }
+   ]
+  },
+  {
+   "heading": "Property marking had no significant effect or a short-lived one",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1342"
+     ],
+     "text": "A randomised trial in North Zealand, Denmark, offered households a free chemical property marking kit and found no significant difference in burglary rates between the treatment, placebo-letter and control groups."
+    },
+    {
+     "ids": [
+      "IDEBP-R1342"
+     ],
+     "text": "In that trial, 44% of the households offered a kit never registered for it."
+    },
+    {
+     "ids": [
+      "IDEBP-R1258"
+     ],
+     "text": "A quasi-experiment in West Bromwich, England, found an initial drop in burglaries compared with control areas after kits and signs were distributed in a high-burglary neighbourhood."
+    },
+    {
+     "ids": [
+      "IDEBP-R1258"
+     ],
+     "text": "Burglary rates in West Bromwich returned to their earlier levels within a year."
+    }
+   ]
+  },
+  {
+   "heading": "Offender-focused work and a crackdown showed little overall or lasting effect",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1347"
+     ],
+     "text": "A randomised trial in Port St. Lucie, Florida, in which detectives contacted known offenders living in hot spots of residential burglary and theft from vehicles, found no significant differences in overall crime or arrests between treatment and control hot spots."
+    },
+    {
+     "ids": [
+      "IDEBP-R1325"
+     ],
+     "text": "A randomised trial of 186 adult burglary offenders in London found that restorative justice conferences, where offender and victim meet with a facilitator, made no overall difference to reconviction within two years."
+    },
+    {
+     "ids": [
+      "IDEBP-R11032"
+     ],
+     "text": "On a different outcome, two randomised trials in London found that burglary and robbery victims who took part in such conferences, in addition to normal prosecution, had lower post-traumatic stress scores in the short term than victims whose cases went through the courts alone."
+    },
+    {
+     "ids": [
+      "IDEBP-R4570"
+     ],
+     "text": "In Chaoyang, Beijing, the \"Strike Hard\" enforcement campaign disrupted same-day repeat burglaries while it ran, but these rebounded after it ended and some crime may have moved elsewhere."
+    }
+   ]
+  },
+  {
+   "heading": "Some wider neighbourhood programmes were linked to less burglary",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R0746"
+     ],
+     "text": "A police leaders' brief on a 2022 meta-analysis, which combines results from many studies, reports that community policing was linked to reductions in burglary."
+    },
+    {
+     "ids": [
+      "IDEBP-R11571"
+     ],
+     "text": "In Philadelphia, a randomised trial of cleaning and greening vacant lots found falls in burglary and overall crime around treated lots, with no effect on robbery."
+    },
+    {
+     "ids": [
+      "IDEBP-R4601"
+     ],
+     "text": "In Newark, New Jersey, a quasi-experiment found a significant reduction in burglary around a new police substation compared with a statistically matched control area, but robbery and theft from vehicles were displaced."
+    },
+    {
+     "ids": [
+      "IDEBP-R7623"
+     ],
+     "text": "The United States Weed and Seed programme, which combined intensive enforcement with neighbourhood restoration, was associated with reductions in burglary when compared with matched locations from 1990 to 2004."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R6664",
+    "IDEBP-R1283",
+    "IDEBP-R11690"
+   ],
+   "text": "The West Midlands trial of security items and advice, known as Operation Swordfish, is read in different ways: its authors reported a very modest positive effect, the Evidence-Based Policing Matrix called the effects not conclusive, and CrimeSolutions rated the programme ineffective."
+  },
+  {
+   "ids": [
+    "IDEBP-0008",
+    "IDEBP-0010"
+   ],
+   "text": "The College of Policing summary on repeat victimisation says evidence on how the measures work, on differences between places and on costs was limited or absent, and its alley gating summary says proposed explanations could not be tested."
+  },
+  {
+   "ids": [
+    "IDEBP-R0411"
+   ],
+   "text": "Average falls can hide unequal ones: in England and Wales, some groups saw smaller falls in burglary between 1993 and 2008/09 and remained at relatively higher risk afterwards."
+  },
+  {
+   "ids": [],
+   "text": "Many of the records listed here are short summaries or programme profiles, so details such as statistical significance, length of follow-up and costs are often missing."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here contain few evaluations of burglary prevention from Africa, Latin America or South Asia, and little on burglary of business premises."
+  }
+ ],
+ "questions": [
+  {
+   "question": "How quickly can staff reach burgled homes and their neighbours, and how will visits be checked?",
+   "why": "In one two-county experiment the small pooled drop lasted only the first one to two weeks, and a Greater Manchester case study used GPS and body-worn video records to check that visits took place.",
+   "ids": [
+    "IDEBP-R1281",
+    "IDEBP-R1524"
+   ]
+  },
+  {
+   "question": "Which areas and homes will be chosen, and on what data?",
+   "why": "Effects in the West Midlands trial were more evident in low-crime than high-crime areas, and recorded crime may miss under-reported burglary in some neighbourhoods in England and Wales.",
+   "ids": [
+    "IDEBP-R6664",
+    "IDEBP-R0317"
+   ]
+  },
+  {
+   "question": "Will enough residents take part?",
+   "why": "In the Danish property marking trial 44% of offered households never registered, and alley gating needs residents to agree to the gates.",
+   "ids": [
+    "IDEBP-R1342",
+    "IDEBP-0010"
+   ]
+  },
+  {
+   "question": "How long will burglary be measured, and how will fading effects or displacement be spotted?",
+   "why": "Burglary returned to earlier levels within a year in West Bromwich, and same-day repeat burglaries rebounded in Beijing after a campaign ended.",
+   "ids": [
+    "IDEBP-R1258",
+    "IDEBP-R4570"
+   ]
+  },
+  {
+   "question": "What will the measure cost to install and maintain, and what extra demand will it create?",
+   "why": "Alley gating costs varied substantially, and a 1996 study of burglar and fire alarms in a suburban Pennsylvania community found that 94 to 98 per cent of activations were false, which burdened police, although the benefits of burglar alarms outweighed their costs overall.",
+   "ids": [
+    "IDEBP-0010",
+    "IDEBP-R5631"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-0008",
+   "design": "Systematic review or meta-analysis",
+   "finding": "A review of 19 studies suggests repeat-victimisation initiatives reduce residential burglary, with greater reductions where implementation was greater.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-0010",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Alley gating reduced domestic burglary in a pooled analysis of six higher-quality studies, and costs varied substantially.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R0590",
+   "design": "Evidence summary",
+   "finding": "Combined target hardening, such as better locks and lighting, was graded as having strong support, while other measures had moderate or limited evidence.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R1191",
+   "design": "Randomised trial",
+   "finding": "Short bursts of directed patrol at micro-time hot spots of residential burglary and theft from vehicles were followed by markedly less crime than at control hot spots, with no displacement detected.",
+   "setting": "Port St. Lucie, Florida, United States"
+  },
+  {
+   "id": "IDEBP-R6664",
+   "design": "Randomised trial",
+   "finding": "The authors reported that security items and advice for burgled homes and close neighbours had a very modest positive effect on burglary, more evident in low-crime areas, without raising fear of crime; CrimeSolutions records no significant difference in burglaries.",
+   "setting": "West Midlands, United Kingdom"
+  },
+  {
+   "id": "IDEBP-R1281",
+   "design": "Randomised trial",
+   "finding": "Rapid warnings to residents near a burglary gave no significant reduction in either county alone; pooled results showed a small drop lasting one to two weeks.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R1342",
+   "design": "Randomised trial",
+   "finding": "Offering free chemical property marking kits made no significant difference to burglary rates, and 44% of offered households never registered.",
+   "setting": "North Zealand, Denmark"
+  },
+  {
+   "id": "IDEBP-R30462",
+   "design": "Randomised trial",
+   "finding": "Burglary fell 8.5% more in repeat-burglary postcodes where officers delivered behaviourally designed leaflets than in control postcodes.",
+   "setting": "Durham"
+  },
+  {
+   "id": "IDEBP-R1347",
+   "design": "Randomised trial",
+   "finding": "Contacting known offenders living in hot spots of residential burglary and theft from vehicles produced no significant differences in overall crime or arrests.",
+   "setting": "Port St. Lucie, Florida, United States"
+  },
+  {
+   "id": "IDEBP-R11571",
+   "design": "Randomised trial",
+   "finding": "Cleaning and greening vacant lots was followed by falls in burglary, shootings and overall crime around treated lots, with no effect on robbery.",
+   "setting": "Philadelphia, United States"
+  },
+  {
+   "id": "IDEBP-R1325",
+   "design": "Randomised trial",
+   "finding": "Restorative justice conferences for 186 adult burglary offenders made no overall difference to reconviction within two years, though participants reported high satisfaction.",
+   "setting": "London, England"
+  },
+  {
+   "id": "IDEBP-R1258",
+   "design": "Quasi-experiment",
+   "finding": "Forensic property marking kits and signs were followed by an initial drop in burglaries against control areas, but rates returned to earlier levels within a year.",
+   "setting": "West Bromwich, England"
+  },
+  {
+   "id": "IDEBP-R4601",
+   "design": "Quasi-experiment",
+   "finding": "A police substation was followed by significant reductions in burglary and vehicle theft against a synthetic control area, but robbery and theft from vehicles were displaced.",
+   "setting": "Newark, New Jersey, United States"
+  },
+  {
+   "id": "IDEBP-R0398",
+   "design": "Observational study",
+   "finding": "Several patterns in survey data, including a fall only in forced entries, point to better household security as a cause of the 1990s fall in burglary.",
+   "setting": "England and Wales"
+  }
+ ],
+ "search": "repeat burglary prevention",
+ "references": [
+  {
+   "id": "IDEBP-0008",
+   "title": "Measures to reduce repeat victimisation – burglary",
+   "url": "https://www.college.police.uk/research/crime-reduction-toolkit/measures-reduce-repeat-victimisation-burglary",
+   "authors": "the College of Policing",
+   "year": 2023,
+   "source": "College of Policing"
+  },
+  {
+   "id": "IDEBP-0010",
+   "title": "Alley gating",
+   "url": "https://www.college.police.uk/research/crime-reduction-toolkit/alley-gating",
+   "authors": "College of Policing",
+   "year": 2016,
+   "source": "College of Policing"
+  },
+  {
+   "id": "IDEBP-R1191",
+   "title": "Micro Places – Santos & Santos (2021)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-santos-and-santos-2021/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1342",
+   "title": "Micro Places – Kyvsgaard et al. (2022)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-kyvsgaard-et-al-2022/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1347",
+   "title": "Micro Places – Santos & Santos (2016)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-santos-and-santos-2016/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R6664",
+   "title": "Evaluation of operation swordfish: A near-repeat target-hardening strategy",
+   "url": "https://doi.org/10.1007/s11292-017-9301-7",
+   "authors": "Shane D. Johnson; Toby Davies; Alex Murray and others",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11690",
+   "title": "Operation Swordfish (Birmingham, UK)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/operation-swordfish-birmingham-uk",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2018,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R1281",
+   "title": "Micro Places – Groff & Taniguchi (2019)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-groff-and-taniguchi-2019/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R30462",
+   "title": "Nudging down burglary",
+   "url": "https://www.college.police.uk/support-forces/practices/nudging-down-burglary",
+   "authors": "Durham Constabulary",
+   "year": 2023,
+   "source": "Practice Bank"
+  },
+  {
+   "id": "IDEBP-R0590",
+   "title": "What works to prevent domestic burglaries?",
+   "url": "https://eucpn.org/document/what-works-to-prevent-domestic-burglaries",
+   "authors": "Stevens, D.",
+   "year": 2021,
+   "source": "European Crime Prevention Network"
+  },
+  {
+   "id": "IDEBP-R0398",
+   "title": "Domestic burglary drop and the security hypothesis",
+   "url": "https://doi.org/10.1186/s40163-017-0064-2",
+   "authors": "Andromachi Tseloni; Graham Farrell; Rebecca Thompson and others",
+   "year": 2017,
+   "source": "Crime Science journal"
+  },
+  {
+   "id": "IDEBP-R12106",
+   "title": "Secured by Design, West Yorkshire (England)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/secured-design-west-yorkshire-england",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2011,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R8697",
+   "title": "Secured by Design – an investigation of its history, development and future role in crime reduction",
+   "url": "https://pure.hud.ac.uk/en/publications/secured-by-design-an-investigation-of-its-history-development-and/",
+   "authors": "Rachel Armitage",
+   "year": 2004,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8361",
+   "title": "Examination of police dosage in residential burglary and residential theft from vehicle micro-time hot spots",
+   "url": "https://doi.org/10.1186/s40163-015-0041-6",
+   "authors": "Rachel B. Santos; Roberto G. Santos",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1258",
+   "title": "Micro Places – Chainey (2022)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-chainey-2022-2/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1325",
+   "title": "Individuals – Shapland et al. (2008) (London – Burglary)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-shapland-et-al-2008-london-burglary/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R11032",
+   "title": "Short-term effects of restorative justice conferences on post-traumatic stress symptoms among robbery and burglary victims: a randomized controlled trial",
+   "url": "https://doi.org/10.1007/s11292-014-9200-0",
+   "authors": "Caroline M. Angel; Lawrence W. Sherman; Heather Strang and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4570",
+   "title": "The impact of “strike hard” on repeat and near-repeat residential burglary in Beijing",
+   "url": "https://doi.org/10.3390/ijgi9030150",
+   "authors": "Peng Chen; Justin Kurland",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0746",
+   "title": "Does Community Policing Work? A Global Meta-Analysis on Crime Reduction",
+   "url": "https://www.theiacp.org/resources/evidence-to-action/does-community-policing-work-a-global-meta-analysis-on-crime-reduction",
+   "authors": "International Association of Chiefs of Police",
+   "year": 2025,
+   "source": "IACP Evidence to Action Directory"
+  },
+  {
+   "id": "IDEBP-R11571",
+   "title": "Pennsylvania Horticultural Society’s Vacant Lot Greening Program",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/pennsylvania-horticultural-societys-vacant-lot-greening-program",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2021,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R4601",
+   "title": "Crime control effects of a police substation within a business improvement district: A quasi-experimental synthetic control evaluation",
+   "url": "https://doi.org/10.1111/1745-9133.12488",
+   "authors": "Eric L. Piza; Andrew P. Wheeler; Nathan T. Connealy and others",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7623",
+   "title": "The weed and seed program: A nationwide analysis of crime outcomes",
+   "url": "https://doi.org/10.1177/0887403414520699",
+   "authors": "David Lilley",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1283",
+   "title": "Neighborhood – Johnson et al. (2017)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-johnson-et-al-2017",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2017,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R0411",
+   "title": "Equity, justice and the crime drop: the case of burglary in England and Wales",
+   "url": "https://doi.org/10.1186/s40163-016-0051-z",
+   "authors": "James Hunter; Andromachi Tseloni",
+   "year": 2016,
+   "source": "Crime Science journal"
+  },
+  {
+   "id": "IDEBP-R1524",
+   "title": "Implementing a Burglary Prevention Program with Evidence-Based Tracking: a Case Study",
+   "url": "https://doi.org/10.1007/s41887-018-0030-6",
+   "authors": "Roger Pegram; Geoffrey C. Barnes; Molly Slothower and others",
+   "year": 2018,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R0317",
+   "title": "Where should police forces target their residential burglary reduction efforts? Using official victimisation data to predict burglary incidences at the neighbourhood level",
+   "url": "https://doi.org/10.1186/s40163-021-00144-x",
+   "authors": "James Hunter; Bethany Ward; Andromachi Tseloni and others",
+   "year": 2021,
+   "source": "Crime Science journal"
+  },
+  {
+   "id": "IDEBP-R5631",
+   "title": "Social cost benefit analysis of commercial and residential burglar and fire alarms",
+   "url": "https://doi.org/10.1016/0161-8938(95)00070-4",
+   "authors": "Simon Hakim; Yochanan Shachmurove",
+   "year": 1996,
+   "source": "Global Policing Database"
+  }
+ ]
+}

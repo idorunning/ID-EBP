@@ -4,6 +4,7 @@
 // public functions); the page shell renders at once and the lists fill in.
 import {countryFlagEmoji} from './initial-profile.js';
 import {eventsPage,bindEvents} from './events.js';
+import {evidenceIndex,evidenceArticle,evidenceTopic} from './evidence.js';
 import {mediaPage,bindMedia,bindSourceMedia,mediaRoute} from './media.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,6 +24,7 @@ export const ISO_CODES='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD
 const NOT_GAPS=new Set(['AQ','BV','HM','TF','GS','UM','IO','CC','CX','NF','PN','TK','SJ','BQ','EH']);
 
 export const SECTIONS=[
+ {path:'/evidence',title:'What the evidence says',eyebrow:'Topic by topic',intro:'Short, plain pages on big policing topics: what studies in this directory found, what is uncertain, and links to every study used.',icon:'check'},
  {path:'/in-practice',title:'Research in practice',eyebrow:'From research to practice',intro:'Research that police services and governments have tested, adopted, scaled up or written into policy, with a link to the evidence that it was used.',icon:'shield'},
  {path:'/widely-discussed',title:'Widely discussed research',eyebrow:'Being cited now',intro:'Policing research in the catalogue that is being cited most this year and last, from open citation data.',icon:'research'},
  {path:'/practitioner-research',title:'Practitioner-led research',eyebrow:'Research by police',intro:'Studies with at least one author working for a police or law enforcement organisation.',icon:'people'},
@@ -33,7 +35,7 @@ export const SECTIONS=[
  {path:'/countries',title:'Countries',eyebrow:'Around the world',intro:'Every country’s sources, research, events and trials, and the countries where we are still looking.',icon:'globe'}
 ];
 export const EXPLORE_PATHS=new Set(['/explore',...SECTIONS.map(s=>s.path)]);
-export const isExplorePath=path=>EXPLORE_PATHS.has(path)||Boolean(mediaRoute(path))||/^\/countries\/[a-z]{2}$/.test(path);
+export const isExplorePath=path=>EXPLORE_PATHS.has(path)||Boolean(mediaRoute(path))||Boolean(evidenceTopic(path))||/^\/countries\/[a-z]{2}$/.test(path);
 
 const cache=new Map();
 async function load(endpoint){
@@ -89,8 +91,11 @@ export function explorePage(path,params,ctx){
  if(path==='/countries')return countriesPage(ctx);
  if(path.startsWith('/countries/'))return countryPage(path.slice(11).toUpperCase(),ctx);
  if(mediaRoute(path))return mediaPage(SECTIONS.find(s=>s.path==='/channels'),path,params);
+ const topic=evidenceTopic(path);
+ if(topic)return `<section class="container page-head explore-head"><a class="breadcrumb" href="/evidence">All topics</a><p class="eyebrow">What the evidence says</p><h1>${esc(topic.name)}</h1><p data-evidence-standfirst></p></section><section class="container evidence-wrap">${slot('evidence')}</section>`;
  const section=SECTIONS.find(s=>s.path===path);
  if(!section)return null;
+ if(path==='/evidence')return head(section)+`<section class="container evidence-wrap">${evidenceIndex()}</section>`;
  if(path==='/in-practice'){
   const f=practiceFilters(params);
   const chips=chipRow('Stage','All stages',Object.entries(STAGES).map(([k,[label]])=>[k,label]),f.stage,'stage',f)
@@ -219,6 +224,20 @@ function countryDetail(d){
 // Binding: fill each slot once the page is on screen.
 // ---------------------------------------------------------------------------
 
+async function bindEvidence(topic){
+ const el=document.querySelector('[data-explore="evidence"]');if(!el)return;
+ try{
+  const key='evidence:'+topic.slug;let data=cache.get(key)?.data;
+  if(!data){const reply=await fetch(`/evidence/${topic.slug}.json`,{headers:{Accept:'application/json'}});if(!reply.ok)throw Error('unavailable');data=await reply.json();cache.set(key,{at:Date.now(),data});}
+  if(!el.isConnected)return;
+  const intro=document.querySelector('[data-evidence-standfirst]');if(intro)intro.textContent=data.standfirst;
+  el.innerHTML=evidenceArticle(data);
+  // The page fills in after it loads, so a shared link to one study is followed here.
+  if(/^#study-\d+$/.test(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView();
+ }catch{if(el.isConnected)el.innerHTML=unavailable;}
+ el.removeAttribute('aria-busy');
+}
+
 export function bindExplore(path,params,ctx){
  if(path.startsWith('/source/'))void bindSourceMedia(load);
  if(!isExplorePath(path))return;
@@ -228,6 +247,7 @@ export function bindExplore(path,params,ctx){
   catch{if(el.isConnected)el.innerHTML=unavailable;}
   el.removeAttribute('aria-busy');
  };
+ if(evidenceTopic(path)){void bindEvidence(evidenceTopic(path));return;}
  const q=new URLSearchParams();
  if(path==='/in-practice'){
   // One request for every entry; stage, region, country and theme filter in the page.
