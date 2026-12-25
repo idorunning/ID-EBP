@@ -3,6 +3,7 @@ import {planSearch,topicSuggestions,keywordPrefixScore} from '../public/search-t
 const RESEARCH_ORIGIN='https://hvwmystbqlocjixvwgfl.supabase.co';
 const RESEARCH_KEY='sb_publishable_0fhRn9kYUd8Ur7g9TuCzJQ_Zdu5aIRk';
 export const EMBEDDING_MODEL='@cf/baai/bge-small-en-v1.5';
+export const STUDY_TYPE_IDS=['randomised-trial','comparison-study','evaluation','systematic-review','evidence-review'];
 const embeddingCache=new Map(),aiRequests=new Map();
 function boundedAiRequest(request){
  const key=request.headers.get('CF-Connecting-IP')||'local',now=Date.now(),old=aiRequests.get(key);
@@ -25,7 +26,7 @@ export function researchSearchBody(params){
  const q=params.get('q')||'',tags=params.getAll('tag'),plan=planSearch(q,{exact:params.get('exact')==='1'});
  const body={q,selected_tags:tags,page_number:Math.max(1,Math.min(1000000,parseInt(params.get('page'),10)||1)),source_filter:(params.get('source')||'').slice(0,120),exact_match:plan.exact,
  search_plan:{text:plan.text,topicGroups:plan.topicGroups,tagGroups:tags.map(t=>plan.exact?[]:planSearch(t).topicGroups.flat()),intentText:plan.intents.flatMap(i=>i.terms).join(' OR '),
- filters:{yearFrom:params.get('yearFrom')?Number(params.get('yearFrom')):null,yearTo:params.get('yearTo')?Number(params.get('yearTo')):null},
+ filters:{...(params.get('studyType')?{studyType:params.get('studyType')}:{}),yearFrom:params.get('yearFrom')?Number(params.get('yearFrom')):null,yearTo:params.get('yearTo')?Number(params.get('yearTo')):null},
  strictTopics:plan.topics.some(t=>t.id==='residential-burglary'),domesticTopic:plan.topicGroups.flat().includes('domestic-abuse'),burglaryTopic:plan.topicGroups.flat().includes('burglary')}};
  return {body,plan};
 }
@@ -36,6 +37,7 @@ export async function handleResearch(request,security={},env={}){
  if((p.get('q')||'').length>300||tags.length>10||tags.some(t=>t.length>150)||(p.get('source')||'').length>120)return Response.json({error:'Please shorten the search.'},{status:400,headers:security});
  for(const name of ['yearFrom','yearTo']){const value=p.get(name);if(value&&(!/^\d{4}$/.test(value)||Number(value)<1000||Number(value)>2100))return Response.json({error:'Enter a publication year between 1000 and 2100.'},{status:400,headers:security});}
  if(p.get('yearFrom')&&p.get('yearTo')&&Number(p.get('yearFrom'))>Number(p.get('yearTo')))return Response.json({error:'The start year must be before or the same as the end year.'},{status:400,headers:security});
+ if(p.get('studyType')&&!STUDY_TYPE_IDS.includes(p.get('studyType')))return Response.json({error:'Choose a study type from the list.'},{status:400,headers:security});
  const route=u.pathname==='/api/research/tags'?'research_tags':u.pathname==='/api/research/stats'?'research_stats':u.pathname==='/api/research/filters'?'research_filters':'search_research_v2';
  const {body:searchBody,plan}=researchSearchBody(p);
  const body=['research_stats','research_filters'].includes(route)?{}:route==='research_tags'?{prefix:(p.get('q')||'').slice(0,100)}:searchBody;

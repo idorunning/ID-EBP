@@ -7,7 +7,7 @@ import {researchSearchBody} from '../../backend/research.mjs';
 export async function searchFixture(){
  const db=new PGlite();await db.waitReady;
  await db.exec(`create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;create schema private;grant usage on schema private,public to service_role;grant usage on schema public to anon,authenticated;alter default privileges in schema public grant all on tables to anon,authenticated,service_role;`);
- for(const file of ['20261024020000_research_catalogue.sql','20261024020430_topic_hybrid_search.sql','20261024022002_improve_search_relevance.sql','20261024023325_refine_search_catalogue_text.sql','20261109011839_research_advanced_filters.sql'])await db.exec(await readFile(new URL('../../supabase/migrations/'+file,import.meta.url),'utf8'));
+ for(const file of ['20261024020000_research_catalogue.sql','20261024020430_topic_hybrid_search.sql','20261024022002_improve_search_relevance.sql','20261024023325_refine_search_catalogue_text.sql','20261109011839_research_advanced_filters.sql','20261225160327_study_type_filter.sql'])await db.exec(await readFile(new URL('../../supabase/migrations/'+file,import.meta.url),'utf8'));
  const fixtures=[
  ['da','Domestic violence prevention','Programmes to reduce repeated assaults.',['domestic abuse'],'alpha'],
  ['ipv','Intimate partner violence','Evaluation of an intervention to reduce abuse.',['partner violence'],'alpha'],
@@ -96,6 +96,18 @@ test('topic and meaning search retrieves expected records while retaining bounda
  await assert.rejects(db.query("select public.search_research_v2(search_plan => '{\"filters\":{\"yearFrom\":2025,\"yearTo\":2020}}')"),/Invalid year range/);
  await assert.rejects(db.query("select public.search_research_v2(search_plan => '{\"filters\":{\"yearFrom\":\"no\"}}')"),/Invalid start year/);
  await db.exec('reset role');
+ });
+ await t.test('study type filter returns only labelled records of that type and rejects unknown types',async()=>{
+ for(const [id,type] of [['st-trial','randomised-trial'],['st-review','systematic-review'],['st-none',null]])await db.query("insert into public.research_records(id,source,source_slug,title,url,study_type) values($1,'types','types','Burglary prevention','https://fixture.test/types',$2)",[id,type]);
+ await db.exec('set role anon');
+ const trials=await search(db,'burglary',{source:'types',studyType:'randomised-trial'});
+ assert.deepEqual(trials.results.map(r=>r.id),['st-trial']);assert.equal(trials.results[0].study_type,'randomised-trial');
+ assert.deepEqual((await search(db,'',{studyType:'systematic-review'})).results.map(r=>r.id),['st-review']);
+ assert.equal((await search(db,'burglary',{source:'types'})).total,3);
+ assert.deepEqual((await db.query('select public.research_filters() as result')).rows[0].result.studyTypes,{'randomised-trial':1,'systematic-review':1});
+ await assert.rejects(db.query("select public.search_research_v2(search_plan => '{\"filters\":{\"studyType\":\"other\"}}')"),/Invalid study type/);
+ await db.exec('reset role');
+ await assert.rejects(db.query("update public.research_records set study_type='trial' where id='st-none'"),/study_type_check/);
  });
  await t.test('database keyword suggestions match word prefixes and rank labels',async()=>{
  await db.query("update public.research_records set tags=array['randomised experiment','domestic abuse','other domestic violence'] where id='da'");
