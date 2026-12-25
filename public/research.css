@@ -140,6 +140,7 @@
 .research-query-label{display:block;font-size:12px;font-weight:650;margin:0 0 8px;color:var(--ink)}
 .research-filter-section{display:block;margin:0 0 18px}
 .research-filter-section>.research-advanced-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+.research-filter-section[data-filter-scope=research]>.research-advanced-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr)}
 .research-filter-section .research-filter-note{margin-top:10px}
 .research-exact-label{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.5;min-height:44px;color:var(--ink)}
 .research-exact-label input{width:17px;height:17px;accent-color:var(--brand-burgundy)}
@@ -147,6 +148,6 @@
 .research-loading{padding:30px 0;color:var(--muted);font-size:14px;line-height:1.7}
 .research-tag-help{font-size:12px;color:var(--muted);align-self:center}
 .search-view-sources{border:0;background:none;font:inherit;font-size:13px;padding:14px 0;cursor:pointer;text-decoration:underline;min-height:44px}
-@media(max-width:760px){.research-filter-section>.research-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.research-filter-section .research-advanced-grid>label:first-child{grid-column:1/-1}}
+@media(max-width:760px){.research-filter-section>.research-advanced-grid,.research-filter-section[data-filter-scope=research]>.research-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.research-filter-section label:has(#research-study-type){grid-column:1/-1}.research-filter-section .research-advanced-grid>label:first-child{grid-column:1/-1}}
 @media(max-width:380px){.research-filter-section>.research-advanced-grid{grid-template-columns:1fr 1fr}.research-filter-section[data-filter-scope=sources]>.research-advanced-grid{grid-template-columns:1fr}}
 .research-title-translated{position:relative}.research-original-title{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:20;max-width:min(62ch,100%);background:#fff;border:1px solid #d4d0ca;border-radius:8px;box-shadow:0 8px 24px #3333331f;padding:10px 12px;font-size:14px;line-height:1.5;font-weight:400;letter-spacing:0;color:#3a3a40}.research-original-label{color:#727278;font-size:12px;display:block;margin-bottom:2px}.research-title-translated:hover .research-original-title,.research-title-translated:focus-within .research-original-title{display:block}

@@ -10,9 +10,20 @@ function href(value){try{const u=new URL(value);return ['http:','https:'].includ
 const MAGNIFIER='<svg class="research-submit-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
 function options(values,current){return values.map(value=>`<option value="${escape(value)}"${value===current?' selected':''}>${escape(value)}</option>`).join('');}
 
+// Study types a visitor can filter by. Records are labelled gradually, so a missing label means "not labelled yet".
+export const STUDY_TYPES=[
+ ['randomised-trial','Randomised trial'],
+ ['comparison-study','Comparison group study'],
+ ['evaluation','Other evaluation'],
+ ['systematic-review','Systematic review or meta-analysis'],
+ ['evidence-review','Other evidence review']
+];
+const studyTypeLabel=value=>STUDY_TYPES.find(([id])=>id===value)?.[1]||'';
+export function studyTypeOptions(current='',counts=null){return '<option value="">Any study type</option>'+STUDY_TYPES.map(([id,label])=>`<option value="${id}"${id===current?' selected':''}>${escape(label)}${counts?` (${fmt(Number(counts[id])||0)})`:''}</option>`).join('');}
+
 export function researchForm(query='',home=false,params=new URLSearchParams(),sources=[]){
  const scope=scopeValue(params.get('scope'));
- const advanced=['source','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage','exact'].some(key=>params.get(key));
+ const advanced=['source','studyType','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage','exact'].some(key=>params.get(key));
  return `<form class="research-form ${home?'research-form-home':''}" id="research-form" action="/research" method="get" role="search" aria-label="Search the directory and research catalogue">
   ${home?'<input type="hidden" name="scope" value="both">':''}
   <label class="research-query-label${home?' sr-only':''}" for="research-query">Topic or keyword</label>
@@ -23,9 +34,10 @@ export function researchForm(query='',home=false,params=new URLSearchParams(),so
   <details class="research-advanced"${advanced?' open':''}><summary>Filters<span id="research-filter-count"></span></summary><div class="research-advanced-content">
    <fieldset class="research-filter-section" data-filter-scope="research"><legend>Research filters</legend><div class="research-advanced-grid">
     <label>Source<select id="research-source" name="source"><option value="">All sources</option>${sources.filter(s=>s.status!=='hidden').slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${escape(s.id)}"${params.get('source')===s.id?' selected':''}>${escape(s.name)}</option>`).join('')}${params.get('source')&&!sources.some(s=>s.status!=='hidden'&&s.id===params.get('source'))?`<option value="${escape(params.get('source'))}" selected>${escape(sources.find(s=>s.id===params.get('source'))?.name||params.get('source'))}</option>`:''}</select></label>
+    <label>Study type<select id="research-study-type" name="studyType">${studyTypeOptions(params.get('studyType')||'')}</select></label>
     <label>Published from<input id="research-year-from" name="yearFrom" type="number" inputmode="numeric" min="1000" max="2100" step="1" placeholder="Any year" value="${escape(params.get('yearFrom')||'')}"></label>
     <label>Published to<input id="research-year-to" name="yearTo" type="number" inputmode="numeric" min="1000" max="2100" step="1" placeholder="Any year" value="${escape(params.get('yearTo')||'')}"></label>
-   </div><p class="research-filter-note">These filters apply to research records. Year filters exclude records without a recorded publication year.</p><p id="research-filter-status" class="research-filter-note" role="status"></p></fieldset>
+   </div><p class="research-filter-note">These filters apply to research records. Year filters exclude records without a recorded publication year. Study types are labelled automatically and many records do not have one yet, so this filter shows only part of the catalogue.</p><p id="research-filter-status" class="research-filter-note" role="status"></p></fieldset>
    <fieldset class="research-filter-section" data-filter-scope="sources"><legend>Source filters</legend><div class="research-advanced-grid">
     <label>Source type<select id="research-source-type" name="sourceType"><option value="">All source types</option>${options(unique(sources.flatMap(s=>s.types||[])),params.get('sourceType'))}</select></label>
     <label>Based in<select id="research-source-country" name="sourceCountry"><option value="">All countries</option>${options(unique(sources.map(s=>s.country)),params.get('sourceCountry'))}</select></label>
@@ -96,7 +108,7 @@ export function researchTitle(r,ui=uiLanguage()){
  const name=languageName(r.language),shown=displayTitle(r,ui);
  return `<h2 class="research-title-translated" lang="${shown===r.title_en?'en-GB':ui}">${link(` aria-describedby="${escape(id)}"`)}${escape(shown)} <span aria-hidden="true">↗</span></a><span class="research-original-title" id="${escape(id)}" role="tooltip"><span class="research-original-label">Original title${name?` (${escape(name)})`:''}:</span> <span lang="${escape(r.language||'')}">${escape(r.title)}</span></span></h2>`;
 }
-export function researchCard(r,sourceIds){return `<article class="research-result"><p class="research-origin"><span class="result-kind-badge result-kind-badge--research">Research</span> ${escape(r.source)} <span>· ${escape(r.kind||'Resource')}</span>${languageName(r.language)?` <span>· ${escape(languageName(r.language))}</span>`:''}</p>${researchTitle(r)}${r.authors||r.publication?`<p class="research-byline">${escape(r.authors||'Author not yet recorded')}${r.publication?' · '+escape(r.publication):''}</p>`:''}${usefulSummary(r.summary)?`<p class="research-summary">${escape(r.summary)}</p>`:''}${r.match_type==='meaning'?'<p class="research-match-note">Related by meaning</p>':r.match_type==='similar-wording'?'<p class="research-match-note">Similar wording</p>':''}<div class="research-chips">${(r.tags||[]).slice(0,5).map(t=>`<button type="button" data-result-tag="${escape(t)}">${escape(t)}</button>`).join('')}</div><details><summary>Access and catalogue details</summary><p>${escape(r.access||'Full-text access not yet checked.')}</p><p>${escape(r.status)}</p>${r.search_topics?.length?`<p>Search topics identified from this record: ${escape(r.search_topics.join(', '))}.</p>`:''}${translatedTitle(r)?`<p lang="${escape(r.language||'')}">Original title${languageName(r.language)?` (${escape(languageName(r.language))})`:''}: ${escape(r.title)}</p><p>${r.title_en_source==='publisher'?'English title supplied by the publisher; other languages translated by AI.':'Title translated by AI for meaning and checked automatically. Open the original for the exact wording.'}</p>`:''}<p>Record: ${escape(r.id)}${r.checked?' · Checked '+escape(r.checked):''}</p>${sourceIds.has(r.source_slug)?`<a href="/source/${encodeURIComponent(r.source_slug)}">View source profile →</a>`:''}</details></article>`;}
+export function researchCard(r,sourceIds){return `<article class="research-result"><p class="research-origin"><span class="result-kind-badge result-kind-badge--research">Research</span> ${escape(r.source)} <span>· ${escape(r.kind||'Resource')}</span>${studyTypeLabel(r.study_type)?` <span>· ${escape(studyTypeLabel(r.study_type))}</span>`:''}${languageName(r.language)?` <span>· ${escape(languageName(r.language))}</span>`:''}</p>${researchTitle(r)}${r.authors||r.publication?`<p class="research-byline">${escape(r.authors||'Author not yet recorded')}${r.publication?' · '+escape(r.publication):''}</p>`:''}${usefulSummary(r.summary)?`<p class="research-summary">${escape(r.summary)}</p>`:''}${r.match_type==='meaning'?'<p class="research-match-note">Related by meaning</p>':r.match_type==='similar-wording'?'<p class="research-match-note">Similar wording</p>':''}<div class="research-chips">${(r.tags||[]).slice(0,5).map(t=>`<button type="button" data-result-tag="${escape(t)}">${escape(t)}</button>`).join('')}</div><details><summary>Access and catalogue details</summary><p>${escape(r.access||'Full-text access not yet checked.')}</p><p>${escape(r.status)}</p>${r.search_topics?.length?`<p>Search topics identified from this record: ${escape(r.search_topics.join(', '))}.</p>`:''}${translatedTitle(r)?`<p lang="${escape(r.language||'')}">Original title${languageName(r.language)?` (${escape(languageName(r.language))})`:''}: ${escape(r.title)}</p><p>${r.title_en_source==='publisher'?'English title supplied by the publisher; other languages translated by AI.':'Title translated by AI for meaning and checked automatically. Open the original for the exact wording.'}</p>`:''}<p>Record: ${escape(r.id)}${r.checked?' · Checked '+escape(r.checked):''}</p>${sourceIds.has(r.source_slug)?`<a href="/source/${encodeURIComponent(r.source_slug)}">View source profile →</a>`:''}</details></article>`;}
 export function sourceSearchCard(source){return `<article class="research-result source-search-result"><p class="research-origin"><span class="result-kind-badge result-kind-badge--source">Source</span> ${escape(source.country)} <span>· ${escape((source.types||[]).join(', '))}</span></p><h2><a href="/source/${encodeURIComponent(source.id)}">${escape(source.name)} <span aria-hidden="true">→</span></a></h2>${source.about?`<p class="research-summary">${escape(source.about)}</p>`:''}<p class="research-byline">${escape(source.owner||'')}${source.languages?.length?' · '+escape(source.languages.join(', ')):''}</p></article>`;}
 export function interpretationHtml(data,query){
  const i=data.interpretation;if(!i||!query)return '';
@@ -116,7 +128,7 @@ export function searchUrlParams({query='',tags=[],scope='both',page=1,exact=fals
  [...new Set(tags)].slice(0,10).forEach(tag=>p.append('tag',tag));
  const collection=scopeValue(scope);p.set('scope',collection);
  if(exact)p.set('exact','1');
- const keys=collection==='sources'?['sourceType','sourceCountry','sourceLanguage']:['source','yearFrom','yearTo'];
+ const keys=collection==='sources'?['sourceType','sourceCountry','sourceLanguage']:['source','studyType','yearFrom','yearTo'];
  for(const key of keys)if(filters[key])p.set(key,filters[key]);
  if(page>1)p.set('page',String(page));return p;
 }
@@ -127,7 +139,7 @@ export function bindResearch({params,sources=[],searchSources}){
  const suggestions=document.getElementById('research-suggestions'),selected=document.getElementById('research-selected'),exact=document.getElementById('research-exact');
  const advanced=form.querySelector('.research-advanced'),advancedSummary=advanced?.querySelector('summary');
  const scopeInputs=[...form.querySelectorAll('input[name="scope"]')],main=document.getElementById('main')||form;
- const controls=Object.fromEntries(['source','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage'].map(name=>[name,form.querySelector(`[name="${name}"]`)]));
+ const controls=Object.fromEntries(['source','studyType','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage'].map(name=>[name,form.querySelector(`[name="${name}"]`)]));
  let tags=[...new Set(params.getAll('tag'))].slice(0,10),page=Math.max(1,parseInt(params.get('page'),10)||1),controller,tagController,filterController;
  let timer,requestTimer,slowTimer,disposed=false,sequence=0,suggestSequence=0,activeSuggestion=-1,visibleSuggestions=[],filtersLoaded=false;
  const scope=()=>scopeValue(scopeInputs.find(control=>control.checked)?.value);
@@ -144,7 +156,7 @@ export function bindResearch({params,sources=[],searchSources}){
    const active=section.dataset.filterScope==='sources'?collection==='sources':collection!=='sources';
    section.hidden=!active;section.disabled=!active;
   }
-  const count=[...urlParams()].filter(([key])=>['source','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage','exact'].includes(key)).length;
+  const count=[...urlParams()].filter(([key])=>['source','studyType','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage','exact'].includes(key)).length;
   document.getElementById('research-filter-count').textContent=count?` (${count})`:'';
  }
  function chips(){selected.innerHTML=tags.map(tag=>`<button type="button" class="selected" data-remove-tag="${escape(tag)}" aria-label="Remove topic: ${escape(tag)}">${escape(tag)} ×</button>`).join('')+(tags.length>1?'<span class="research-tag-help">All selected topics must match.</span>':'');}
@@ -185,6 +197,7 @@ export function bindResearch({params,sources=[],searchSources}){
    const current=controls.source.value,listed=data.sources.filter(item=>item.id&&item.name).sort((a,b)=>a.name.localeCompare(b.name));
    if(current&&!listed.some(item=>item.id===current))listed.push({id:current,name:controls.source.selectedOptions?.[0]?.textContent||current});
    controls.source.innerHTML='<option value="">All sources</option>'+listed.map(item=>`<option value="${escape(item.id)}"${item.id===current?' selected':''}>${escape(item.name)}</option>`).join('');
+   if(data.studyTypes&&controls.studyType)controls.studyType.innerHTML=studyTypeOptions(controls.studyType.value,data.studyTypes);
    status.textContent='';
   }catch{if(!disposed){status.textContent='The full catalogue source list could not be loaded. You can still search by topic or year.';filtersLoaded=false;}}finally{clearTimeout(timeout);}
  }
@@ -208,7 +221,7 @@ export function bindResearch({params,sources=[],searchSources}){
  async function showMedia(runId){
   const host=document.getElementById('search-media-results');if(!host)return;host.hidden=true;host.innerHTML='';
   const f=filterValues(),q=[input.value.trim(),...tags].filter(Boolean).join(' ');
-  if(scope()!=='both'||page>1||!q||f.source||f.yearFrom||f.yearTo)return;
+  if(scope()!=='both'||page>1||!q||f.source||f.studyType||f.yearFrom||f.yearTo)return;
   try{
    const response=await fetch('/api/explore/media?'+new URLSearchParams({q:q.slice(0,200),size:'3',...(exact.checked?{exact:'1'}:{})}),{signal:controller.signal});if(!response.ok)return;
    const data=await response.json();if(disposed||runId!==sequence)return;
@@ -224,7 +237,7 @@ export function bindResearch({params,sources=[],searchSources}){
   document.getElementById('research-help').textContent='';
   // With nothing to search for, show the areas of interest instead of the whole catalogue.
   const landing=document.getElementById('search-landing'),layout=document.getElementById('search-results'),scopeTabs=form.querySelector('.search-scope'),assistant=document.getElementById('search-assistant');
-  const empty=!query&&!tags.length&&![...requestParams.keys()].some(key=>['source','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage'].includes(key));
+  const empty=!query&&!tags.length&&![...requestParams.keys()].some(key=>['source','studyType','yearFrom','yearTo','sourceType','sourceCountry','sourceLanguage'].includes(key));
   if(landing)landing.hidden=!empty;if(layout)layout.hidden=empty;if(scopeTabs)scopeTabs.hidden=true;document.getElementById('search-hero')?.classList.toggle('is-compact',!empty);
   if(assistant)assistant.innerHTML=empty?'':assistantPanel([query,...tags].filter(Boolean).join(', '));
   if(empty){results.setAttribute('aria-busy','false');return;}
