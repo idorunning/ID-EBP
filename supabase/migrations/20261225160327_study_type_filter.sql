@@ -22,7 +22,7 @@ begin
  and (filters->>'studyType' is null or r.study_type=filters->>'studyType')$r$);
   if n = d then raise exception 'search_research_v2 did not match the expected text (filter)'; end if;
   d := n;
-  n := replace(d, 'authors,publication,kind,summary,access,status,checked,tags,', 'authors,publication,kind,study_type,summary,access,status,checked,tags,');
+  n := replace(d, 'authors,publication,kind,summary,', 'authors,publication,kind,study_type,summary,');
   if n = d then raise exception 'search_research_v2 did not match the expected text (columns)'; end if;
   execute n;
 end $$;

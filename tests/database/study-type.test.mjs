@@ -19,7 +19,7 @@ test('study type labels are queued, collected once and only confident ones reach
   create sequence net.ids;create table net.sent(id bigint,url text,body jsonb);
   create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds int) returns bigint language sql as $$insert into net.sent select nextval('net.ids'),url,body returning id$$;
   create function net.http_get(url text,headers jsonb,timeout_milliseconds int) returns bigint language sql as $$insert into net.sent select nextval('net.ids'),url,null returning id$$;`);
- await db.exec(await migration('20261225130000_study_type_labelling.sql'));
+ await db.exec(await migration('20261225155341_study_type_labelling.sql'));
  const long=' '+'Police officers and residents took part in the study. '.repeat(4);
  for(const [id,title,kind,summary] of [['a','A randomised controlled trial of patrol','report',long],['b','A systematic review of patrol','report',long],['c','Evaluation of a scheme','report',long],['d','A history of policing','report',long],['e','A randomised trial','report','Short'],['f','A randomised trial of news','not-research',long]])
   await db.query('insert into public.research_records(id,title,kind_std,summary) values($1,$2,$3,$4)',[id,title,kind,summary]);
