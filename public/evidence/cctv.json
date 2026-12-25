@@ -1,0 +1,597 @@
+{
+ "slug": "cctv",
+ "name": "CCTV and public space cameras",
+ "checked": "2026-12-25",
+ "standfirst": "CCTV (closed-circuit television) in public space means video cameras that watch or record places such as streets, car parks and stations. Police, councils or security staff may monitor them live or review the footage after an incident.",
+ "evidenceBase": "The records include systematic reviews and many quasi-experiments, which compare places with cameras to similar places without them but do not assign cameras at random. Many of the local evaluations are from United States cities, with others from Britain, Sweden, Taiwan, Mexico and South Korea. There are also Australian studies of how police use footage, and South Korean work on public attitudes, control rooms and law.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R9410",
+    "IDEBP-R11461"
+   ],
+   "text": "A 2009 review and a 2023 report found an overall reduction in crime where CCTV was used, with the largest effects in car parks. The 2009 review called the reduction modest, and the 2023 report also gave a small average effect that was not statistically significant."
+  },
+  {
+   "ids": [
+    "IDEBP-R9410",
+    "IDEBP-R13491"
+   ],
+   "text": "The 2009 review found small effects in city and town centres that were not statistically significant, meaning chance could explain them, and a 2008 Campbell review found no effect on violent crime."
+  },
+  {
+   "ids": [
+    "IDEBP-R5050",
+    "IDEBP-R30132"
+   ],
+   "text": "Footage was associated with more solved crime on the New South Wales rail network, but CCTV alone did not improve the solving of shootings in Chicago."
+  },
+  {
+   "ids": [
+    "IDEBP-R13491",
+    "IDEBP-R6415",
+    "IDEBP-R8604"
+   ],
+   "text": "The main uncertainty is what cameras add by themselves and where, because car park schemes included other measures and results varied between sites in Philadelphia and Britain."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Reviews found a modest overall fall in crime, largest in car parks",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R11461"
+     ],
+     "text": "A 2023 technical report on CCTV and crime involving children and young people, based mainly on a 2019 meta-analysis (a study that pools results from many evaluations), reported a significant overall reduction in crime, with the largest effects in car parks. Its record also gives a small average effect that was not statistically significant, without saying which outcome this covers."
+    },
+    {
+     "ids": [
+      "IDEBP-R9410"
+     ],
+     "text": "An earlier review, published in 2009, pooled 44 evaluations and found a 16% decrease in crime in camera areas compared with control areas, which are similar places used for comparison."
+    },
+    {
+     "ids": [
+      "IDEBP-R9410"
+     ],
+     "text": "In that review, crime fell by 51% in car park schemes, and this largely drove the overall result."
+    },
+    {
+     "ids": [
+      "IDEBP-R9410"
+     ],
+     "text": "The decreases were 7% in city and town centres and in public housing, and 23% on public transport, but none of these was statistically significant, meaning chance could explain them."
+    },
+    {
+     "ids": [
+      "IDEBP-R13491"
+     ],
+     "text": "A 2008 Campbell review, also of 44 evaluations, noted that all six car park schemes combined cameras with other measures such as extra guards, better lighting and fencing, so the effect of the cameras alone could not be separated."
+    }
+   ]
+  },
+  {
+   "heading": "A Campbell review found no effect on violent crime",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13491"
+     ],
+     "text": "The 2008 Campbell review found that CCTV did not have an effect on levels of violent crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R8016"
+     ],
+     "text": "In Malmö, Sweden, a before-and-after study of cameras monitored by police operators in a nightlife area found no significant change in assaults."
+    },
+    {
+     "ids": [
+      "IDEBP-R6446",
+      "IDEBP-R1260"
+     ],
+     "text": "A matched study in Newark, New Jersey, found no effect on violent crime, and an evaluation of cameras at businesses in Detroit found little effect on violence."
+    },
+    {
+     "ids": [
+      "IDEBP-R5147",
+      "IDEBP-R5866"
+     ],
+     "text": "Robbery was an exception in some places: it fell significantly at camera sites in Taipei City, and cameras in Stockholm subway stations deterred robbery and pickpocketing."
+    },
+    {
+     "ids": [
+      "IDEBP-R25491"
+     ],
+     "text": "A South Korean study using district data reported a significant effect on homicide, but found deterrent effects only in metropolitan areas."
+    }
+   ]
+  },
+  {
+   "heading": "Results differed widely between sites, even within one scheme",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R8604"
+     ],
+     "text": "An evaluation of 13 CCTV projects in Britain found a statistically significant crime reduction in only two, while crime rose in seven areas."
+    },
+    {
+     "ids": [
+      "IDEBP-R6415"
+     ],
+     "text": "In Philadelphia, the introduction of cameras was associated with a 13% reduction in crime, but as many sites showed no benefit as showed a positive result."
+    },
+    {
+     "ids": [
+      "IDEBP-R11924"
+     ],
+     "text": "In Baltimore, total monthly crime fell significantly in three camera areas, including downtown, but not in the North Avenue area."
+    },
+    {
+     "ids": [
+      "IDEBP-R5147"
+     ],
+     "text": "In Taipei City, cameras had no significant effect on property crime other than robbery, and some sites did significantly better than others."
+    },
+    {
+     "ids": [
+      "IDEBP-R18411"
+     ],
+     "text": "A study across police sectors in Mexico City from 2008 to 2012 found no evidence that installing cameras reduced crime."
+    }
+   ]
+  },
+  {
+   "heading": "Coverage, visibility and type of operator were linked to results",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13491"
+     ],
+     "text": "The 2008 Campbell review found that CCTV was more effective where cameras covered a high share of the area."
+    },
+    {
+     "ids": [
+      "IDEBP-R4815"
+     ],
+     "text": "A 2019 systematic review using 165 evaluations found larger crime prevention effects in schemes operated by private security staff than in those operated by police or by mixed teams."
+    },
+    {
+     "ids": [
+      "IDEBP-R10641"
+     ],
+     "text": "In a single study in Schenectady, New York, more visible cameras had a greater impact, and the effect on disorder was more consistent than the effect on crime."
+    }
+   ]
+  },
+  {
+   "heading": "Links between cameras and solved crime varied by place and offence",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R5050"
+     ],
+     "text": "On the New South Wales rail network in Australia, police solved 24.8% of matters where footage was requested, compared with 21.0% of matched matters where it was not."
+    },
+    {
+     "ids": [
+      "IDEBP-R5050"
+     ],
+     "text": "The increases in that study were larger for theft and property damage than for assault."
+    },
+    {
+     "ids": [
+      "IDEBP-R11579"
+     ],
+     "text": "In Milwaukee, junctions with new cameras had significantly higher clearance rates, meaning the share of crimes solved, than comparison junctions."
+    },
+    {
+     "ids": [
+      "IDEBP-R30132"
+     ],
+     "text": "In Chicago, CCTV alone did not improve clearance of fatal or non-fatal shootings between 2005 and 2019."
+    },
+    {
+     "ids": [
+      "IDEBP-R2185"
+     ],
+     "text": "In interviews with 146 New South Wales officers who had recently requested rail footage, one in three reported problems with image quality or coverage."
+    }
+   ]
+  },
+  {
+   "heading": "Evidence on whether cameras move crime elsewhere is mixed",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13491"
+     ],
+     "text": "The 2008 Campbell review could not conclude whether CCTV displaces crime, meaning moves it elsewhere, or spreads benefits to nearby areas."
+    },
+    {
+     "ids": [
+      "IDEBP-R9414"
+     ],
+     "text": "A study using a national CCTV evaluation detected movement of crime to other places only infrequently, and the clearest cases were within the target areas themselves."
+    },
+    {
+     "ids": [
+      "IDEBP-R5866"
+     ],
+     "text": "In Stockholm, crime fell by approximately 25% at city centre subway stations, but some of it was displaced to surrounding areas."
+    },
+    {
+     "ids": [
+      "IDEBP-R10148",
+      "IDEBP-R4646"
+     ],
+     "text": "A study of police-monitored cameras in Newark, New Jersey, found no significant displacement, and a study of lift robberies in Hong Kong public housing found no evidence that offending moved elsewhere."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R13491"
+   ],
+   "text": "Much of the older review evidence comes from one country: 34 of the 44 evaluations in the 2008 Campbell review were from the United Kingdom."
+  },
+  {
+   "ids": [
+    "IDEBP-R11461"
+   ],
+   "text": "The 2023 technical report draws mainly on a 2019 meta-analysis by Piza and colleagues, and it notes recurring design problems in UK schemes. The full 2019 paper is not among the records listed here."
+  },
+  {
+   "ids": [
+    "IDEBP-R10920"
+   ],
+   "text": "The record for the one randomised trial of cameras listed here, from Newark, New Jersey, describes what was tested but does not give the results."
+  },
+  {
+   "ids": [],
+   "text": "The records on cameras that use artificial intelligence cover proposals, public acceptance, law and crime prediction. None of those listed here reports a test of whether such cameras reduce crime in public places."
+  },
+  {
+   "ids": [
+    "IDEBP-R5050"
+   ],
+   "text": "The New South Wales rail study compared matched cases, so it shows that footage was associated with more solved crime but cannot rule out other differences between the cases."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Which offence, in which type of place, is the scheme meant to reduce?",
+   "why": "Reviews from 2008 and 2009 found the largest effects in car parks. The 2008 review found CCTV most effective there against vehicle crime, and found no effect on violent crime.",
+   "ids": [
+    "IDEBP-R9410",
+    "IDEBP-R13491"
+   ]
+  },
+  {
+   "question": "Who will operate the cameras, and how much of the area will they cover?",
+   "why": "Results in the reviews differed by who operated the cameras and by how much of the area they covered.",
+   "ids": [
+    "IDEBP-R4815",
+    "IDEBP-R13491"
+   ]
+  },
+  {
+   "question": "Can investigators get usable footage quickly?",
+   "why": "In studies of the New South Wales rail network, one in three investigators interviewed had problems with image quality or coverage, and timely access to footage was associated with higher clearance rates.",
+   "ids": [
+    "IDEBP-R2185",
+    "IDEBP-R5050"
+   ]
+  },
+  {
+   "question": "What will the system cost to install, run and maintain?",
+   "why": "An Australian report on a grant-funded scheme says many agencies only become aware of the real cost of CCTV after installing it.",
+   "ids": [
+    "IDEBP-R2488"
+   ]
+  },
+  {
+   "question": "What legal basis applies locally, and how will privacy concerns be handled?",
+   "why": "Residents in Las Vegas raised privacy objections to cameras, and an article on German constitutional principles says cameras need a basis in statute.",
+   "ids": [
+    "IDEBP-R8327",
+    "IDEBP-R27908"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R11461",
+   "design": "Evidence summary",
+   "finding": "Drawing mainly on a 2019 meta-analysis, it reported a significant overall crime reduction, with the largest effects in car parks, but also a small average effect that was not statistically significant and recurring design problems in UK schemes.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R9410",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Crime fell 16% in camera areas compared with control areas across 44 evaluations, driven largely by car parks; effects in most other settings were small and not significant.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R13491",
+   "design": "Systematic review or meta-analysis",
+   "finding": "CCTV had a modest effect on crime, strongest for vehicle crime in car parks, and no effect on violent crime; evidence on displacement was inconclusive.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R4815",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Schemes operated by private security staff had larger crime prevention effects than those operated by police or by mixed teams.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R8604",
+   "design": "Quasi-experiment",
+   "finding": "Of 13 CCTV projects compared with control areas, only two showed a statistically significant crime reduction, while crime rose in seven areas.",
+   "setting": "Britain"
+  },
+  {
+   "id": "IDEBP-R5866",
+   "design": "Quasi-experiment",
+   "finding": "Cameras reduced crime by approximately 25% at city centre subway stations, mainly pickpocketing and robbery, with some crime displaced to surrounding areas.",
+   "setting": "Stockholm, Sweden"
+  },
+  {
+   "id": "IDEBP-R6446",
+   "design": "Quasi-experiment",
+   "finding": "Found modest support for CCTV as a deterrent to auto theft, and no effect on theft from vehicles or violent crime.",
+   "setting": "Newark, New Jersey, United States"
+  },
+  {
+   "id": "IDEBP-R5147",
+   "design": "Quasi-experiment",
+   "finding": "Police-monitored cameras had no significant effect on property crime except robbery, and results differed considerably between sites.",
+   "setting": "Taipei City, Taiwan"
+  },
+  {
+   "id": "IDEBP-R6415",
+   "design": "Quasi-experiment",
+   "finding": "Introducing cameras was associated with a 13% reduction in crime, but as many sites showed no benefit as showed a positive result.",
+   "setting": "Philadelphia, United States"
+  },
+  {
+   "id": "IDEBP-R8016",
+   "design": "Quasi-experiment",
+   "finding": "Found no significant change in assaults after actively monitored, police-operated cameras were introduced in a nightlife area.",
+   "setting": "Malmö, Sweden"
+  },
+  {
+   "id": "IDEBP-R1260",
+   "design": "Quasi-experiment",
+   "finding": "Cameras at businesses were followed by a brief rise in property crime reports, later relative falls in property crime and disorder, and little effect on violence.",
+   "setting": "Detroit, United States"
+  },
+  {
+   "id": "IDEBP-R5050",
+   "design": "Observational study",
+   "finding": "Police solved 24.8% of rail matters where footage was requested, compared with 21.0% of matched matters where it was not.",
+   "setting": "New South Wales, Australia"
+  },
+  {
+   "id": "IDEBP-R30132",
+   "design": "Quasi-experiment",
+   "finding": "Neither CCTV nor gunshot detection alone improved clearance of shootings; Strategic Decision Support Centers were linked to higher clearance of non-fatal shootings.",
+   "setting": "Chicago, United States"
+  }
+ ],
+ "search": "CCTV crime prevention",
+ "references": [
+  {
+   "id": "IDEBP-R9410",
+   "title": "Public area CCTV and crime prevention: An updated systematic review and meta‐analysis",
+   "url": "https://doi.org/10.1080/07418820802506206",
+   "authors": "Brandon C. Welsh; David P. Farrington",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11461",
+   "title": "CCTV",
+   "url": "https://youthendowmentfund.org.uk/wp-content/uploads/2023/06/CCTV-Technical-Report_June-2023.pdf",
+   "authors": "Hannah Gaffney; Darrick Jolliffe; Howard White",
+   "year": 2023,
+   "source": "Youth Endowment Fund Toolkit"
+  },
+  {
+   "id": "IDEBP-R13491",
+   "title": "Effects of Closed Circuit Television Surveillance on Crime",
+   "url": "https://doi.org/10.4073/csr.2008.17",
+   "authors": "Brandon C. Welsh; David P. Farrington",
+   "year": 2008,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R5050",
+   "title": "Does CCTV help police solve crime?",
+   "url": "https://doi.org/10.52922/ti09166",
+   "authors": "Anthony Morgan; Christopher Dowling",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R30132",
+   "title": "The relative and joint effects of gunshot detection technology and video surveillance cameras on case clearance in Chicago",
+   "url": "https://doi.org/10.1111/1745-9133.70001",
+   "authors": "Piza, E. L.; Connealy, N. T.; Arietti, R. A. and others",
+   "year": 2025,
+   "source": "Eric Piza — publications and research briefs"
+  },
+  {
+   "id": "IDEBP-R6415",
+   "title": "The crime reduction effects of public CCTV cameras: A multi-method spatial approach",
+   "url": "https://doi.org/10.1080/07418820902873852",
+   "authors": "Jerry H. Ratcliffe; Travis Taniguchi; Ralph B. Taylor",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8604",
+   "title": "Assessing the impact of CCTV",
+   "url": "https://www.ojp.gov/ncjrs/virtual-library/abstracts/assessing-impact-cctv",
+   "authors": "Martin Gill; Angela Spriggs",
+   "year": 2005,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8016",
+   "title": "Hot Spot Policing with actively monitored CCTV cameras: Does it reduce assaults in public places?",
+   "url": "https://journals.sagepub.com/doi/10.1177/1057567716639098",
+   "authors": "Manne Gerell",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6446",
+   "title": "The crime prevention effect of CCTV in public places: a propensity score analysis",
+   "url": "https://doi.org/10.1080/0735648x.2016.1226931",
+   "authors": "Eric L. Piza",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1260",
+   "title": "Micro Places – Circo & McGarrell (2021)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-circo-and-mcgarrell-2021/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R5147",
+   "title": "Does the police-monitored CCTV scheme really matter on crime reduction? A quasi-experimental test in Taiwan’s Taipei City",
+   "url": "https://doi.org/10.1177/0306624x18780101",
+   "authors": "Yung-Lien Lai; Chuen-Jim Sheu; Yi-Fen Lu",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5866",
+   "title": "The effects of surveillance cameras on crime: Evidence from the Stockholm subway",
+   "url": "https://doi.org/10.1111/ecoj.12327",
+   "authors": "Mikael Priks",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R25491",
+   "title": "The effectiveness of CCTV as the crime prevention policy",
+   "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001850942",
+   "authors": "Park Eun Hyung; Jeong Jisu",
+   "year": 2014,
+   "source": "The Korean Association of Police Science Review (한국경찰학회보)"
+  },
+  {
+   "id": "IDEBP-R11924",
+   "title": "Public Surveillance Cameras (Baltimore, Maryland)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/public-surveillance-cameras-baltimore-maryland",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2014,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R18411",
+   "title": "Are video surveillance cameras effective in reducing crime?",
+   "url": "https://doi.org/10.17141/urvio.19.2016.2406",
+   "authors": "Víctor Manuel Sánchez Valdés",
+   "year": 2016,
+   "source": "FLACSO Ecuador — URVIO security studies journal"
+  },
+  {
+   "id": "IDEBP-R4815",
+   "title": "Private security and closed-circuit television (CCTV) surveillance: A systematic review of function and performance",
+   "url": "https://doi.org/10.1177/1043986219890192",
+   "authors": "Brandon C. Welsh; Eric L. Piza; Amanda L. Thomas and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R10641",
+   "title": "Here’s looking at you: An evaluation of public CCTV cameras and their effects on crime and disorder",
+   "url": "https://doi.org/10.1177/0734016813492415",
+   "authors": "Sarah J. McLean; Robert E. Worden; MoonSun Kim",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11579",
+   "title": "Milwaukee’s (Wis.) Closed-Circuit Television Camera Program",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/milwaukees-wis-closed-circuit-television-camera-program",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2021,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R2185",
+   "title": "How do police use CCTV footage in criminal investigations?",
+   "url": "https://www.aic.gov.au/publications/tandi/tandi575",
+   "authors": "Christopher Dowling; Anthony Morgan; Alexandra Gannoni and others",
+   "year": 2019,
+   "source": "Australian Institute of Criminology"
+  },
+  {
+   "id": "IDEBP-R9414",
+   "title": "Does CCTV displace crime?",
+   "url": "https://doi.org/10.1177/1748895809102554",
+   "authors": "Sam Waples; Martin Gill; Peter Fisher",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R10148",
+   "title": "Police-monitored CCTV cameras in Newark, NJ: A quasi-experimental test of crime deterrence",
+   "url": "https://doi.org/10.1007/s11292-011-9125-9",
+   "authors": "Joel M. Caplan; Leslie W. Kennedy; Gohar Petrossian",
+   "year": 2011,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4646",
+   "title": "CCTV and robbery in high-rise public housing in Hong Kong",
+   "url": "https://doi.org/10.1108/sc-03-2020-0012",
+   "authors": "Lina Chow; Rob I. Mawby",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R10920",
+   "title": "The effects of merging proactive CCTV monitoring with directed police patrol: a randomized controlled trial",
+   "url": "https://doi.org/10.1007/s11292-014-9211-x",
+   "authors": "Eric L. Piza; Joel M. Caplan; Leslie W. Kennedy and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R2488",
+   "title": "Considering local context when evaluating a closed circuit television system in public spaces",
+   "url": "https://www.aic.gov.au/publications/tandi/tandi430",
+   "authors": "Jessica Anderson; Amanda McAtamney",
+   "year": 2011,
+   "source": "Australian Institute of Criminology"
+  },
+  {
+   "id": "IDEBP-R8327",
+   "title": "Citizen acceptance of police interventions: An example of CCTV surveillance in Las Vegas, Nevada",
+   "url": "https://doi.org/10.1080/1478601x.2015.1088230",
+   "authors": "William H. Sousa; Tamara D. Madensen",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R27908",
+   "title": "Police-law issues concerning the installation of surveillance cameras",
+   "url": "https://doi.org/10.22816/polsci.2014.14.4.002",
+   "authors": "Hyun Jung Park; 서정범",
+   "year": 2014,
+   "source": "Journal of Police Science (경찰학연구) — Korean National Police University"
+  }
+ ]
+}

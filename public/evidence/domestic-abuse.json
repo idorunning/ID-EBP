@@ -1,0 +1,579 @@
+{
+ "slug": "domestic-abuse",
+ "name": "Police responses to domestic abuse",
+ "checked": "2026-12-25",
+ "standfirst": "Police responses to domestic abuse are the actions officers and partner agencies take when abuse by a partner, former partner or family member is reported. They include attending calls, arrest, risk assessment, protection orders, victim support and work with offenders.",
+ "evidenceBase": "The records include systematic reviews, randomised trials, quasi-experiments, surveys and studies of police case records. The trials come mainly from England and the United States, with other research from countries including Australia, Canada and Brazil.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R13496",
+    "IDEBP-R2227"
+   ],
+   "text": "Systematic reviews found no statistically significant reduction in repeat assault from court-ordered programmes for abusive men, and a small reduction in domestic violence associated with protection orders."
+  },
+  {
+   "ids": [
+    "IDEBP-R1316",
+    "IDEBP-R10445",
+    "IDEBP-R12098"
+   ],
+   "text": "Trials of follow-up support and specialist units gave mixed results: some improved victims' satisfaction or wellbeing without reducing repeat abuse, while one in Charlotte-Mecklenburg, North Carolina, found less reoffending."
+  },
+  {
+   "ids": [
+    "IDEBP-R1544",
+    "IDEBP-R1477"
+   ],
+   "text": "Single trials in England reported less crime harm after workshops for first-time, low-risk offenders, and faster contact and higher satisfaction among female partner violence victims after video response."
+  },
+  {
+   "text": "Evidence on arrest is unsettled: a United States survey found no clear link between arrest and repeat abuse, and a 2007 report found that laws requiring arrest increased partner homicides.",
+   "ids": [
+    "IDEBP-R4309",
+    "IDEBP-R9031"
+   ]
+  },
+  {
+   "ids": [
+    "IDEBP-R8823",
+    "IDEBP-R4334"
+   ],
+   "text": "The main uncertainty is that a rise in repeat calls to police may partly reflect victims reporting more, so police records alone may not show whether abuse has changed."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Court-ordered programmes show no clear reduction in repeat assault, but two studies of other programmes for men were more positive",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13496"
+     ],
+     "text": "A 2021 Campbell systematic review pooled evaluations of court-ordered programmes for men convicted of partner violence. It found no statistically significant reduction in repeat assault compared with routine legal procedures such as probation monitoring."
+    },
+    {
+     "ids": [
+      "IDEBP-R1544"
+     ],
+     "text": "A randomised trial in the Southampton area of England tested a different group: men who admitted a first, low-risk offence and received a conditional caution, which is a caution with requirements attached. Those required to attend two day-long workshops had a total crime harm score 27% lower over one year than those not required to attend."
+    },
+    {
+     "ids": [
+      "IDEBP-R1544"
+     ],
+     "text": "The effect in that trial varied over time. Harm was 72% lower in the first study period, but the 21% reduction in the second period was not statistically significant."
+    },
+    {
+     "ids": [
+      "IDEBP-R7535"
+     ],
+     "text": "A small quasi-experiment compared 40 moderate-to-high-risk men who attended a second-responder programme with 40 matched men who did not. The men who attended had lower domestic violence reoffending at one and two years, but they were not randomly assigned."
+    }
+   ]
+  },
+  {
+   "heading": "Follow-up with victims and couples has mixed effects on repeat abuse",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1316"
+     ],
+     "text": "A randomised trial of Project 360 in Leicestershire, England, tested support workers based in the police who contacted victims of repeat domestic violence. Victim satisfaction and willingness to report improved, but repeat incidents did not fall."
+    },
+    {
+     "ids": [
+      "IDEBP-R10445"
+     ],
+     "text": "A randomised trial with 236 women compared outreach by community-based advocates with referral through the criminal justice system. After a year, outreach was linked with lower fear and fewer symptoms of depression and post-traumatic stress, but not with less revictimisation."
+    },
+    {
+     "ids": [
+      "IDEBP-R12098"
+     ],
+     "text": "In Charlotte-Mecklenburg, North Carolina, a randomised trial found less reoffending in cases handled by a specialist police unit than in cases left to ordinary patrol officers."
+    },
+    {
+     "ids": [
+      "IDEBP-R1540"
+     ],
+     "text": "A randomised trial in Berkshire, England, combined victim support, counselling for perpetrators and police home visits. Crime harm scores improved compared with the control group, but the difference was significant only when outlying cases were removed, and non-crime domestic events were more frequent in the treatment group."
+    },
+    {
+     "ids": [
+      "IDEBP-R8823"
+     ],
+     "text": "Clients of a police and social services programme called the Family Violence Response Team had a repeat police call rate 1.7 times that of an earlier comparison group. The authors said this raised concerns, although increased reporting could not be ruled out."
+    }
+   ]
+  },
+  {
+   "heading": "Protection orders are linked to a small reduction in domestic violence, but proactive enforcement added no benefit in one US trial",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R2227"
+     ],
+     "text": "A 2018 systematic review by the Australian Institute of Criminology found that protection orders were associated with a small but significant reduction in domestic violence."
+    },
+    {
+     "ids": [
+      "IDEBP-R2227"
+     ],
+     "text": "The review found that orders appeared more effective when the victim had fewer ties to the perpetrator and more capacity for independence. They appeared less effective for offenders with a history of crime, violence and mental health issues."
+    },
+    {
+     "ids": [
+      "IDEBP-R10877",
+      "IDEBP-R1306"
+     ],
+     "text": "A randomised trial of 466 cases in Lexington County, South Carolina, tested proactive police contact with victims after courts issued no-contact orders. It found no improvement in victim safety and no reduction in reoffending compared with routine enforcement."
+    },
+    {
+     "ids": [
+      "IDEBP-R11695"
+     ],
+     "text": "A programme profile of court-ordered GPS monitoring before trial in a western United States jurisdiction reported no change in rearrest or missed court dates."
+    }
+   ]
+  },
+  {
+   "heading": "Arrest was not clearly linked to less repeat abuse in one victim survey, and studies of different arrest laws found both higher and lower partner homicide",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4309"
+     ],
+     "text": "An analysis of 2,221 victims in the National Crime Victimization Survey from 1996 to 2012 found no clear relationship between arrest and repeat victimisation. The estimate was imprecise, so it does not prove that arrest has no effect."
+    },
+    {
+     "ids": [
+      "IDEBP-R4309"
+     ],
+     "text": "In the same analysis, reporting to the police was associated with a 34 percent reduction in the risk of repeat victimisation, and use of victim services with a 40 percent reduction."
+    },
+    {
+     "ids": [
+      "IDEBP-R9031"
+     ],
+     "text": "A 2007 report on United States laws that require police to arrest found that they increased intimate partner homicides. The author suggested that reduced reporting was the reason, and noted that an earlier randomised experiment in Minnesota, run when arrest was optional, had found that arrest reduced future violence."
+    },
+    {
+     "ids": [
+      "IDEBP-R9642"
+     ],
+     "text": "A separate study of 46 large US cities from 1979 to 2003 looked at laws that allow arrest without a warrant for breaching a domestic violence restraining order. These laws were associated with lower rates of intimate partner homicide."
+    }
+   ]
+  },
+  {
+   "heading": "Rapid video response in Kent was faster and raised some victims' satisfaction",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1477",
+      "IDEBP-R30477"
+     ],
+     "text": "A randomised trial in Kent, England, offered an immediate video call with an officer to consenting domestic abuse callers. The calls were eligible non-emergency ones where the offender was not present."
+    },
+    {
+     "ids": [
+      "IDEBP-R1477"
+     ],
+     "text": "The average response time was 3 minutes for video, compared with 1969 minutes for trying to send a police car."
+    },
+    {
+     "ids": [
+      "IDEBP-R1477"
+     ],
+     "text": "Among female victims of intimate partner violence, 89% in the video group were satisfied, compared with 78% in the usual response group."
+    },
+    {
+     "ids": [
+      "IDEBP-R1477"
+     ],
+     "text": "Arrest rates were 24% in the video group and 16% in the usual response group. Arrest is a measure of police activity and does not show whether victims were safer."
+    }
+   ]
+  },
+  {
+   "heading": "Some risk assessment tools are moderately accurate, but most studies were run by researchers and not in real-world use",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4195"
+     ],
+     "text": "A 2019 systematic review covered tools that assess the risk of partner homicide or repeat assault. It found 18 distinct tools tested in eight countries, mostly completed or coded by researchers and not used in real-world settings."
+    },
+    {
+     "ids": [
+      "IDEBP-R6572"
+     ],
+     "text": "A five-question tool called the Danger Assessment-5 was tested with women recruited by police at domestic violence calls. It was moderately accurate at identifying those at risk of severe or near-lethal repeat assault."
+    },
+    {
+     "ids": [
+      "IDEBP-R12582"
+     ],
+     "text": "A Canadian government summary from 2011 found the Spousal Assault Risk Assessment guide moderately accurate at predicting violent reoffending. It noted that the guide had not been tested with female or Aboriginal offenders."
+    },
+    {
+     "ids": [
+      "IDEBP-R5056"
+     ],
+     "text": "In a study of 954 victims in Las Vegas, receiving a lethality assessment screen was associated with lower chances of future victimisation. This was a single doctoral thesis."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R8823",
+    "IDEBP-R4334"
+   ],
+   "text": "Many studies measure repeat abuse through police records, which reflect both abuse and willingness to report. The authors of the Family Violence Response Team study could not rule out increased reporting, and a home-visit study found that women who engaged more were more likely to call police again."
+  },
+  {
+   "ids": [
+    "IDEBP-R4309",
+    "IDEBP-R9031"
+   ],
+   "text": "The evidence on arrest listed here is dated and not from trials: the survey analysis covers 1996 to 2012 and the report on mandatory arrest laws was published in 2007."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here do not include the original papers from randomised trials of arrest, so this page cannot weigh those trials directly."
+  },
+  {
+   "ids": [],
+   "text": "The record for the rapid video response trial does not report whether repeat abuse changed, and the records listed here contain no trial that reports outcomes for children."
+  },
+  {
+   "ids": [],
+   "text": "This page is based on abstracts and short summaries, so details of methods, costs and side effects may be missing."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Is the main aim fewer repeat incidents, less serious harm, or a better experience for victims?",
+   "why": "Trials of Project 360 and of community-based outreach improved some victim outcomes without reducing repeat incidents or revictimisation.",
+   "ids": [
+    "IDEBP-R1316",
+    "IDEBP-R10445"
+   ]
+  },
+  {
+   "question": "How will you tell a rise in reporting from a rise in abuse?",
+   "why": "Two programmes that brought victims into contact with police and support services were linked with more repeat calls to police, and in one of them the authors could not rule out increased reporting.",
+   "ids": [
+    "IDEBP-R8823",
+    "IDEBP-R4334"
+   ]
+  },
+  {
+   "question": "Do your cases match the people who took part in the study?",
+   "why": "The Southampton trial covered only men admitting a first, low-risk offence, and the video response trial covered only consenting callers whose offender was absent.",
+   "ids": [
+    "IDEBP-R1544",
+    "IDEBP-R1477"
+   ]
+  },
+  {
+   "question": "Can staff and partners deliver the planned contact consistently?",
+   "why": "Extra victim contact was hard to achieve in the South Carolina trial, and delivery of programme elements was highly variable in the Berkshire trial.",
+   "ids": [
+    "IDEBP-R1306",
+    "IDEBP-R1540"
+   ]
+  },
+  {
+   "question": "What do local victims want from the police response?",
+   "why": "In one urban community, local teams of advocates, specialist police officers and prosecutors did not increase survivors' participation in prosecution, and surveyed survivors rarely had prosecution as a goal.",
+   "ids": [
+    "IDEBP-R8446"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R13496",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Court-ordered programmes for men convicted of intimate partner violence showed no statistically significant reduction in repeat assault.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R2227",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Protection orders were associated with a small but significant reduction in domestic violence, and appeared less effective for offenders with a history of crime, violence and mental health issues.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4195",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Researchers had tested 18 distinct risk assessment tools for partner homicide or repeat assault, but research on whether they are practical in real settings was lacking.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R1544",
+   "design": "Randomised trial",
+   "finding": "Men with a first, low-risk domestic offence who were required to attend two workshops had a crime harm score 27% lower over one year than the control group, but the effect in the second study period was smaller and not statistically significant.",
+   "setting": "Southampton area, England"
+  },
+  {
+   "id": "IDEBP-R1316",
+   "design": "Randomised trial",
+   "finding": "Contact from support workers based in the police improved victim satisfaction and willingness to report, but did not reduce repeat incidents.",
+   "setting": "Leicestershire, United Kingdom"
+  },
+  {
+   "id": "IDEBP-R10877",
+   "design": "Randomised trial",
+   "finding": "Proactive enforcement of court no-contact orders did not improve victim safety or reduce reoffending compared with routine enforcement, though victims were more aware of the orders.",
+   "setting": "Lexington County, South Carolina"
+  },
+  {
+   "id": "IDEBP-R1477",
+   "design": "Randomised trial",
+   "finding": "Immediate video contact with an officer was much faster than usual response, with higher satisfaction among female partner violence victims and a higher arrest rate.",
+   "setting": "Kent, England"
+  },
+  {
+   "id": "IDEBP-R12098",
+   "design": "Randomised trial",
+   "finding": "Cases handled by a specialist domestic violence unit showed less reoffending than cases left to ordinary patrol officers.",
+   "setting": "Charlotte-Mecklenburg, North Carolina"
+  },
+  {
+   "id": "IDEBP-R10445",
+   "design": "Randomised trial",
+   "finding": "Community-based outreach was linked with lower distress and fear after a year than criminal justice referral, but not with less revictimisation.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R1540",
+   "design": "Randomised trial",
+   "finding": "With combined victim support, perpetrator counselling and home visits, average crime harm scores fell while they rose in the control group, but the difference was significant only with outlying cases removed, and non-crime events were more frequent.",
+   "setting": "Berkshire, England"
+  },
+  {
+   "id": "IDEBP-R4309",
+   "design": "Observational study",
+   "finding": "Arrest was not clearly related to repeat victimisation, while reporting to police and using victim services were each associated with lower risk.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R9031",
+   "design": "Quasi-experiment",
+   "finding": "Laws requiring arrest increased intimate partner homicides, which the author suggested was due to reduced reporting, while family homicides appeared to fall.",
+   "setting": "United States"
+  },
+  {
+   "id": "IDEBP-R8823",
+   "design": "Quasi-experiment",
+   "finding": "Clients of a police and social services response team had a repeat police call rate 1.7 times that of an earlier comparison group, though increased reporting could not be ruled out.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6464",
+   "design": "Quasi-experiment",
+   "finding": "Women's police stations had no strong association with female homicide on average, but were associated with lower rates in metropolitan areas, especially among young women.",
+   "setting": "Brazil"
+  }
+ ],
+ "search": "domestic abuse police response",
+ "references": [
+  {
+   "id": "IDEBP-R13496",
+   "title": "Court-mandated interventions for individuals convicted of domestic violence: An updated Campbell systematic review",
+   "url": "https://doi.org/10.1002/cl2.1151",
+   "authors": "David B. Wilson; Lynette Feder; Ajima Olaghere",
+   "year": 2021,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R2227",
+   "title": "Protection orders for domestic violence: A systematic review",
+   "url": "https://www.aic.gov.au/publications/tandi/tandi551",
+   "authors": "Dowling C; Morgan A; Hulme S and others",
+   "year": 2018,
+   "source": "Australian Institute of Criminology"
+  },
+  {
+   "id": "IDEBP-R1316",
+   "title": "Individuals – Koppensteiner et al. (2019)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-koppensteiner-et-al-2019/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R10445",
+   "title": "The impact of community-based outreach on psychological distress and victim safety in women exposed to intimate partner abuse",
+   "url": "https://doi.org/10.1037/a0027224",
+   "authors": "Anne P. DePrince; Jennifer Labus; Joanne Belknap and others",
+   "year": 2012,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R12098",
+   "title": "Charlotte-Mecklenburg (N.C.) Police Department Domestic Violence Unit",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/charlotte-mecklenburg-nc-police-department-domestic-violence-unit",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2011,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R1544",
+   "title": "Reducing the Harm of Intimate Partner Violence: Randomized Controlled Trial of the Hampshire Constabulary CARA Experiment",
+   "url": "https://doi.org/10.1007/s41887-017-0007-x",
+   "authors": "Heather Strang; Lawrence Sherman; Barak Ariel and others",
+   "year": 2017,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R1477",
+   "title": "Rapid Video Responses (RVR) vs. Face-to-Face Responses by Police Officers to Domestic Abuse Victims: a Randomised Controlled Trial",
+   "url": "https://doi.org/10.1007/s41887-022-00075-w",
+   "authors": "Stacey Rothwell; Kent McFadzien; Heather Strang and others",
+   "year": 2022,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R4309",
+   "title": "The effects of arrest, reporting to the police, and victim services on intimate partner violence",
+   "url": "https://doi.org/10.1177/0022427816678035",
+   "authors": "Min Xie; James P. Lynch",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9031",
+   "title": "Does the certainty of arrest reduce domestic violence? Evidence from mandatory and recommended arrest laws",
+   "url": "https://doi.org/10.3386/w13186",
+   "authors": "Radha Iyengar",
+   "year": 2007,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8823",
+   "title": "Evaluation of a police and social services domestic violence program: Empirical evidence needed to inform public health policies",
+   "url": "https://doi.org/10.1177/1077801205277723",
+   "authors": "Melbourne F. Hovell; Arlene G. Seid; Sandy Liles",
+   "year": 2006,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4334",
+   "title": "The domestic violence home-visit intervention: Impact on police-reported incidents of repeat violence over 12 months",
+   "url": "https://doi.org/10.1891/0886-6708.24.5.591",
+   "authors": "Carla Smith Stover; Gina Poole; Steven Marans",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7535",
+   "title": "Intervening to prevent repeat offending among moderate-to high-risk domestic violence offenders: A second-responder program for men",
+   "url": "https://doi.org/10.1177/0306624x13513709",
+   "authors": "Katreena Scott; Lisa Heslop; Tim Kelly and others",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1540",
+   "title": "Integrated case management of repeated intimate partner violence: a randomized, controlled trial",
+   "url": "https://doi.org/10.1007/s41887-017-0012-0",
+   "authors": "Jonathan Goosey; Lawrence Sherman; Peter Neyroud",
+   "year": 2017,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R10877",
+   "title": "No-Contact orders, victim safety, and offender recidivism in cases of misdemeanor criminal domestic violence: A randomized experiment",
+   "url": "https://doi.org/10.1007/s12103-014-9242-x",
+   "authors": "Robert Brame; Catherine Kaukinen; Angela R. Gover and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1306",
+   "title": "Individuals – Brame et al. (2015)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-brame-et-al-2015/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R11695",
+   "title": "Pretrial GPS Supervision of Intimate Partner Violence Defendants (Western Region, United States)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/pretrial-gps-supervision-intimate-partner-violence-defendants-western-region-united",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2018,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R9642",
+   "title": "Effects of domestic violence policies, alcohol taxes and police staffing levels on intimate partner homicide in large US cities",
+   "url": "https://doi.org/10.1136/ip.2009.024620",
+   "authors": "April M Zeoli; Daniel W Webster",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R30477",
+   "title": "Rapid video response (RVR) for domestic abuse",
+   "url": "https://www.college.police.uk/support-forces/practices/rapid-video-response-rvr-domestic-abuse",
+   "authors": "Kent Police",
+   "year": 2023,
+   "source": "Practice Bank"
+  },
+  {
+   "id": "IDEBP-R4195",
+   "title": "The validity and reliability of available intimate partner homicide and reassault risk assessment tools: A systematic review",
+   "url": "https://doi.org/10.1177/1524838018821952",
+   "authors": "Laurie M. Graham; Kashika M. Sahay; Cynthia F. Rizo and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6572",
+   "title": "Validation and adaptation of the danger assessment-5: A brief intimate partner violence risk assessment",
+   "url": "https://doi.org/10.1111/jan.13459",
+   "authors": "Jill Theresa Messing; Jacquelyn C. Campbell; Carolyn Snider",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R12582",
+   "title": "Assessing The Risk Of Domestic Violence Offenders",
+   "url": "https://www.publicsafety.gc.ca/cnt/rsrcs/pblctns/dmstc-ffndrs/dmstc-ffndrs-eng.pdf",
+   "authors": "Public Safety Canada",
+   "year": 2011,
+   "source": "Public Safety Canada — research publications"
+  },
+  {
+   "id": "IDEBP-R5056",
+   "title": "Stop running in LAPs: Evaluating the lethality assessment program’s effectiveness in reducing repeat intimate partner violence",
+   "url": "https://oasis.library.unlv.edu/thesesdissertations/3652/",
+   "authors": "Dory A. Mizrachi",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8446",
+   "title": "Precinct domestic violence teams: Whose goals should determine program activities",
+   "url": "https://doi.org/10.1300/j039v09n03_04",
+   "authors": "Arlene N. Weisz; Beverly M. Black; Neva Nahan",
+   "year": 2006,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6464",
+   "title": "Women’s police stations and intimate partner violence: Evidence from Brazil",
+   "url": "https://doi.org/10.1596/26003",
+   "authors": "Elizaveta Perova; Sarah Anne Reynolds",
+   "year": 2017,
+   "source": "Global Policing Database"
+  }
+ ]
+}

@@ -128,6 +128,8 @@ function memberSession(request,env,context){
   for(const name of ['Cookie','CF-Connecting-IP','User-Agent','Accept-Language'])if(request.headers.get(name))headers.set(name,request.headers.get(name));
   return worker.fetch(new Request(new URL('/api/session',request.url),{method:'GET',headers}),env,context);
 }
+// The text of a "What the evidence says" page is a static file, so it needs no database read.
+function evidenceData(path){const file=/^\/evidence\/[a-z-]+$/.test(path)&&ASSETS[path+'.json'];return file?JSON.parse(file.body):null;}
 const worker={
   async scheduled(controller,env,context){
     // Use the event's scheduled time, not delivery time, so a delayed trigger
@@ -234,7 +236,7 @@ const worker={
       if(url.pathname==='/sitemap.xml')return new Response(request.method==='HEAD'?null:sitemap(sources),{headers:{...security,'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=60'}});
       if(url.pathname==='/catalogue.json')return new Response(request.method==='HEAD'?null:JSON.stringify({name:'ID-EBP public source catalogue',url:'https://www.id-ebp.org',summaryNotice:'Auto-generated source summaries; source ownership verification is not study-quality certification.',sources:sources.map(s=>({id:s.id,name:s.name,url:s.url,profileUrl:'https://www.id-ebp.org/source/'+s.id,summary:s.about,country:s.country,topics:s.topics,types:s.types,verifiedOwner:Boolean(s.signals?.organisationConfirmed),checked:s.checked}))}),{headers:{...security,'Content-Type':'application/json; charset=utf-8','X-Robots-Tag':production?'index, follow':'noindex, nofollow'}});
       if(url.pathname==='/llms.txt')return new Response(request.method==='HEAD'?null:'# International Directory of Evidence-Based Policing\n\nID-EBP is owned and operated by Thinking About Policing (https://thinkingaboutpolicing.org). It signposts research sources; it does not certify individual studies. Source summaries are auto-generated and labelled.\n\n- [Directory](https://www.id-ebp.org/directory)\n- [Source guide](https://www.id-ebp.org/source-guide)\n- [Ranking and ownership verification](https://www.id-ebp.org/ranking)\n- [Public catalogue JSON](https://www.id-ebp.org/catalogue.json)\n- [Sitemap](https://www.id-ebp.org/sitemap.xml)\n- [Who owns and runs ID-EBP](https://www.id-ebp.org/ownership)\n- [Listing and contact policy](https://www.id-ebp.org/listing-policy)\n- [Terms of use](https://www.id-ebp.org/terms)\n\nContact: hello@thinkingaboutpolicing.org\n',{headers:{...security,'Content-Type':'text/plain; charset=utf-8'}});
-      const page=publicDocument(ASSETS['/index.html'].body,url.pathname,url.searchParams,sources,await mediaForPage(url.pathname));
+      const page=publicDocument(ASSETS['/index.html'].body,url.pathname,url.searchParams,sources,await mediaForPage(url.pathname),evidenceData(url.pathname));
       const nonce=btoa(crypto.randomUUID());
       const html=page.html.replace('<script type="application/ld+json">',`<script type="application/ld+json" nonce="${nonce}">`);
       return new Response(request.method==='HEAD'?null:html,{status:page.status,headers:{...security,'X-Robots-Tag':production&&page.indexable?'index, follow, max-image-preview:large':(production?'noindex, follow':'noindex, nofollow'),'Content-Security-Policy':security['Content-Security-Policy'].replace("script-src 'self'",`script-src 'self' 'nonce-${nonce}'`),'Content-Type':'text/html; charset=utf-8','Cache-Control':page.indexable?'public, max-age=30':'private, no-store'}});

@@ -1,0 +1,574 @@
+{
+ "slug": "body-worn-video",
+ "name": "Body-worn video",
+ "checked": "2026-12-25",
+ "standfirst": "Body-worn video means small cameras worn by police officers to record their encounters with the public. The devices are also called body-worn cameras.",
+ "evidenceBase": "The records cited include a systematic review, a research summary, randomised trials, quasi-experiments, a survey of women who had experienced domestic and family violence, and experiments on how people view footage. Much of the research comes from the United States, with other work from the United Kingdom and Australia and some trials across several countries. Some records describe the same trial, so they are not all separate evidence.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R13546"
+   ],
+   "text": "A 2020 systematic review, which gathers and assesses all studies meeting set criteria, found no clear or consistent effect of cameras on most officer or citizen behaviour, including use of force."
+  },
+  {
+   "ids": [
+    "IDEBP-R13546"
+   ],
+   "text": "The same review found that cameras can reduce complaints against officers, but it is unclear whether encounters improved or reporting changed."
+  },
+  {
+   "ids": [
+    "IDEBP-R4785",
+    "IDEBP-R6712",
+    "IDEBP-R5377"
+   ],
+   "text": "Randomised trials, which allocate cameras by chance, disagree on use of force: there was no significant effect in Washington, DC, lower odds of force in a large British force and an increase in Western Australia."
+  },
+  {
+   "ids": [
+    "IDEBP-R8153",
+    "IDEBP-R8154",
+    "IDEBP-R13546"
+   ],
+   "text": "The main uncertainty is when and why results differ. One analysis linked differences in use of force to officers' choice over recording. A multi-country trial found more assaults on officers wearing cameras, but a later systematic review found no consistent effect on assaults."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Effects on police use of force are inconsistent",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13546"
+     ],
+     "text": "A Campbell systematic review of 30 studies, mostly from the United States, found substantial uncertainty about whether cameras reduce officer use of force."
+    },
+    {
+     "ids": [
+      "IDEBP-R4785"
+     ],
+     "text": "A randomised trial with 2,224 officers in Washington, DC, found very small and statistically insignificant effects on use of force, meaning the differences could be due to chance."
+    },
+    {
+     "ids": [
+      "IDEBP-R6712"
+     ],
+     "text": "A trial in a large British force found a 50 percent reduction in the odds of force during arrests when cameras were present, but this was concentrated in open-hand tactics, with no discernible effect on more aggressive force such as Tasers or batons."
+    },
+    {
+     "text": "The British trial also detected 40 percent more force on camera shifts for handcuffing people who were not resisting, which its authors linked to fuller reporting.",
+     "ids": [
+      "IDEBP-R6712"
+     ]
+    },
+    {
+     "ids": [
+      "IDEBP-R7075"
+     ],
+     "text": "In Las Vegas, United States, officers with cameras generated fewer use of force reports than officers without them."
+    },
+    {
+     "ids": [
+      "IDEBP-R5377",
+      "IDEBP-R11570"
+     ],
+     "text": "Use of force was higher on camera days in a Western Australia trial, and it also rose in a trial in Phoenix, United States."
+    }
+   ]
+  },
+  {
+   "heading": "Complaints fell in the main review, but the reason is unclear",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13546"
+     ],
+     "text": "The Campbell review found that cameras can reduce citizen complaints against officers, but could not tell whether this reflects better encounters or a change in reporting."
+    },
+    {
+     "ids": [
+      "IDEBP-R7075",
+      "IDEBP-R11547"
+     ],
+     "text": "Complaints were lower with cameras in trials in Las Vegas and New York City."
+    },
+    {
+     "ids": [
+      "IDEBP-R4785"
+     ],
+     "text": "The Washington, DC, trial found no statistically significant effect on complaints."
+    },
+    {
+     "ids": [
+      "IDEBP-R8152"
+     ],
+     "text": "A trial made up of seven tests at different sites found a 93% fall in complaints from before to after, but no significant difference between shifts with and without cameras."
+    },
+    {
+     "ids": [
+      "IDEBP-R5377"
+     ],
+     "text": "In the Western Australia trial, complaints increased on camera days."
+    }
+   ]
+  },
+  {
+   "heading": "Officer choice over recording was linked to different force results",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R8153"
+     ],
+     "text": "A subgroup analysis of ten randomised experiments found use of force rates were 37% lower than in comparison conditions where officers followed the recording rules and did not use their own discretion."
+    },
+    {
+     "ids": [
+      "IDEBP-R8153"
+     ],
+     "text": "Where officers chose when to turn cameras on or off during camera shifts, use of force rates were 71% higher than in comparison conditions."
+    },
+    {
+     "ids": [
+      "IDEBP-R8153"
+     ],
+     "text": "These results rest on only three or four sites in each subgroup, and there was no effect on use of force where officers had full choice over recording in both camera and comparison conditions."
+    },
+    {
+     "ids": [
+      "IDEBP-R5140"
+     ],
+     "text": "A small study of 40 officers in Anaheim, United States, found that average activation over six months ranged from 0% to 72% between officers."
+    }
+   ]
+  },
+  {
+   "heading": "A multi-country trial found more assaults on officers wearing cameras",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R8154"
+     ],
+     "text": "Averaged over ten randomised tests in several countries, cameras led to a higher rate of assaults against the officers wearing them and had no effect on police use of force."
+    },
+    {
+     "ids": [
+      "IDEBP-R7147"
+     ],
+     "text": "A paper on a ten-department trial by shift reported 37% higher odds of assault in camera shifts than in shifts without cameras, although assaults across the departments fell by 61% compared with before."
+    },
+    {
+     "ids": [
+      "IDEBP-R13546",
+      "IDEBP-R5377"
+     ],
+     "text": "The later Campbell review found no consistent effect on assaults or resistance against officers, and the Western Australia trial found no influence on assault rates."
+    },
+    {
+     "ids": [
+      "IDEBP-R5488"
+     ],
+     "text": "A trial with railway station staff in England and Wales found a 47% reduction in the odds of assault against staff with cameras, but this setting differs from police patrol."
+    }
+   ]
+  },
+  {
+   "heading": "Effects on arrests and officer-initiated activity vary by place",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13546"
+     ],
+     "text": "The Campbell review found no consistent effect on arrests or on activity that officers start themselves."
+    },
+    {
+     "ids": [
+      "IDEBP-R7075"
+     ],
+     "text": "In Las Vegas, officers with cameras made more arrests and issued more citations than officers without them."
+    },
+    {
+     "ids": [
+      "IDEBP-R5139"
+     ],
+     "text": "In a randomised trial in Milwaukee, United States, cameras did not change the total amount of officer-initiated activity, but officers with cameras made approximately 8% fewer subject stops and 23% more park and walks than the comparison group."
+    },
+    {
+     "ids": [
+      "IDEBP-R4600"
+     ],
+     "text": "A quasi-experiment, which compares groups without random allocation, covered 142 United States departments and found small reductions in arrest rates and no effect on the disparity between Black and White arrests."
+    }
+   ]
+  },
+  {
+   "heading": "Effects on charges, pleas and convictions differ between studies",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R5377"
+     ],
+     "text": "In Western Australia, camera evidence appeared to encourage earlier guilty pleas, but the rates of guilty pleas and convictions did not increase."
+    },
+    {
+     "ids": [
+      "IDEBP-R4785"
+     ],
+     "text": "The Washington, DC, trial found very small and statistically insignificant effects on judicial outcomes."
+    },
+    {
+     "ids": [
+      "IDEBP-R8174"
+     ],
+     "text": "A non-randomised study of intimate partner violence found that camera cases were more likely than non-camera cases to lead to arrest, charges, a guilty plea and a guilty verdict at trial."
+    },
+    {
+     "ids": [
+      "IDEBP-R11569"
+     ],
+     "text": "A profile of police in Phoenix, United States, reports that recorded domestic abuse cases were more likely to lead to arrest, charge and conviction, though processing times improved less than in cases without cameras. The records do not say whether this is the same study."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R13546"
+   ],
+   "text": "The main systematic review listed here dates from 2020, and it says research had not directly addressed whether cameras strengthen police accountability systems or relationships between police and citizens."
+  },
+  {
+   "ids": [
+    "IDEBP-R8152",
+    "IDEBP-R6151"
+   ],
+   "text": "Some trials may have struggled to detect effects: the authors of the seven-test complaints trial thought the effect of cameras had spread to the comparison conditions, and in Spokane, United States, the outcomes were too rare for strong statistical tests."
+  },
+  {
+   "ids": [
+    "IDEBP-R11533",
+    "IDEBP-R3960"
+   ],
+   "text": "Records from Milwaukee, United States, disagree on complaints: a 2023 profile of the trial reports no measurable difference, while a 2020 analysis that followed officers over time found that cameras reduced complaints."
+  },
+  {
+   "ids": [
+    "IDEBP-0001"
+   ],
+   "text": "The College of Policing summary describes the evidence on cost as limited and says it is uncertain whether footage informed court decisions."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Which specific outcome are the cameras meant to change, and how?",
+   "why": "The authors of the Western Australia trial said users should specify how cameras are expected to achieve administrative, evidential, operational or prevention goals.",
+   "ids": [
+    "IDEBP-R5377"
+   ]
+  },
+  {
+   "question": "When must officers record, and who will check that they do?",
+   "why": "Use of force results differed by how much choice officers had over recording, and activation varied widely between officers in Anaheim.",
+   "ids": [
+    "IDEBP-R8153",
+    "IDEBP-R5140"
+   ]
+  },
+  {
+   "question": "How will assaults on officers be recorded and compared before and after cameras are issued?",
+   "why": "A multi-country trial found more assaults on officers wearing cameras, while a later review found no consistent effect.",
+   "ids": [
+    "IDEBP-R8154",
+    "IDEBP-R13546"
+   ]
+  },
+  {
+   "question": "How will people who review footage guard against bias?",
+   "why": "In two experiments, people who watched footage still reached conclusions that matched an officer's misleading report, and their attitudes to police predicted how they read the video.",
+   "ids": [
+    "IDEBP-R6660"
+   ]
+  },
+  {
+   "question": "How will footage from domestic abuse incidents be interpreted and used?",
+   "why": "An Australian study based on a survey of 119 women who had experienced domestic and family violence examined concerns that footage may contribute to the wrong person being identified as the main aggressor.",
+   "ids": [
+    "IDEBP-R2004"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R13546",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Found no clear or consistent effects on most officer or citizen behaviour, including use of force, although cameras can reduce citizen complaints.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R4785",
+   "design": "Randomised trial",
+   "finding": "Found very small and statistically insignificant effects on use of force, civilian complaints, other policing activities and judicial outcomes among 2,224 officers.",
+   "setting": "Washington, DC, United States"
+  },
+  {
+   "id": "IDEBP-R8154",
+   "design": "Randomised trial",
+   "finding": "Averaged over ten tests, cameras had no effect on police use of force but led to more assaults against officers wearing them.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R8152",
+   "design": "Randomised trial",
+   "finding": "Complaints fell 93% from before to after across seven tests, but there was no significant difference between camera and comparison conditions.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R8153",
+   "design": "Randomised trial",
+   "finding": "In subgroup analysis, use of force was 37% lower where officers followed recording rules and 71% higher where they chose when to record, against comparison conditions.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R5377",
+   "design": "Randomised trial",
+   "finding": "Field interviews became more efficient, but use of force and complaints rose on camera days, with no increase in convictions and no influence on assaults against police.",
+   "setting": "Western Australia, Australia"
+  },
+  {
+   "id": "IDEBP-R7075",
+   "design": "Randomised trial",
+   "finding": "Officers with cameras generated fewer complaints and use of force reports, but made more arrests and issued more citations, than officers without cameras.",
+   "setting": "Las Vegas, United States"
+  },
+  {
+   "id": "IDEBP-R6712",
+   "design": "Randomised trial",
+   "finding": "The odds of force during arrests were 50 percent lower with cameras, mainly in open-hand tactics, with no discernible effect on more aggressive force.",
+   "setting": "United Kingdom"
+  },
+  {
+   "id": "IDEBP-R5139",
+   "design": "Randomised trial",
+   "finding": "Cameras did not change total officer-initiated activity, but wearers made approximately 8% fewer subject stops and 23% more park and walks than the comparison group.",
+   "setting": "Milwaukee, United States"
+  },
+  {
+   "id": "IDEBP-R11547",
+   "design": "Randomised trial",
+   "finding": "Cameras reduced complaints and increased the reporting of stops, but did not change arrests or summonses.",
+   "setting": "New York City, United States"
+  },
+  {
+   "id": "IDEBP-R4600",
+   "design": "Quasi-experiment",
+   "finding": "Across 142 local police departments, cameras led to small reductions in arrest rates and had no effect on the disparity between Black and White arrests.",
+   "setting": "United States"
+  },
+  {
+   "id": "IDEBP-R8174",
+   "design": "Quasi-experiment",
+   "finding": "Intimate partner violence cases with cameras were more likely than those without to lead to arrest, charges, a guilty plea and a guilty verdict at trial.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R5488",
+   "design": "Randomised trial",
+   "finding": "Railway station staff with cameras had a 47% reduction in the odds of being assaulted compared with staff at comparison stations.",
+   "setting": "England and Wales"
+  },
+  {
+   "id": "IDEBP-R6660",
+   "design": "Laboratory experiment",
+   "finding": "People who watched footage still reached conclusions consistent with an officer's misleading report, and their attitudes to police predicted how they interpreted the video.",
+   "setting": "Not stated"
+  }
+ ],
+ "search": "body-worn cameras",
+ "references": [
+  {
+   "id": "IDEBP-R13546",
+   "title": "Body-worn cameras’ effects on police officers and citizen behavior: A systematic review",
+   "url": "https://doi.org/10.1002/cl2.1112",
+   "authors": "Cynthia Lum; Christopher S. Koper; David B. Wilson and others",
+   "year": 2020,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R4785",
+   "title": "A randomized control trial evaluating the effects of police body-worn cameras",
+   "url": "https://doi.org/10.1073/pnas.1814773116",
+   "authors": "David Yokum; Anita Ravishankar; Alexander Coppock",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6712",
+   "title": "Testing the effects of police body-worn cameras on use of force during arrests: A randomised controlled trial in a large British police force",
+   "url": "https://doi.org/10.1177/1477370816686120",
+   "authors": "Darren Henstock; Barak Ariel",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5377",
+   "title": "The results of a randomized controlled trial of police body-worn video in Australia",
+   "url": "https://doi.org/10.1007/s11292-019-09387-w",
+   "authors": "Joseph Clare; Darren Henstock; Christine McComb and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8153",
+   "title": "Report: Increases in police use of force in the presence of body-worn cameras are driven by officer discretion: A protocol-based subgroup analysis of ten randomized experiments",
+   "url": "https://doi.org/10.1007/s11292-016-9261-3",
+   "authors": "Barak Ariel; Alex Sutherland; Darren Henstock and others",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8154",
+   "title": "Wearing body cameras increases assaults against officers and does not reduce police use of force: Results from a global multi-site experiment",
+   "url": "https://doi.org/10.1177/1477370816643734",
+   "authors": "Barak Ariel; Alex Sutherland; Darren Henstock and others",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7075",
+   "title": "The effects of body-worn cameras on police activity and police-citizen encounters: A randomized controlled trial",
+   "url": "https://www.ojp.gov/library/publications/effects-body-worn-cameras-police-activity-and-police-citizen-encounters",
+   "authors": "Anthony A. Braga; William H. Sousa; James R. Coldren, Jr. and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11570",
+   "title": "Police Body-Worn Cameras (Phoenix, Arizona)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/police-body-worn-cameras-phoenix-arizona",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2021,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R11547",
+   "title": "New York City Police Department Body-Worn Cameras’ Effects on Civility and Lawfulness of Police–Citizen Encounters and Policing Activities",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/new-york-city-police-department-body-worn-cameras-effects-civility-and-lawfulness",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2022,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R8152",
+   "title": "“Contagious Accountability”: A global multisite randomized controlled trial on the effect of police body-worn cameras on citizens’ complaints against the police",
+   "url": "https://doi.org/10.1177/0093854816668218",
+   "authors": "Barak Ariel; Alex Sutherland; Darren Henstock and others",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5140",
+   "title": "Activation of body-worn cameras: Variation by officer, over time, and by policing activity",
+   "url": "https://doi.org/10.1177/0734016819846228",
+   "authors": "Daniel S. Lawrence; David McClure; Aili Malm and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7147",
+   "title": "Paradoxical effects of self-awareness of being observed: Testing the effect of police body-worn cameras on assaults and aggression against officers",
+   "url": "https://doi.org/10.1007/s11292-017-9311-5",
+   "authors": "Barak Ariel; Alex Sutherland; Darren Henstock and others",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5488",
+   "title": "Reducing assaults against staff using body-worn cameras (BWCs) in railway stations",
+   "url": "https://doi.org/10.1177/0734016818814889",
+   "authors": "Barak Ariel; Mark Newton; Lorna McEwan and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5139",
+   "title": "How do body-worn cameras affect the amount and makeup of police-initiated activities? A randomized controlled trial in Milwaukee, Wisconsin",
+   "url": "https://doi.org/10.1007/s11292-019-09385-y",
+   "authors": "Daniel S. Lawrence; Bryce E. Peterson",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4600",
+   "title": "Do Body-Worn Cameras Change Law Enforcement Arrest Behavior? A National Study of Local Police Departments",
+   "url": "https://doi.org/10.1177/0275074020982688",
+   "authors": "Sunyoung Pyo",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8174",
+   "title": "Assessing the impact of police body-worn cameras on arresting, prosecuting, and convicting suspects of intimate partner violence",
+   "url": "https://doi.org/10.1177/1098611116652850",
+   "authors": "Weston J. Morrow; Charles M. Katz; David E. Choate",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11569",
+   "title": "Police Body-Worn Cameras for Intimate-Partner Violence Cases (Phoenix, Ariz.)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/police-body-worn-cameras-intimate-partner-violence-cases-phoenix-ariz",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2021,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R6151",
+   "title": "Exploring the potential for body-worn cameras to reduce violence in police–citizen encounters",
+   "url": "https://doi.org/10.1093/police/paw057",
+   "authors": "Michael D. White; Janne E. Gaub; Natalie Todak",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11533",
+   "title": "Milwaukee (Wisconsin) Police Department Body-Worn Cameras",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/milwaukee-wisconsin-police-department-body-worn-cameras",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2023,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R3960",
+   "title": "Do the effects of police body-worn cameras on use of force and complaints change over time? Results from a panel analysis in the Milwaukee Police Department",
+   "url": "https://doi.org/10.1177/0093854820970583",
+   "authors": "Bryce E. Peterson; Daniel S. Lawrence",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-0001",
+   "title": "Body-worn cameras",
+   "url": "https://www.college.police.uk/research/crime-reduction-toolkit/body-worn-cameras",
+   "authors": "College of Policing",
+   "year": 2021,
+   "source": "College of Policing"
+  },
+  {
+   "id": "IDEBP-R6660",
+   "title": "Believing is seeing: Biased viewing of Body-Worn Camera footage",
+   "url": "https://doi.org/10.1016/j.jarmac.2017.07.007",
+   "authors": "Kristyn A. Jones; William E. Crozier; Deryn Strange",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R2004",
+   "title": "How police body-worn cameras can facilitate misidentification in domestic and family violence responses",
+   "url": "https://www.aic.gov.au/publications/tandi/tandi684",
+   "authors": "Mary Iliadis; Bridget Harris; Zarina Vakhitova and others",
+   "year": 2024,
+   "source": "Australian Institute of Criminology"
+  }
+ ]
+}

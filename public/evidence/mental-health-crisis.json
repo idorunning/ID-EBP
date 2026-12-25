@@ -1,0 +1,576 @@
+{
+ "slug": "mental-health-crisis",
+ "name": "Police and people in mental health crisis",
+ "checked": "2026-12-25",
+ "standfirst": "This topic covers how police respond to people experiencing a mental health crisis. It includes officer training, joint teams of police and mental health staff, diversion from arrest towards care, and follow-up support after an incident.",
+ "evidenceBase": "The records cited include systematic reviews, some quasi-experiments, observational studies and officer surveys, with very little randomised research. Much of the primary research comes from the United States, with other work from Canada and Australia. Many studies rely on police records or on what officers say about their own knowledge and confidence.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R8312"
+   ],
+   "text": "A 2014 meta-analysis of Crisis Intervention Teams, which train officers to respond to people with mental illness, found no significant effect on arrests or officer safety."
+  },
+  {
+   "ids": [
+    "IDEBP-R6061",
+    "IDEBP-R5446"
+   ],
+   "text": "Reviews of police-led diversion found moderate evidence of more links to mental health services, limited evidence of fewer arrests, and inconclusive longer-term results with possible harms."
+  },
+  {
+   "ids": [
+    "IDEBP-R4054"
+   ],
+   "text": "In an Indianapolis pilot, joint police and mental health teams were linked to fewer immediate arrests than the usual police response, but not to fewer later jail bookings."
+  },
+  {
+   "ids": [
+    "IDEBP-R6012",
+    "IDEBP-R6429"
+   ],
+   "text": "The main uncertainty is study quality, because reviews published in 2017 and 2018 found no well-designed randomised trials of these police responses."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Crisis Intervention Teams showed no significant pooled effect on arrests",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R8312"
+     ],
+     "text": "Crisis Intervention Teams (CIT) train officers about mental illness and aim to reduce reliance on jail. A 2014 meta-analysis, which pools results from several studies, found no significant effect on arrests of people with mental illness or on officer safety."
+    },
+    {
+     "ids": [
+      "IDEBP-0005"
+     ],
+     "text": "A 2020 College of Policing summary said pooled evidence did not establish clear reductions in arrests or use of force, and that findings varied between individual studies."
+    },
+    {
+     "ids": [
+      "IDEBP-R6459"
+     ],
+     "text": "A 2018 systematic review of CIT training found mixed results and concluded that more research was needed before it could be considered evidence-based."
+    },
+    {
+     "ids": [
+      "IDEBP-R8744"
+     ],
+     "text": "In Akron, Ohio, police dispatch logs showed more transport to emergency treatment facilities by CIT-trained officers after the programme began, but no significant change in arrest rates."
+    },
+    {
+     "ids": [
+      "IDEBP-R9661"
+     ],
+     "text": "A study in Chicago was more favourable, suggesting that CIT was increasing links to services and reducing use of force."
+    }
+   ]
+  },
+  {
+   "heading": "Diversion may link people to services, but longer-term results are inconclusive",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6061"
+     ],
+     "text": "Pre-booking diversion means steering a person towards care at the point of police contact. A 2018 systematic review of United States studies, mostly of CIT, found moderate evidence of more links to mental health services but limited evidence of fewer arrests."
+    },
+    {
+     "ids": [
+      "IDEBP-R5446"
+     ],
+     "text": "A 2019 systematic review of longer-term outcomes could include only two quasi-experimental studies, which compare groups without random allocation. It found inconclusive criminal and mental health results and a potential for adverse outcomes."
+    },
+    {
+     "ids": [
+      "IDEBP-R5446"
+     ],
+     "text": "The same review reported that studies with cost data suggested diversion can lead to overall savings."
+    },
+    {
+     "ids": [
+      "IDEBP-R1308"
+     ],
+     "text": "A multi-site United States study of adults with both mental illness and substance use problems found a modest increase in psychiatric service use, no clear reduction in reoffending, symptoms or drug use, and some adverse outcomes in Portland."
+    }
+   ]
+  },
+  {
+   "heading": "Co-response evidence is limited, with mixed results in an Indianapolis pilot",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6429"
+     ],
+     "text": "In co-response, also called street triage, police work alongside mental health staff. A 2018 systematic review found a lack of evidence to judge its effectiveness and wide variation in hours, staffing and incident response."
+    },
+    {
+     "ids": [
+      "IDEBP-R6429"
+     ],
+     "text": "That review said street triage might reduce the number of people taken to a place of safety under section 136 of the Mental Health Act, where that power exists, or the use of police custody elsewhere."
+    },
+    {
+     "ids": [
+      "IDEBP-R4054"
+     ],
+     "text": "In a 2017 Indianapolis pilot, people seen by a co-response team were less likely to be arrested immediately than those given the usual police response (odds ratio 0.48, where a figure below 1 means lower odds)."
+    },
+    {
+     "ids": [
+      "IDEBP-R4054"
+     ],
+     "text": "Response type in Indianapolis was not associated with jail bookings at 6 or 12 months, and the co-response group was more likely to have later contact with emergency medical services."
+    },
+    {
+     "ids": [
+      "IDEBP-R6799"
+     ],
+     "text": "A small study of 43 people recruited from an inpatient mental health unit found that a police and clinician unit was seen as fairer in its treatment of people than a police-only response, with similar perceived coercion."
+    }
+   ]
+  },
+  {
+   "heading": "Follow-up after a crisis was associated with fewer later mental health calls",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R7489"
+     ],
+     "text": "A 2014 study of one police department's Post-Crisis Assistance Program compared matched groups. Over six months, people in the programme generated fewer mental health calls and were less likely to be arrested or taken into emergency protective custody."
+    },
+    {
+     "ids": [
+      "IDEBP-R7091"
+     ],
+     "text": "A 2018 study of a peer support programme run by police and mental health workers found that referred people generated fewer mental health calls and were less likely to be taken into emergency protective custody at 24 and 36 months."
+    },
+    {
+     "ids": [
+      "IDEBP-R7091"
+     ],
+     "text": "The 2018 study found no difference in arrest rates, and its authors said benefits took 12 to 24 months to appear."
+    },
+    {
+     "ids": [
+      "IDEBP-R7489",
+      "IDEBP-R7091"
+     ],
+     "text": "The records do not say where either study took place or whether people were allocated at random."
+    }
+   ]
+  },
+  {
+   "heading": "Training can improve knowledge, but some gains fade within a month",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6735"
+     ],
+     "text": "A 2017 doctoral study randomly allocated participants to DEFUSE, an online de-escalation course for law enforcement, or to delayed training. It found better knowledge, empathy and confidence, less stigma, and better performance in responding to video scenarios."
+    },
+    {
+     "ids": [
+      "IDEBP-R5681"
+     ],
+     "text": "In Ontario, Canada, a 2014 study found online simulations were as effective as face-to-face learning, based on questionnaires before and after training that tested police officers' knowledge and understanding of mental illness."
+    },
+    {
+     "ids": [
+      "IDEBP-R8073"
+     ],
+     "text": "In nine Florida counties, police and correctional officers gained knowledge and confidence from CIT training, but confidence and perceived de-escalation skills had declined one month later."
+    },
+    {
+     "ids": [
+      "IDEBP-R3951"
+     ],
+     "text": "A survey of 185 United States officers found few differences in perceived preparedness between those with and without CIT training, while levels of stigma about mental illness did explain differences."
+    }
+   ]
+  },
+  {
+   "heading": "One multicity study found more force used on people showing signs of mental illness, but no higher injury risk",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6369"
+     ],
+     "text": "A 2016 multicity study found that officers used higher levels of force on people showing signs of mental illness, after allowing for other factors, but that these people were not at greater risk of injury."
+    },
+    {
+     "ids": [
+      "IDEBP-R7580"
+     ],
+     "text": "In Portland, Oregon, use-of-force reports from 2008 to 2011 showed that mental illness did not significantly predict injury to officers or subjects when force was used."
+    },
+    {
+     "ids": [
+      "IDEBP-R9779"
+     ],
+     "text": "A study of 48 deaths from police use of force in Victoria, Australia, between 1982 and 2007 estimated that rates of psychosis and schizophrenia among those who died were 11.3 and 17.3 times those in the general population. It did not compare them with other people police dealt with."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R6012",
+    "IDEBP-R6429"
+   ],
+   "text": "A 2017 review of police mental health interventions found no well-designed randomised controlled trials, and a 2018 review of street triage found no randomised trials at all."
+  },
+  {
+   "ids": [
+    "IDEBP-R6012",
+    "IDEBP-R6459"
+   ],
+   "text": "Reviews differ in tone: one described the overall effect of these interventions as positive, while another said little could be concluded about Crisis Intervention Team training because of self-report data, missing comparison groups and inadequate follow-up."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here say little about how people in crisis fare in health terms, or about how they experience different police responses."
+  }
+ ],
+ "questions": [
+  {
+   "question": "What services can officers take or refer people to, and how far away are they?",
+   "why": "In a Midwestern county in the United States, officers used a crisis centre more after CIT began. Where the crisis happened affected their transport decisions, though CIT officers were more likely to travel farther. A Canadian study linked limited mental health resources to criminalisation of people with mental illness.",
+   "ids": [
+    "IDEBP-R5368",
+    "IDEBP-R8352"
+   ]
+  },
+  {
+   "question": "Which outcomes will be measured, and for how long?",
+   "why": "Results differed by outcome and time period in Indianapolis, and a peer support programme took 12 to 24 months to show benefits.",
+   "ids": [
+    "IDEBP-R4054",
+    "IDEBP-R7091"
+   ]
+  },
+  {
+   "question": "How many local calls involve mental health, and where do they occur?",
+   "why": "A 2016 systematic review estimated that one in 100 police dispatches and encounters involve people with mental disorders. In one large East Coast city in the United States, 22.4 percent of mental health calls fell on 0.5 percent of street segments.",
+   "ids": [
+    "IDEBP-R4400",
+    "IDEBP-R13844"
+   ]
+  },
+  {
+   "question": "Will officers volunteer for specialist training or be assigned to it?",
+   "why": "In one study, CIT officers who volunteered scored better on several measures than those assigned. They were more likely to report using physical force, which included handcuffs, but when they did they were more likely to refer people to treatment and less likely to arrest.",
+   "ids": [
+    "IDEBP-R4136"
+   ]
+  },
+  {
+   "question": "How will the partnership detect harm to people who are diverted?",
+   "why": "A systematic review of diversion identified potential adverse outcomes, and a United States multi-site study reported some in Portland.",
+   "ids": [
+    "IDEBP-R5446",
+    "IDEBP-R1308"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R8312",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Crisis Intervention Teams had no significant effect on arrests of people with mental illness or on police officer safety.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R5446",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Longer-term criminal and mental health outcomes of prearrest diversion were inconclusive, with possible harms identified. Cost data suggested diversion can produce overall savings.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6429",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Street triage might reduce place of safety detentions or use of police custody, but evidence on effectiveness was lacking and no randomised trials were found.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6061",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Evidence that pre-booking diversion reduces arrests was limited, but there was moderate evidence that it increases links to mental health services.",
+   "setting": "United States"
+  },
+  {
+   "id": "IDEBP-R6459",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Results for Crisis Intervention Team training were mixed, and weak study methods meant little could be said about its effectiveness.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6012",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Police mental health interventions showed a positive impact overall, but there were no well-designed randomised controlled trials to test this.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-0005",
+   "design": "Evidence summary",
+   "finding": "Pooled evidence on crisis intervention teams did not establish clear reductions in arrests or use of force, and evidence on officer injury and costs was insufficient.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6735",
+   "design": "Randomised trial",
+   "finding": "An online de-escalation course improved knowledge, empathy and confidence, reduced stigma, and improved performance in responding to video scenarios.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4054",
+   "design": "Quasi-experiment",
+   "finding": "Co-response was linked to fewer immediate arrests than usual police response, no difference in later jail bookings, and more later emergency medical contacts.",
+   "setting": "Indianapolis, United States"
+  },
+  {
+   "id": "IDEBP-R7091",
+   "design": "Quasi-experiment",
+   "finding": "People referred to peer support after a crisis had fewer mental health calls and less emergency protective custody at 24 and 36 months, with no difference in arrests.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R7489",
+   "design": "Quasi-experiment",
+   "finding": "People in a post-crisis assistance programme had fewer mental health calls and lower odds of arrest or emergency protective custody over six months than matched non-participants.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R8744",
+   "design": "Observational study",
+   "finding": "After Crisis Intervention Team training began, trained officers transported more people to emergency treatment facilities, but arrest rates did not change significantly.",
+   "setting": "Akron, Ohio, United States"
+  },
+  {
+   "id": "IDEBP-R6369",
+   "design": "Observational study",
+   "finding": "Officers used higher levels of force on people showing signs of mental illness, but these people were not at greater risk of injury.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R8073",
+   "design": "Observational study",
+   "finding": "Crisis Intervention Team training raised knowledge and confidence in the short term, but confidence and perceived de-escalation skills declined within a month.",
+   "setting": "Florida, United States"
+  }
+ ],
+ "search": "mental health crisis",
+ "references": [
+  {
+   "id": "IDEBP-R8312",
+   "title": "Do crisis intervention teams reduce arrests and improve officer safety? A systematic review and meta-analysis",
+   "url": "https://doi.org/10.1177/0887403414556289",
+   "authors": "Sema A. Taheri",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6061",
+   "title": "Evidence for the effectiveness of police-based pre-booking diversion programs in decriminalizing mental illness: A systematic literature review",
+   "url": "https://doi.org/10.1371/journal.pone.0199368",
+   "authors": "Carolyn S. Dewa; Desmond Loong; Austin Trujillo and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5446",
+   "title": "The crime, mental health, and economic impacts of prearrest diversion of people with mental health problems: A systematic review",
+   "url": "https://doi.org/10.1002/cbm.2112",
+   "authors": "Karen Schucan Bird; Ian Shemilt",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4054",
+   "title": "Evaluation of a police-mental health co-response team relative to traditional police response in Indianapolis",
+   "url": "https://doi.org/10.1176/appi.ps.202000864",
+   "authors": "Katie Bailey; Evan M. Lowder; Eric Grommon and others",
+   "year": 2022,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6012",
+   "title": "Effectiveness of current policing‐related mental health interventions: A systematic review",
+   "url": "https://doi.org/10.1002/cbm.2058",
+   "authors": "Eddie Kane; Emily Evans; Farhad Shokraneh",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6429",
+   "title": "A systematic review of co-responder models of police mental health ‘street’ triage",
+   "url": "https://doi.org/10.1186/s12888-018-1836-2",
+   "authors": "Stephen Puntis; Devon Perfect; Abirami Kirubarajan and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-0005",
+   "title": "Crisis intervention teams (CITs)",
+   "url": "https://www.college.police.uk/research/crime-reduction-toolkit/crisis-intervention-teams-cits",
+   "authors": "College of Policing",
+   "year": 2020,
+   "source": "College of Policing"
+  },
+  {
+   "id": "IDEBP-R6459",
+   "title": "Is Crisis Intervention Team (CIT) training evidence-based practice? A systematic review",
+   "url": "https://doi.org/10.1080/0735648x.2018.1484303",
+   "authors": "Jillian Peterson; James Densley",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8744",
+   "title": "Crisis intervention team training for police officers responding to mental disturbance calls.",
+   "url": "https://doi.org/10.1176/appi.ps.57.2.232",
+   "authors": "Jennifer L. S. Teller; Mark R. Munetz; Karen M. Gil and others",
+   "year": 2006,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9661",
+   "title": "Research in the real world: Studying Chicago police department’s crisis intervention team program",
+   "url": "https://doi.org/10.1177/1049731510374201",
+   "authors": "Amy C. Watson",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1308",
+   "title": "Individuals – Broner et al. (2004)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-broner-et-al-2004/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R6799",
+   "title": "Perceptions of procedural justice and coercion during community-based mental health crisis: A comparison study among stand-alone police response and co-responding police and mental health clinician response",
+   "url": "https://doi.org/10.1093/police/paw047",
+   "authors": "Trentham Furness; Tessa Maguire; Steve Brown and others",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7489",
+   "title": "Left alone when the cops go home: Evaluating a post-mental health crisis assistance program",
+   "url": "https://doi.org/10.1108/pijpsm-04-2014-0035",
+   "authors": "Luke Bonkiewicz; Alan M. Green; Kasey Moyer and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7091",
+   "title": "Keeping it REAL: Assisting individuals after a police-abated mental health crisis",
+   "url": "https://doi.org/10.1177/1098611118782777",
+   "authors": "Luke A. Bonkiewicz; Kasey Moyer; Chad Magdanz and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6735",
+   "title": "Experimental evaluation of DEFUSE: Online de-escalation training for law enforcement intervening in mental health crises",
+   "url": "https://de-escalate.org/wp-content/uploads/2019/02/Experimental-Evaluation-of-DEFUSE-Online-De-escalation-Training-for-Law-Enforcement-Intervening-in-Mental-Health-Crises.pdf",
+   "authors": "Robyn Lea Hacker",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5681",
+   "title": "Using simulation to educate police about mental illness: A collaborative initiative",
+   "url": "https://doi.org/10.5130/ijcre.v7i1.3394",
+   "authors": "Wendy Stanyon; Bill Goodman; Marjory Whitehouse",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8073",
+   "title": "A criminal justice system-wide response to mental illness: Evaluating the effectiveness of the Memphis Crisis Intervention Team training curriculum among law enforcement and correctional officers",
+   "url": "https://journals.sagepub.com/doi/10.1177/0887403414554997",
+   "authors": "Megan L. Davidson",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R3951",
+   "title": "Mental illness stigma: Limitations of crisis intervention team training",
+   "url": "https://doi.org/10.1177/0887403418804871",
+   "authors": "Cassidy Blair Haigh; Anne Li Kringen; Jonathan Allen Kringen",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6369",
+   "title": "Mental Illness, police use of force, and citizen injury",
+   "url": "https://doi.org/10.1177/1098611116681480",
+   "authors": "Michael T. Rossler; William Terrill",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7580",
+   "title": "Is dangerousness a myth? Injuries and police encounters with people with mental illnesses",
+   "url": "https://doi.org/10.1111/1745-9133.12127",
+   "authors": "Melissa Schaefer Morabito; Kelly M. Socia",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9779",
+   "title": "Mental illness among police fatalities in Victoria 1982-2007: Case linkage study",
+   "url": "https://doi.org/10.3109/00048670903493355",
+   "authors": "Dragana Kesic; Stuart D.M. Thomas; James R.P. Ogloff",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5368",
+   "title": "Mental health crisis location and police transportation decisions: The impact of Crisis Intervention Team training on crisis center utilization",
+   "url": "https://doi.org/10.1177/1043986219836595",
+   "authors": "Erin B. Comartin; Leonard Swanson; Sheryl Kubiak",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8352",
+   "title": "Police decision-making in the gray zone: The dynamics of police-citizen encounters with mentally ill persons",
+   "url": "https://doi.org/10.1177/0093854815606762",
+   "authors": "Jennifer L. Schulenberg",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4400",
+   "title": "Contact between police and people with mental disorders: A review of rates",
+   "url": "https://doi.org/10.1176/appi.ps.201500312",
+   "authors": "James D. Livingston",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R13844",
+   "title": "Hot spots of mental health crises: A look at the concentration of mental health calls and future directions for policing",
+   "url": "https://doi.org/10.1108/pijpsm-12-2017-0155",
+   "authors": "Clair White; Victoria Goldberg",
+   "year": 2018,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R4136",
+   "title": "Police officers’ volunteering for (rather than being assigned to) Crisis Intervention Team (CIT) training: Evidence for a beneficial self-selection effect",
+   "url": "https://doi.org/10.1002/bsl.2301",
+   "authors": "Michael T. Compton; Roger Bakeman; Beth Broussard and others",
+   "year": 2017,
+   "source": "Global Policing Database"
+  }
+ ]
+}
