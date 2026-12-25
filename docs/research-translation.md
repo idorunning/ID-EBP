@@ -22,6 +22,23 @@ Pause it with `update staging.titletr_settings set translate_enabled=false, veri
 
 `research_refresh_document` indexes the English and original titles together. The English embedding model uses the English title. Search results return `title_en`, `title_en_source` and `language`. The research card shows the title in the visitor's site language as the heading (French and Spanish fall back to English), with the original in a tooltip on hover or keyboard focus and in the catalogue details. The research assistant reads the English title and shows the original beside it.
 
-Abstracts are not translated. The English catalogue summaries cover them, and ID-EBP signposts research rather than republishing it.
+Abstracts are not translated. The catalogue summaries cover them, and ID-EBP signposts research rather than republishing it.
 
 Before the pipeline first wrote to production, `public.research_records` was copied in full to `private.backup_research_records_20261214_titletr` (30,069 rows, checksum confirmed). The apply step only fills empty columns. It never overwrites or deletes.
+
+## Summaries in French and Spanish
+
+Nathan approved this on 25 December 2026. `public.research_summary_translations` holds French and Spanish versions of `research_records.summary`, one row per record. It is a separate table, so translating never rewrites a catalogue record. `source_md5` ties a translation to the exact summary it was made from: if the summary changes, visitors see the English one until it is translated again.
+
+`staging.sumtr_tick()` (cron job `summary-translate`) runs the pipeline through the Message Batches API:
+
+1. `sumtr_queue` picks up every record with a real summary and no current translation, so new and edited summaries are included. Placeholders are skipped.
+2. Claude Haiku 5.5 translates for meaning, with a short list of preferred policing terms.
+3. Missing French elisions and the Spanish "y"/"e" slip are mended. Automatic checks flag missing numbers, unusual length, leftover English and wrong scripts.
+4. Claude Opus 5.6 checks flagged translations and a random sample. Its corrected text is used where it finds an error. Anything flagged but not checked is not published.
+
+In the first run (25 December 2026, 24,373 summaries) Opus corrected 19 of the 57 randomly sampled translations it read. Most were wording or grammar; some changed the meaning, such as "considers" becoming "shows". Summaries outside the sample were not read by a second model, so expect similar slips in them.
+
+`staging.sumtr_settings` holds the switches, the spending limit (`max_usd`) and the limit on Opus checks. Batches still in progress count towards the spending limit at an estimated cost until their real cost is known. When a limit is reached the job stops sending work. To remove every translation from the site, delete the rows of `research_summary_translations`, after a snapshot.
+
+`search_research_v2` returns `summary_translations`, and the research card shows the one for the visitor's site language, with the English in the catalogue details.
