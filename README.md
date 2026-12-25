@@ -24,7 +24,7 @@ The build creates a self-contained Cloudflare Worker. Public files contain no se
 
 ## Code review and release checks
 
-The [17 October code/security review](docs/audits/2026-10-17-code-review.md) records the tested fixes, ratings and concurrency limitations. The [hosting audit](docs/audits/2026-10-17-hosting.md) records live configuration and the coordinated deployment runbook. GitHub Actions runs the build and tests on Node 22 and 24. Merging to `main` triggers a Cloudflare Workers build that deploys the website Worker, so only merge changes that are ready to go live. Database migrations and Edge Functions are not deployed by a merge: release them separately, together with the Worker when they depend on each other.
+The [17 October code/security review](docs/audits/2026-10-17-code-review.md) records the tested fixes, ratings and concurrency limitations. The [hosting audit](docs/audits/2026-10-17-hosting.md) records live configuration and the coordinated deployment runbook. GitHub Actions runs the build and tests on Node 22 and 24. Merging to `main` triggers a Cloudflare Workers build that deploys the website Worker, so only merge changes that are ready to go live. A merge also applies new files in `supabase/migrations/` to the live database, after a confirmed backup: see [database releases](docs/database-releases.md). Edge Functions are not deployed by a merge: release them separately.
 
 ## Project guide
 
