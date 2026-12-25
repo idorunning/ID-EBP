@@ -6,8 +6,11 @@ import {researchSearchBody} from '../../backend/research.mjs';
 
 export async function searchFixture(){
  const db=new PGlite();await db.waitReady;
- await db.exec(`create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;create schema private;grant usage on schema private,public to service_role;grant usage on schema public to anon,authenticated;alter default privileges in schema public grant all on tables to anon,authenticated,service_role;`);
- for(const file of ['20261024020000_research_catalogue.sql','20261024020430_topic_hybrid_search.sql','20261024022002_improve_search_relevance.sql','20261024023325_refine_search_catalogue_text.sql','20261109011839_research_advanced_filters.sql','20261225160327_study_type_filter.sql'])await db.exec(await readFile(new URL('../../supabase/migrations/'+file,import.meta.url),'utf8'));
+ await db.exec(`create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;create schema private;create schema staging;grant usage on schema private,public to service_role;grant usage on schema public to anon,authenticated;alter default privileges in schema public grant all on tables to anon,authenticated,service_role;`);
+ for(const file of ['20261024020000_research_catalogue.sql','20261024020430_topic_hybrid_search.sql','20261024022002_improve_search_relevance.sql','20261024023325_refine_search_catalogue_text.sql','20261109011839_research_advanced_filters.sql','20261214040000_research_title_translations.sql','20261214050000_research_title_site_languages.sql','20261225121500_research_summary_translations.sql','20261225160327_study_type_filter.sql','20261226090000_faster_research_search.sql']){
+ if(file.includes('faster_research_search'))await db.exec("do $$ begin execute replace(pg_get_functiondef('public.search_research_v2(text,text[],integer,text,jsonb,extensions.vector,boolean)'::regprocedure),'public.search_research_v2(','public.search_research_before('); end $$");
+ await db.exec(await readFile(new URL('../../supabase/migrations/'+file,import.meta.url),'utf8'));
+ }
  const fixtures=[
  ['da','Domestic violence prevention','Programmes to reduce repeated assaults.',['domestic abuse'],'alpha'],
  ['ipv','Intimate partner violence','Evaluation of an intervention to reduce abuse.',['partner violence'],'alpha'],
@@ -24,7 +27,7 @@ export async function searchFixture(){
  return db;
 }
 function args(query,other={}){const p=new URLSearchParams({q:query,...other});return researchSearchBody(p).body;}
-async function search(db,query,other={},embedding=null){const b=args(query,other);return (await db.query('select public.search_research_v2($1,$2,$3,$4,$5,$6,$7) as result',[b.q,b.selected_tags,b.page_number,b.source_filter,JSON.stringify(b.search_plan),embedding?JSON.stringify(embedding):null,b.exact_match])).rows[0].result;}
+async function search(db,query,other={},embedding=null,name='search_research_v2'){const b=args(query,other);return (await db.query('select public.'+name+'($1,$2,$3,$4,$5,$6,$7) as result',[b.q,b.selected_tags,b.page_number,b.source_filter,JSON.stringify(b.search_plan),embedding?JSON.stringify(embedding):null,b.exact_match])).rows[0].result;}
 
 test('topic and meaning search retrieves expected records while retaining boundaries and access controls',async t=>{
  const db=await searchFixture();t.after(()=>db.close());
@@ -113,5 +116,17 @@ test('topic and meaning search retrieves expected records while retaining bounda
  await db.query("update public.research_records set tags=array['randomised experiment','domestic abuse','other domestic violence'] where id='da'");
  const tags=(await db.query("select public.research_tags('dom') as result")).rows[0].result;
  assert.equal(tags[0].tag,'domestic abuse');assert.ok(tags.some(t=>t.tag==='other domestic violence'));assert.ok(!tags.some(t=>t.tag==='randomised experiment'));
+ });
+ await t.test('indexed search returns exactly what the full scan it replaced returned',async()=>{
+ const words=['burglary','domestic abuse','police','robbery','survey','patrol','community','prevention','hot spots','training'];
+ for(let i=0;i<240;i++){
+ const title=[words[i%10],words[(i*7+3)%10],i%3?'evaluation':'in practice'].join(' ');
+ const vector=Array.from({length:384},(_,n)=>n===i%10?1:n===(i*7+3)%10?0.6:((i*31+n*17)%13)/200);
+ await db.query("insert into public.research_records(id,source,source_slug,title,title_en,url,summary,tags,publication,study_type) values($1,'parity','parity',$2,$3,'https://fixture.test/p',$4,$5,$6,$7)",['parity'+i,title,i%4?null:title+' (English)','Reducing '+words[(i*3)%10]+' through '+words[(i*5+1)%10],[i%2?'Police':'police',words[(i*3)%10]],String(2000+i%25),i%5?null:'evaluation']);
+ if(i%9)await db.query("update public.research_search_documents set embedding=$1,embedding_model='@cf/baai/bge-small-en-v1.5:cls:v1' where record_id=$2",[JSON.stringify(vector),'parity'+i]);
+ }
+ const near=n=>Array.from({length:384},(_,k)=>k===n?1:0.01);
+ const cases=[['',{}],['',{page:'3'}],['',{page:'9999'}],['',{tag:'POLICE'}],['',{tag:'domestic abuse',source:'parity'}],['',{studyType:'evaluation',yearFrom:'2010'}],['police',{},near(2)],['police',{page:'4'},near(2)],['police',{}],['patrol training',{},near(5)],['domestic abuse',{},near(1)],['domestic abuse',{page:'2'},near(1)],['how to reduce burglary',{},near(0)],['domestic burglary',{},near(0)],['burglary',{tag:'police',yearTo:'2015'},near(0)],['patroll',{}],['comunity',{},near(6)],['police',{exact:'1'}],['police',{exact:'1',tag:'police'}],['the',{},near(4)],['nothing matches this',{},null],['hot spots',{studyType:'evaluation'},near(8)]];
+ for(const [q,other,vector=null] of cases)assert.deepEqual(await search(db,q,other,vector),await search(db,q,other,vector,'search_research_before'),JSON.stringify([q,other]));
  });
 });
