@@ -117,13 +117,25 @@ create or replace function staging.sumtr_digits(v text) returns text language sq
 select regexp_replace(coalesce(v,''), '(\d)[.,\u00a0\u202f\u2009 ''’](?=\d{3}(?!\d))', '\1', 'g')
 $function$;
 
+-- True when a number in the source is in the translation. Single digits must stand alone or be written as a word;
+-- a decade ("the 1980s") may be written as one ("los años ochenta").
+create or replace function staging.sumtr_has_number(p_num text, p_src text, p_out text, p_lang text) returns boolean language sql immutable as $function$
+select case
+  when length(p_num)>1 then position(p_num in p_out)>0 or coalesce(p_num ~ '^(19)?[2-9]0$' and p_src ~ ('\m'||p_num||'s') and lower(p_out) ~ ('\m('||
+    (case when p_lang='fr' then array['vingt','trente','quarante','cinquante','soixante','soixante-dix','quatre-vingt','quatre-vingt-dix']
+      else array['veint[a-z]*','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'] end)[left(right(p_num,2),1)::integer-1]||')'), false)
+  else p_out ~ ('(^|\D)'||p_num||'(\D|$)') or lower(p_out) ~ ('\m('||
+    (case when p_lang='fr' then array['zéro|aucune?','une?|premi[eè]re?','deux|deuxième|seconde?','trois|troisième','quatre|quatrième','cinq|cinquième','six|sixième','sept|septième','huit|huitième','neuf|neuvième']
+      else array['cero|ning[uú]n[oa]?','un[oa]?|primer[oa]?','dos|segund[oa]','tres|tercer[oa]?','cuatro|cuart[oa]','cinco|quint[oa]','seis|sext[oa]','siete|séptim[oa]','ocho|octav[oa]','nueve|noven[oa]'] end)[p_num::integer+1]||')\M') end
+$function$;
+
 create or replace function staging.sumtr_flags(p_src text, p_out text, p_lang text) returns text[] language plpgsql immutable as $function$
 declare f text[] := '{}'; num text; o text;
 begin
   if p_out is null then return array['missing-'||p_lang]; end if;
   o := staging.sumtr_digits(p_out);
-  for num in select m[1] from regexp_matches(staging.sumtr_digits(p_src), '(\d{2,})', 'g') m loop
-    if position(num in o)=0 then f := array_append(f, 'number-'||p_lang); exit; end if;
+  for num in select m[1] from regexp_matches(staging.sumtr_digits(p_src), '(\d+)', 'g') m loop
+    if not staging.sumtr_has_number(num, p_src, o, p_lang) then f := array_append(f, 'number-'||p_lang); exit; end if;
   end loop;
   if length(p_out) < 0.75*length(p_src) then f := array_append(f, 'short-'||p_lang); end if;
   if length(p_out) > 1.8*length(p_src)+40 then f := array_append(f, 'long-'||p_lang); end if;
@@ -167,11 +179,20 @@ create or replace function staging.sumtr_spent() returns numeric language sql st
 select coalesce(sum(case when model like 'claude-haiku%' then usage_in*0.05+usage_out*0.25 else usage_in*2+usage_out*10 end)/1e6,0) from staging.sumtr_batches
 $function$;
 
+-- What one request is allowed for before its real cost is known: about 1.4 times the average seen in the pilot.
+create or replace function staging.sumtr_estimate(p_kind text) returns numeric language sql immutable as $function$
+select case when p_kind='translate' then 0.0002 else 0.0095 end
+$function$;
+
+-- Batches sent but not yet costed, including lost ones, which may still have been charged. Rejected submissions cost nothing.
+create or replace function staging.sumtr_reserved() returns numeric language sql stable as $function$
+select coalesce(sum(n*staging.sumtr_estimate(kind)),0) from staging.sumtr_batches where status is distinct from 'failed' and (collected_at is null or status='lost')
+$function$;
+
 create or replace function staging.sumtr_submit(p_kind text) returns integer language plpgsql set search_path to 'public','extensions' as $function$
 declare st staging.sumtr_settings; ids text[]; reqs jsonb; lid integer; req bigint; room integer;
 begin
   select * into st from staging.sumtr_settings where id=1;
-  if staging.sumtr_spent() >= st.max_usd then return 0; end if;
   if (select count(*) from staging.sumtr_batches where collected_at is null and kind=p_kind) >= st.max_in_flight then return 0; end if;
   if p_kind='translate' then
     select array_agg(record_id), jsonb_agg(jsonb_build_object('custom_id',record_id,'params',staging.sumtr_params('translate',content))) into ids, reqs
@@ -183,6 +204,7 @@ begin
       from (select * from staging.sumtr_items where verify_status='ready' order by (flags='{}'), md5(record_id) limit least(room,200)) c;
   end if;
   if ids is null then return 0; end if;
+  if staging.sumtr_spent()+staging.sumtr_reserved()+cardinality(ids)*staging.sumtr_estimate(p_kind) > st.max_usd then return 0; end if;
   insert into staging.sumtr_batches(kind,model,n) values (p_kind, case when p_kind='translate' then 'claude-haiku-5-5' else 'claude-opus-5-6' end, cardinality(ids)) returning local_id into lid;
   req := net.http_post(url := 'https://api.anthropic.com/v1/messages/batches', body := jsonb_build_object('requests',reqs),
     headers := jsonb_build_object('content-type','application/json','anthropic-version','2023-06-01','x-api-key',(select decrypted_secret from vault.decrypted_secrets where name='anthropic_api_key')),

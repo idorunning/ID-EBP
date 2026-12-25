@@ -37,6 +37,6 @@ Nathan approved this on 25 December 2026. `public.research_summary_translations`
 3. Automatic checks flag missing numbers, unusual length, leftover English and wrong scripts.
 4. Claude Opus 5.6 checks flagged translations and a random sample. Its corrected text is used where it finds an error. Anything flagged but not checked is not published.
 
-`staging.sumtr_settings` holds the switches, the spending limit (`max_usd`) and the limit on Opus checks. When a limit is reached the job stops sending work. To remove every translation from the site, delete the rows of `research_summary_translations`, after a snapshot.
+`staging.sumtr_settings` holds the switches, the spending limit (`max_usd`) and the limit on Opus checks. Batches still in progress count towards the spending limit at an estimated cost until their real cost is known. When a limit is reached the job stops sending work. To remove every translation from the site, delete the rows of `research_summary_translations`, after a snapshot.
 
 `search_research_v2` returns `summary_translations`, and the research card shows the one for the visitor's site language, with the English in the catalogue details.
