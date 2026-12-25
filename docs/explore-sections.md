@@ -5,6 +5,7 @@ The single long homepage is now a short front page that links out to separate pa
 | Page | What it shows | Where the data comes from |
 |---|---|---|
 | `/explore` | Every section in one place | — |
+| `/evidence`, `/evidence/<slug>` | What the studies in the directory found on a big topic, with a link to every study used (see `evidence-pages.md`) | none, static files in `public/evidence/` |
 | `/in-practice` | Research that was tested, adopted, scaled up or written into policy, each with a separate evidence-of-use link | `public.research_practice`: editor entries plus verified crawler finds |
 | `/widely-discussed` | Catalogue research cited most this year and last | `public.research_attention`, OpenAlex citation counts (CC0) |
 | `/practitioner-research` | Studies with an author at a police or law enforcement body | `public.research_practitioner`, OpenAlex affiliations |

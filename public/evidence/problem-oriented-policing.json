@@ -1,0 +1,525 @@
+{
+ "slug": "problem-oriented-policing",
+ "name": "Problem-oriented policing",
+ "checked": "2026-12-25",
+ "standfirst": "Problem-oriented policing means studying a recurring crime or disorder problem, finding out what causes it and designing a response to fit. It commonly follows four steps known as SARA: scanning, analysis, response and assessment.",
+ "evidenceBase": "The records include systematic reviews, randomised trials and quasi-experiments, along with short summaries and programme profiles of individual studies. Most of the evaluations with a named place come from cities in the United States. Others come from Israel and from Trinidad and Tobago.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R0930"
+   ],
+   "text": "A 2021 systematic review found that problem-oriented policing was followed by a 33.8% reduction in crime and disorder relative to areas or groups given standard policing."
+  },
+  {
+   "ids": [
+    "IDEBP-R13438",
+    "IDEBP-R7681"
+   ],
+   "text": "Single trials differ: one in Jersey City found crime reductions at violent places, while one in Philadelphia found no significant reduction in violent crime."
+  },
+  {
+   "ids": [
+    "IDEBP-R0930"
+   ],
+   "text": "The 2021 review found no significant evidence that crime was pushed elsewhere."
+  },
+  {
+   "ids": [
+    "IDEBP-R0930",
+    "IDEBP-R5893"
+   ],
+   "text": "The main uncertainty is that most of the pooled studies were not randomised, and an earlier report of the review said more work was needed on which tactics suit which problems."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "An updated review found less crime and disorder than under standard policing",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R0930"
+     ],
+     "text": "A 2021 systematic review and meta-analysis, which combines results from many studies, found a 33.8% reduction in crime and disorder in areas or groups that received problem-oriented policing, relative to controls."
+    },
+    {
+     "ids": [
+      "IDEBP-R0930"
+     ],
+     "text": "It pooled 34 studies, of which nine were randomised experiments and 25 were quasi-experiments, meaning they used a comparison group without random allocation."
+    },
+    {
+     "ids": [
+      "IDEBP-R30709"
+     ],
+     "text": "A 2026 review of systematic reviews on community violence placed hot spots and problem-oriented policing among the best supported strategies."
+    }
+   ]
+  },
+  {
+   "heading": "Randomised trials at violent crime hot spots gave different results",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13438"
+     ],
+     "text": "In Jersey City, New Jersey, a trial with 12 matched pairs of violent crime places found that focused problem-oriented work reduced crime and disorder at the treated places."
+    },
+    {
+     "ids": [
+      "IDEBP-R7681"
+     ],
+     "text": "In Philadelphia, problem-oriented policing did not significantly reduce violent crime or violent felonies compared with control places."
+    },
+    {
+     "ids": [
+      "IDEBP-R7681"
+     ],
+     "text": "In the same Philadelphia experiment, places given offender-focused policing had a 42 percent reduction in all violent crime compared with their control places."
+    },
+    {
+     "ids": [
+      "IDEBP-R1193",
+      "IDEBP-R12034"
+     ],
+     "text": "In Jacksonville, Florida, street violence fell by about a third at problem-solving sites in the 90 days after the intervention, but most violent and property crime measures did not fall."
+    }
+   ]
+  },
+  {
+   "heading": "Weak delivery or low resourcing was reported where effects were small",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1340"
+     ],
+     "text": "A summary of the Philadelphia trial noted significant difficulties in putting the problem-oriented work into practice."
+    },
+    {
+     "ids": [
+      "IDEBP-R7022"
+     ],
+     "text": "A quasi-experiment in suburban public housing found largely negligible effects, which its authors mainly put down to a mismatch between management-led plans and what was carried out."
+    },
+    {
+     "ids": [
+      "IDEBP-R16720"
+     ],
+     "text": "In Israel, a national reform to build the approach into police stations was followed by large, significant falls in property crime in targeted areas at high-crime and moderate-crime stations, compared with control stations."
+    },
+    {
+     "ids": [
+      "IDEBP-R16720"
+     ],
+     "text": "The low-crime station in that study showed no significant benefit, which the authors linked to few crimes and few resources there."
+    },
+    {
+     "ids": [
+      "IDEBP-R10008"
+     ],
+     "text": "In Trinidad and Tobago, reforms at five model stations that included problem-solving policing were followed by improvements on five of 14 outcomes reported by residents, compared with matched stations. Effects were stronger where the reforms were better implemented."
+    }
+   ]
+  },
+  {
+   "heading": "Reviews did not find that crime usually moved to nearby areas",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R0930"
+     ],
+     "text": "The 2021 review found no significant displacement, which means crime moving elsewhere, and some evidence that benefits spread beyond the target."
+    },
+    {
+     "ids": [
+      "IDEBP-R0124"
+     ],
+     "text": "A 2011 review of geographically focused policing, including problem-oriented work, found displacement to be uncommon and spread of benefits to nearby areas more common."
+    },
+    {
+     "ids": [
+      "IDEBP-R16720"
+     ],
+     "text": "The Israeli evaluation also found no evidence of displacement and a significant spread of benefits."
+    },
+    {
+     "ids": [
+      "IDEBP-R1193"
+     ],
+     "text": "The Jacksonville trial reported tentative signs of displacement from its problem-solving sites."
+    }
+   ]
+  },
+  {
+   "heading": "Effects on residents' views were mixed, with several null results",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R7551"
+     ],
+     "text": "In Philadelphia, surveys found no significant change in residents' views of crime, disorder, safety or police compared with control locations."
+    },
+    {
+     "ids": [
+      "IDEBP-R1299"
+     ],
+     "text": "In Atlanta public housing, violent crime and drug arrests fell at one treatment site, but resident satisfaction with police did not improve."
+    },
+    {
+     "ids": [
+      "IDEBP-R7196"
+     ],
+     "text": "In Santa Ana, interviews before and after a programme suggested that it could reduce residents' complaints about their neighbourhoods."
+    },
+    {
+     "ids": [
+      "IDEBP-R1374"
+     ],
+     "text": "In Madison, Wisconsin, a police district built around community and problem-oriented policing saw reduced fear of crime but no drop in victimisation."
+    }
+   ]
+  },
+  {
+   "heading": "A review linked community and problem-solving approaches to disorder with less crime, but a small pilot had mixed results",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13498"
+     ],
+     "text": "A 2019 systematic review of 28 studies, mostly from the United States, found that tackling disorder through community and problem-solving policing was associated with reductions in crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R13498"
+     ],
+     "text": "The same review found that aggressive order maintenance, which relies on strict enforcement, did not appear to reduce crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R6767"
+     ],
+     "text": "A small Seattle pilot at two pairs of youth crime hot spots had mixed results. Crime did not change significantly at the site where non-enforcement problem-solving was carried out, but was significantly lower at the site where some enforcement took place and such problem-solving was limited."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R0930"
+   ],
+   "text": "The 2021 review covers evaluations up to December 2018, so later studies are not in its average."
+  },
+  {
+   "ids": [
+    "IDEBP-R0930"
+   ],
+   "text": "Of the 34 studies pooled in that review, 25 were quasi-experiments, which are less able than randomised trials to rule out other causes."
+  },
+  {
+   "ids": [
+    "IDEBP-R5893"
+   ],
+   "text": "The 2010 report of the earlier version of this review called the effect modest and said police should not necessarily expect large benefits."
+  },
+  {
+   "ids": [
+    "IDEBP-R5893"
+   ],
+   "text": "The same 2010 report said much more effort was needed to identify which tactics work best for which types of crime problem."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here give little detail on how long any benefits last, and few outcome results from outside the United States."
+  }
+ ],
+ "questions": [
+  {
+   "question": "What exact problem are we trying to reduce, and what does local analysis say is causing it?",
+   "why": "The approach tested in the 2021 review depends on analysing the conditions behind a problem and fitting the response to them.",
+   "ids": [
+    "IDEBP-R0930"
+   ]
+  },
+  {
+   "question": "Who will give officers the time, direction and supervision to do this work?",
+   "why": "An observation study of patrol officers found that over three quarters of a shift was unassigned on average, but supervisors' directions were vague and did not put problem-oriented policing into practice.",
+   "ids": [
+    "IDEBP-R8483"
+   ]
+  },
+  {
+   "question": "How will we check that the planned response is actually delivered?",
+   "why": "An evaluation in Philadelphia found no statistically significant reduction in violent crime, and one in suburban public housing found largely negligible effects. Both reported problems with delivery.",
+   "ids": [
+    "IDEBP-R1340",
+    "IDEBP-R7022"
+   ]
+  },
+  {
+   "question": "What comparison area will we use to judge whether any change is due to our work?",
+   "why": "In New Haven, total crime showed no significant difference from comparison neighbourhoods, and winter may explain the trends that were seen.",
+   "ids": [
+    "IDEBP-R1298"
+   ]
+  },
+  {
+   "question": "Which partners need to act, and do they have the backing to do so?",
+   "why": "The authors of the Seattle pilot concluded that city-level political support was necessary for collaboration.",
+   "ids": [
+    "IDEBP-R6767"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R0930",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Found a 33.8% reduction in crime and disorder relative to controls across 34 pooled studies, with no significant displacement.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R13498",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Community and problem-solving approaches to disorder were associated with less crime, while aggressive order maintenance did not appear to reduce it.",
+   "setting": "Mostly the United States"
+  },
+  {
+   "id": "IDEBP-R30709",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Placed hot spots and problem-oriented policing among the best supported strategies in a review of 169 systematic reviews on community violence.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R0124",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Found that geographically focused policing, including problem-oriented work, seldom displaced crime, and that nearby areas more often benefited.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R7681",
+   "design": "Randomised trial",
+   "finding": "Problem-oriented policing and foot patrol did not significantly reduce violent crime at hot spots, while offender-focused policing did.",
+   "setting": "Philadelphia, United States"
+  },
+  {
+   "id": "IDEBP-R13438",
+   "design": "Randomised trial",
+   "finding": "Focused problem-oriented work at violent crime places reduced crime and disorder without displacing it to surrounding areas.",
+   "setting": "Jersey City, United States"
+  },
+  {
+   "id": "IDEBP-R12034",
+   "design": "Evidence summary",
+   "finding": "Profile of a randomised trial: most violent and property crime measures did not fall, although non-domestic violence dropped at problem-oriented sites.",
+   "setting": "Jacksonville, United States"
+  },
+  {
+   "id": "IDEBP-R7551",
+   "design": "Randomised trial",
+   "finding": "Surveys found no significant change in residents' views of crime, safety or police under any of three hot spots tactics, compared with control locations.",
+   "setting": "Philadelphia, United States"
+  },
+  {
+   "id": "IDEBP-R16720",
+   "design": "Quasi-experiment",
+   "finding": "Property crime fell significantly in targeted areas at high-crime and moderate-crime stations compared with control stations, but not at the low-crime station.",
+   "setting": "Israel"
+  },
+  {
+   "id": "IDEBP-R7022",
+   "design": "Quasi-experiment",
+   "finding": "Found largely negligible effects on calls for service and reported crime in a suburban public housing unit.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6767",
+   "design": "Evaluation or pilot",
+   "finding": "Found no significant effect at the site where non-enforcement problem-solving was carried out, and lower crime at the site with some enforcement.",
+   "setting": "Seattle, United States"
+  },
+  {
+   "id": "IDEBP-R1298",
+   "design": "Evidence summary",
+   "finding": "Foot patrol, problem-oriented policing and community engagement together produced no significant difference in total crime against four comparison neighbourhoods.",
+   "setting": "New Haven, United States"
+  },
+  {
+   "id": "IDEBP-R7076",
+   "design": "Quasi-experiment",
+   "finding": "A problem-oriented approach to homicide investigation improved homicide clearance rates relative to trends in other Massachusetts and United States jurisdictions.",
+   "setting": "Boston, United States"
+  }
+ ],
+ "search": "problem-oriented policing SARA",
+ "references": [
+  {
+   "id": "IDEBP-R0930",
+   "title": "Problem-oriented policing for reducing crime and disorder: An updated systematic review and meta-analysis",
+   "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/cl2.1089",
+   "authors": "John C. Hinkle; David Weisburd; Cody W. Telep and others",
+   "year": 2021,
+   "source": "Cody W. Telep — publications"
+  },
+  {
+   "id": "IDEBP-R13438",
+   "title": "Problem-Oriented Policing in Violent Crime Places: A Randomized Controlled Experiment",
+   "url": "https://cebcp.org/wp-content/onepagers/POPinViolentCrimePlacesRCT_BragaEtAl.pdf",
+   "authors": "A. A. Braga, D. L. Weisburd, E. J. Waring, L. G. Mazerolle, W. Spelman, & F. Gajewski",
+   "year": 1999,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R7681",
+   "title": "Does what police do at hot spots matter? The Philadelphia Policing Tactics experiment",
+   "url": "https://doi.org/10.1111/1745-9125.12055",
+   "authors": "Elizabeth R. Groff; Jerry H. Ratcliffe; Cory P. Haberman and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5893",
+   "title": "Is problem-oriented policing effective in reducing crime and disorder? Findings from a Campbell systematic review",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1745-9133.2010.00617.x",
+   "authors": "David Weisburd; Cody W. Telep; Joshua C. Hinkle and others",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R30709",
+   "title": "Reducing Community Violence: A Meta-Review of What Works",
+   "url": "https://doi.org/10.1177/18911803261510978",
+   "authors": "Wilson, D. B.; Abt, T.; Kimbrell, C. S. and others",
+   "year": 2026,
+   "source": "Campbell Crime and Justice"
+  },
+  {
+   "id": "IDEBP-R1193",
+   "title": "Micro Places – Taylor et al. (2011) (POP)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-taylor-et-al-2011/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R12034",
+   "title": "Hot Spots Policing (Jacksonville, FL)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/hot-spots-policing-jacksonville-fl",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2012,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R1340",
+   "title": "Micro Places – Groff et al. (2015) (Problem-Oriented Policing)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-groff-et-al-2015-pop/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R7022",
+   "title": "Problem-oriented policing in suburban low-income housing: A quasi-experiment",
+   "url": "https://doi.org/10.1177/1098611117744005",
+   "authors": "Jennifer V. Carson; Ashley P. Wellman",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R16720",
+   "title": "Institutionalizing problem-oriented policing: An evaluation of the EMUN reform in Israel",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1111/1745-9133.12516",
+   "authors": "David Weisburd; Badi Hasisi; Yael Litmanovitz and others",
+   "year": 2020,
+   "source": "KrimDok — criminology and policing research"
+  },
+  {
+   "id": "IDEBP-R10008",
+   "title": "The impact of police reform on communities of Trinidad and Tobago",
+   "url": "https://doi.org/10.1007/s11292-011-9131-y",
+   "authors": "David B. Wilson; Roger B. Parks; Stephen D. Mastrofski",
+   "year": 2011,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0124",
+   "title": "Spatial displacement and diffusion of benefits among geographically-focused policing initiatives",
+   "url": "https://www.campbellcollaboration.org/review/geographically-focused-policing",
+   "authors": "Kate Bowers, Shane Johnson, Rob Guerette, Lucia Summers, Suzanne Poynton",
+   "year": 2011,
+   "source": "Campbell Crime and Justice"
+  },
+  {
+   "id": "IDEBP-R7551",
+   "title": "Citizens’ reactions to hot spots policing: Impacts on perceptions of crime, disorder, safety and police",
+   "url": "https://doi.org/10.1007/s11292-015-9230-2",
+   "authors": "Jerry H. Ratcliffe; Elizabeth R. Groff; Evan T. Sorg and others",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1299",
+   "title": "Neighborhood – Stone (1993)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-stone-1993/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R7196",
+   "title": "Evaluating problem-oriented policing: A quasi-experiment",
+   "url": "https://doi.org/10.1108/13639519810228750",
+   "authors": "Paul Jesilow; Jon’a Meyer; Deborah Parsons and others",
+   "year": 1998,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1374",
+   "title": "Neighborhood – Wycoff & Skogan (1993)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-wycoff-and-skogan-1993/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R13498",
+   "title": "Disorder policing to reduce crime: A systematic review",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1002/cl2.1050",
+   "authors": "Anthony A. Braga; Brandon C. Welsh; Cory Schnell",
+   "year": 2019,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R6767",
+   "title": "Collaborative problem-solving at youth crime hot spots: A pilot study",
+   "url": "https://doi.org/10.1108/pijpsm-12-2017-0152",
+   "authors": "Charlotte Gill; David Weisburd; Zoe Vitter and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8483",
+   "title": "Managing police patrol time: The role of supervisor directives",
+   "url": "https://doi.org/10.1080/07418820500364692",
+   "authors": "Christine N. Famega; James Frank; Lorraine Mazerolle",
+   "year": 2005,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1298",
+   "title": "Neighborhood – Sedelmaier & Hipple (2016)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-sedelmaier-and-hipple-2016/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R7076",
+   "title": "Can homicide detectives improve homicide clearance rates?",
+   "url": "https://doi.org/10.1177/0011128716679164",
+   "authors": "Anthony A. Braga; Desiree Dusseault",
+   "year": 2016,
+   "source": "Global Policing Database"
+  }
+ ]
+}

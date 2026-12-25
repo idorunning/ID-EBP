@@ -1,0 +1,558 @@
+{
+ "slug": "use-of-force",
+ "name": "Reducing police use of force",
+ "checked": "2026-12-25",
+ "standfirst": "Reducing police use of force covers the training, equipment, rules and working practices intended to lower how often, or how severely, officers use physical force or weapons on people. It includes de-escalation, which means calming a conflict so that less or no force is needed.",
+ "evidenceBase": "The records cited here include systematic reviews and randomised trials, mainly on body-worn cameras, Tasers and training, with much of this work from the United States and the United Kingdom. There are also observational studies, video and simulator experiments, and reviews of how force is measured, including work from Australia, Germany and Norway. Some records are held only as short summaries.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R13546"
+   ],
+   "text": "A systematic review of 30 studies, mostly from the United States, found that body-worn cameras had no clear or consistent effect on police use of force."
+  },
+  {
+   "ids": [
+    "IDEBP-R4633",
+    "IDEBP-R30509"
+   ],
+   "text": "De-escalation training has mixed results: a 2020 review found modest benefits across professions but weak study designs, and a 2026 summary reports less force after two police programmes and no such effect for four others."
+  },
+  {
+   "ids": [
+    "IDEBP-R5489"
+   ],
+   "text": "A randomised trial in England and Wales found more use of force, and more assaults on officers, when Tasers were deployed."
+  },
+  {
+   "ids": [
+    "IDEBP-R8153",
+    "IDEBP-R30509",
+    "IDEBP-R7452"
+   ],
+   "text": "The main uncertainty is why results differ between sites and programmes, and comparison is harder because studies count different behaviours as force."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Body-worn cameras show no consistent effect on police use of force",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13546"
+     ],
+     "text": "A 2020 Campbell systematic review, which gathered 30 studies mostly from the United States, found no clear or consistent effect of cameras on officers' use of force."
+    },
+    {
+     "ids": [
+      "IDEBP-R8154"
+     ],
+     "text": "An earlier pooled analysis of 10 randomised trials in several countries, where cameras were allocated by chance, found no average effect on force but a higher rate of assaults against officers wearing cameras."
+    },
+    {
+     "ids": [
+      "IDEBP-R13546"
+     ],
+     "text": "The Campbell review did not find a consistent effect on assaults or resistance against officers, but it did find that cameras can reduce citizen complaints."
+    },
+    {
+     "ids": [
+      "IDEBP-R7075",
+      "IDEBP-R6712"
+     ],
+     "text": "Some single trials found reductions: officers with cameras in Las Vegas generated fewer use of force reports, and a large British force saw a 50% reduction in the odds of force during arrests, mainly in open-hand tactics."
+    },
+    {
+     "ids": [
+      "IDEBP-R3960"
+     ],
+     "text": "A study of 1,009 officers in Milwaukee found no overall relationship between cameras and force, with an immediate decrease followed by a gradual increase in later months."
+    }
+   ]
+  },
+  {
+   "heading": "Camera results differed with officers' discretion over when to record",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R8153"
+     ],
+     "text": "A follow-up analysis of the ten pooled camera trials grouped the sites by how closely officers followed the trial rules on recording."
+    },
+    {
+     "ids": [
+      "IDEBP-R8153"
+     ],
+     "text": "Use of force rates were 37% lower than in control conditions where officers followed the rules and did not use discretion."
+    },
+    {
+     "ids": [
+      "IDEBP-R8153"
+     ],
+     "text": "Rates were 71% higher than in control conditions where officers chose when to turn cameras on or off in the camera group only. Where the rules broke down in both groups, there was no effect."
+    },
+    {
+     "ids": [
+      "IDEBP-R8153"
+     ],
+     "text": "Sites were grouped by how officers behaved in the trial, so other differences between the sites could explain part of this gap."
+    }
+   ]
+  },
+  {
+   "heading": "De-escalation training has mixed results on use of force",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4633"
+     ],
+     "text": "A 2020 systematic review found 64 evaluations of de-escalation training across professions, with slight-to-moderate improvements and few adverse consequences, but it said important questions about police training remained."
+    },
+    {
+     "ids": [
+      "IDEBP-R30509"
+     ],
+     "text": "A 2026 summary of rigorous field studies reports that evaluations of two programmes, ICAT and Sit-D, showed reductions in force, while four other programmes showed no such effect."
+    },
+    {
+     "ids": [
+      "IDEBP-R0764"
+     ],
+     "text": "A 2026 practitioner brief on one experimental evaluation reports that training improved officers' communication with the public but did not, by itself, reduce use of force."
+    },
+    {
+     "ids": [
+      "IDEBP-R15735"
+     ],
+     "text": "A 2025 scoping review, which maps the research on a subject, identified 18 studies and concluded that effectiveness is measured in varying ways, which limits the evidence."
+    }
+   ]
+  },
+  {
+   "heading": "One Taser trial found more force; other studies found fewer injuries",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R5489"
+     ],
+     "text": "A randomised trial in England and Wales found that use of force was 23% higher force-wide when Tasers were deployed than in control conditions, and 48% higher among officers carrying them."
+    },
+    {
+     "ids": [
+      "IDEBP-R5489"
+     ],
+     "text": "In the same trial assaults on officers doubled, while complaints were lower, at five compared with nine."
+    },
+    {
+     "ids": [
+      "IDEBP-R5884"
+     ],
+     "text": "A comparison of seven agencies using conducted energy devices, which are electric shock weapons such as Tasers, with six matched agencies found better results on six of nine safety measures, including fewer officer and suspect injuries."
+    },
+    {
+     "ids": [
+      "IDEBP-R5884"
+     ],
+     "text": "That comparison found no differences in suspect deaths or serious officer injuries."
+    },
+    {
+     "ids": [
+      "IDEBP-R9942"
+     ],
+     "text": "A 2009 United States report found that these devices were associated with a lower probability of injury, while pepper spray was associated with lower injury risk for suspects and higher risk for officers."
+    }
+   ]
+  },
+  {
+   "heading": "Experiments suggest training and self-control may affect officers' decisions and awareness",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R8165"
+     ],
+     "text": "In a randomised pilot study, officers trained to control their mental and physical stress responses made more correct use of force decisions than a control group."
+    },
+    {
+     "ids": [
+      "IDEBP-R8847"
+     ],
+     "text": "In a study of 40 Norwegian police students, those given situational awareness training in a shooting simulator had higher awareness and better performance than those given skills training only."
+    },
+    {
+     "ids": [
+      "IDEBP-R4891"
+     ],
+     "text": "In an experiment with 200 German police recruits, those whose self-control had first been tired by a task said they would use force earlier in a video scenario."
+    },
+    {
+     "ids": [
+      "IDEBP-R8165",
+      "IDEBP-R8847",
+      "IDEBP-R4891"
+     ],
+     "text": "The records for these studies do not report whether force changed in real encounters with the public."
+    }
+   ]
+  },
+  {
+   "heading": "Observational studies found mixed results on community, peer and officer factors",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R5080"
+     ],
+     "text": "A study of 64 disadvantaged or high-crime Australian communities found no overall association between community consultation and police use of force."
+    },
+    {
+     "ids": [
+      "IDEBP-R5080"
+     ],
+     "text": "In the communities with higher violent crime, more consultation was associated with lower rates of force."
+    },
+    {
+     "ids": [
+      "IDEBP-R5016"
+     ],
+     "text": "Among 8,642 Chicago officers named in multiple complaints, involvement in excessive force complaints was more likely where a greater share of an officer's co-accused peers had a history of such complaints."
+    },
+    {
+     "ids": [
+      "IDEBP-R4595"
+     ],
+     "text": "A study of police shootings using data from 55 agencies found little or no relationship between officer features, such as age, sex or experience, and the number of rounds fired."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R7452",
+    "IDEBP-R6023"
+   ],
+   "text": "Studies define and measure force differently. In a review of 53 use of force studies, 72% gave no conceptual definition, and a later review of 56 studies also found inconsistent measurement, so results are hard to compare."
+  },
+  {
+   "ids": [
+    "IDEBP-R4633"
+   ],
+   "text": "The 2020 review of de-escalation training judged the quality of almost all the evaluation designs to be questionable, and most of the evaluations came from nursing and psychiatry."
+  },
+  {
+   "ids": [
+    "IDEBP-R0764",
+    "IDEBP-R30509"
+   ],
+   "text": "The more recent results on police de-escalation training are held here only as a short practitioner brief and a blog post, so the underlying studies should be checked directly."
+  },
+  {
+   "ids": [
+    "IDEBP-R6712"
+   ],
+   "text": "Recorded force may change because reporting changes: the authors of the British camera trial said cameras may lead officers to report force that would otherwise be concealed."
+  },
+  {
+   "ids": [],
+   "text": "No record listed here reports a test of whether changing force policy reduces force, or whether any measure narrows racial differences in the use of force."
+  }
+ ],
+ "questions": [
+  {
+   "question": "What will we count as force, and will compliant handcuffing be recorded separately?",
+   "why": "The British camera trial found different results for different types of force, including more recorded handcuffing of non-combatant suspects, and studies vary in what they count as force.",
+   "ids": [
+    "IDEBP-R6712",
+    "IDEBP-R7452"
+   ]
+  },
+  {
+   "question": "How much choice will officers have over when body-worn cameras are switched on?",
+   "why": "In the pooled camera trials, force was lower than in control conditions where officers had no discretion over recording and higher where only the camera group used discretion. There was no effect where both groups used it.",
+   "ids": [
+    "IDEBP-R8153"
+   ]
+  },
+  {
+   "question": "Has the specific de-escalation course we are considering been tested on use of force?",
+   "why": "Reported effects on force differ between programmes, and one evaluation found better communication without a reduction in force.",
+   "ids": [
+    "IDEBP-R30509",
+    "IDEBP-R0764"
+   ]
+  },
+  {
+   "question": "How will we track assaults and injuries to officers and the public alongside force?",
+   "why": "Ten pooled camera trials and one Taser trial found more assaults on officers, though a later review found no consistent effect of cameras on assaults. Agencies with electric shock devices had fewer injuries than matched agencies without them.",
+   "ids": [
+    "IDEBP-R8154",
+    "IDEBP-R5489",
+    "IDEBP-R13546",
+    "IDEBP-R5884"
+   ]
+  },
+  {
+   "question": "How long will we monitor results after the change is introduced?",
+   "why": "In Milwaukee, cameras had no overall relationship with use of force, but the results suggested an immediate fall followed by a gradual rise in later months.",
+   "ids": [
+    "IDEBP-R3960"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R13546",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Body-worn cameras had no clear or consistent effect on use of force or most other behaviours, though they can reduce citizen complaints.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R8154",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Averaged over 10 randomised trials, cameras had no effect on police use of force and increased the rate of assaults against officers wearing them.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R4633",
+   "design": "Systematic review or meta-analysis",
+   "finding": "De-escalation training evaluations across professions showed slight-to-moderate improvements, but almost all had designs of questionable quality and the effect on policing remained unclear.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R8153",
+   "design": "Systematic review or meta-analysis",
+   "finding": "In ten body-worn camera trials, force was 37% lower than in control conditions where officers had no discretion over recording and 71% higher where only the camera group used discretion. There was no effect where both groups used it.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R5489",
+   "design": "Randomised trial",
+   "finding": "Use of force was 23% higher force-wide when Tasers were deployed than in control conditions, assaults on officers doubled, and there were fewer complaints.",
+   "setting": "England and Wales"
+  },
+  {
+   "id": "IDEBP-R6712",
+   "design": "Randomised trial",
+   "finding": "Cameras were followed by a 50% reduction in the odds of force during arrests, concentrated in open-hand tactics, with no discernible effect on more aggressive force.",
+   "setting": "Britain"
+  },
+  {
+   "id": "IDEBP-R7075",
+   "design": "Randomised trial",
+   "finding": "Officers with cameras generated fewer complaints and use of force reports than officers without them, but made more arrests and issued more citations.",
+   "setting": "Las Vegas, United States"
+  },
+  {
+   "id": "IDEBP-R8165",
+   "design": "Randomised trial",
+   "finding": "In a pilot study, officers trained to control stress responses made more correct use of force decisions than a control group.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R5884",
+   "design": "Quasi-experiment",
+   "finding": "Agencies with conducted energy devices did better on six of nine safety measures than matched agencies, with no differences in suspect deaths or serious officer injuries.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R0764",
+   "design": "Evidence summary",
+   "finding": "In one experimental evaluation, de-escalation training improved officers' communication with the public but did not, by itself, reduce use of force.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R30509",
+   "design": "Evidence summary",
+   "finding": "Evaluations of ICAT and Sit-D de-escalation training showed reductions in force, while four other programmes showed no such effect.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R3960",
+   "design": "Observational study",
+   "finding": "Cameras had no overall relationship with use of force; force fell immediately and then gradually rose, while complaints fell with each additional month.",
+   "setting": "Milwaukee, United States"
+  },
+  {
+   "id": "IDEBP-R5080",
+   "design": "Observational study",
+   "finding": "Community consultation had no overall association with police use of force, but was associated with lower rates of force in communities with higher violent crime.",
+   "setting": "Australia"
+  },
+  {
+   "id": "IDEBP-R7452",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Of 53 use of force studies, 72% gave no conceptual definition, and the behaviours counted as force varied widely.",
+   "setting": "Not stated"
+  }
+ ],
+ "search": "police use of force",
+ "references": [
+  {
+   "id": "IDEBP-R13546",
+   "title": "Body-worn cameras’ effects on police officers and citizen behavior: A systematic review",
+   "url": "https://doi.org/10.1002/cl2.1112",
+   "authors": "Cynthia Lum; Christopher S. Koper; David B. Wilson and others",
+   "year": 2020,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R4633",
+   "title": "Does de-escalation training work? A systematic review and call for evidence in police use-of-force reform",
+   "url": "https://doi.org/10.1111/1745-9133.12467",
+   "authors": "Robin S. Engel; Hannah D. McManus; Tamara D. Herold",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R30509",
+   "title": "Evaluations of de-escalation training programs are limited and results are equivocal",
+   "url": "https://johnshjarback.substack.com/p/evaluations-of-de-escalation-training",
+   "authors": "Shjarback, J.",
+   "year": 2026,
+   "source": "Shjarstack — John Shjarback"
+  },
+  {
+   "id": "IDEBP-R5489",
+   "title": "The “less-than-lethal weapons effect”—Introducing TASERs to routine police operations in England and Wales: A randomized controlled trial",
+   "url": "https://doi.org/10.1177/0093854818812918",
+   "authors": "Barak Ariel; David Lawes; Cristobal Weinborn and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8153",
+   "title": "Report: Increases in police use of force in the presence of body-worn cameras are driven by officer discretion: A protocol-based subgroup analysis of ten randomized experiments",
+   "url": "https://doi.org/10.1007/s11292-016-9261-3",
+   "authors": "Barak Ariel; Alex Sutherland; Darren Henstock and others",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7452",
+   "title": "Understanding police use of force: Rethinking the link between conceptualization and measurement",
+   "url": "https://doi.org/10.1108/pijpsm-08-2013-0079",
+   "authors": "Charles Frank Klahm IV; James Frank; John Liederbach",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8154",
+   "title": "Wearing body cameras increases assaults against officers and does not reduce police use of force: Results from a global multi-site experiment",
+   "url": "https://doi.org/10.1177/1477370816643734",
+   "authors": "Barak Ariel; Alex Sutherland; Darren Henstock and others",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7075",
+   "title": "The effects of body-worn cameras on police activity and police-citizen encounters: A randomized controlled trial",
+   "url": "https://www.ojp.gov/library/publications/effects-body-worn-cameras-police-activity-and-police-citizen-encounters",
+   "authors": "Anthony A. Braga; William H. Sousa; James R. Coldren, Jr. and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6712",
+   "title": "Testing the effects of police body-worn cameras on use of force during arrests: A randomised controlled trial in a large British police force",
+   "url": "https://doi.org/10.1177/1477370816686120",
+   "authors": "Darren Henstock; Barak Ariel",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R3960",
+   "title": "Do the effects of police body-worn cameras on use of force and complaints change over time? Results from a panel analysis in the Milwaukee Police Department",
+   "url": "https://doi.org/10.1177/0093854820970583",
+   "authors": "Bryce E. Peterson; Daniel S. Lawrence",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0764",
+   "title": "The Impact of De-Escalation Training: What it Can (and Can't) Do",
+   "url": "https://www.theiacp.org/resources/evidence-to-action/the-impact-of-de-escalation-training-what-it-can-and-cant-do",
+   "authors": "International Association of Chiefs of Police",
+   "year": 2026,
+   "source": "IACP Evidence to Action Directory"
+  },
+  {
+   "id": "IDEBP-R15735",
+   "title": "What Do We Mean by De-Escalation in Police-Citizen Encounters? A Scoping Review on Conceptualization, Techniques, and Effectiveness",
+   "url": "https://doi.org/10.1007/s11896-025-09761-7",
+   "authors": "Lenneke van Lith; Rebecca Ivana Vana Hutter; Melissa M. Sexton and others",
+   "year": 2025,
+   "source": "Netherlands Institute for the Study of Crime and Law Enforcement — police research"
+  },
+  {
+   "id": "IDEBP-R5884",
+   "title": "Comparing safety outcomes in police use-of-foce cases for law enforcement agencies that have deployed conducted energy devices and a matched comparison group that have not: A quasi-experimental evaluation",
+   "url": "https://www.ojp.gov/library/publications/comparing-safety-outcomes-police-use-force-cases-law-enforcement-agencies-have",
+   "authors": "Bruce Taylor; Daniel Woods; Bruce Kubu and others",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9942",
+   "title": "A multi-method evaluation of police use of force outcomes: Final report to the National Institute of Justice",
+   "url": "https://www.ojp.gov/library/publications/multi-method-evaluation-police-use-force-outcomes-final-report-national",
+   "authors": "Michael R. Smith; Robert J. Kaminski; Geoffrey P. Alpert and others",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8165",
+   "title": "A training method to improve police use of force decision making: A randomized controlled trial",
+   "url": "https://doi.org/10.1177/2158244016638708",
+   "authors": "Judith P. Andersen; Harri Gustafsberg",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8847",
+   "title": "The effect of brief situational awareness training in a police shooting simulator: An experimental study",
+   "url": "https://doi.org/10.1207/s15327876mp1803s_2",
+   "authors": "Evelyn-Rose Saus; Bjørn Helge Johnsen; Jarle Eid and others",
+   "year": 2006,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4891",
+   "title": "Ego depletion and the use of force: Investigating the effects of ego depletion on police officers’ intention to use force",
+   "url": "https://doi.org/10.1002/ab.21805",
+   "authors": "Mario S. Staller; Marcel Müller; Paul Christiansen and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5080",
+   "title": "The effect of community-oriented policing on police use of force: Does community matter?",
+   "url": "https://doi.org/10.1108/pijpsm-10-2018-0148",
+   "authors": "Molly Miranda McCarthy; Louise E. Porter; Michael Townsley and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5016",
+   "title": "Network exposure and excessive use of force: Investigating the social transmission of police misconduct",
+   "url": "https://doi.org/10.1111/1745-9133.12459",
+   "authors": "Marie Ouellet; Sadaf Hashimi; Jason Gravel and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4595",
+   "title": "A conditional likelihood model of the relationship between officer features and rounds discharged in police shootings",
+   "url": "https://doi.org/10.1007/s10940-020-09468-4",
+   "authors": "Greg Ridgeway; Breanne Cave; Julie Grieco and others",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6023",
+   "title": "Measurement issues in police use of force: A state-of-the-art review",
+   "url": "https://doi.org/10.1108/pijpsm-11-2017-0137",
+   "authors": "Meghan E. Hollis",
+   "year": 2018,
+   "source": "Global Policing Database"
+  }
+ ]
+}
