@@ -13,7 +13,7 @@ async function setUp(t,answer=good){
     create table public.research_records(id text primary key,title text,search_vector tsvector);
     insert into public.research_records(id,title) select 'R'||g,'t'||g from generate_series(1,700) g;
     create schema supabase_migrations;create table supabase_migrations.schema_migrations(version text primary key,statements text[],name text);
-    insert into supabase_migrations.schema_migrations(version,name) values('20261231000000','released_by_hand')`);
+    insert into supabase_migrations.schema_migrations(version,name,statements) values('20261231000000','released_by_hand',array['-- snapshot: none (already released by hand)\nselect 1'])`);
   for(const f of ['20261116100605_database_safety_catch.sql','20261116102848_safety_catch_null_approval_fix.sql','20261214043000_pre_change_snapshots.sql','20261214051000_snapshot_functions_owner_only.sql'])await db.exec(await readFile(new URL(f,folder),'utf8'));
   const log=[],sent=[];
   const query=async sql=>{sent.push(sql);try{return (await db.exec(sql)).at(-1).rows;}catch(error){await db.exec('rollback');throw Object.assign(new Error('x'),{code:error.code});}};
@@ -61,6 +61,7 @@ test('updates released by hand are skipped by name, and a reused number is refus
   const s=await setUp(t);
   await s.go([inspect('20270101000000_released_by_hand.sql','-- snapshot: none (already released by hand)\nselect 1;')]);
   assert.equal(s.backup.started,0);assert.match(s.log[0],/already live/);
+  await assert.rejects(s.go([inspect('20270101000000_released_by_hand.sql','-- snapshot: none (same name, other SQL)\nselect 2;')]),/different SQL/);
   await assert.rejects(s.go([inspect('20261231000000_other.sql','-- snapshot: none (number is already taken)\nselect 1;')]),/already used live/);
 });
 
@@ -85,6 +86,11 @@ test('unsafe or unclear files are refused before anything runs',()=>{
   refuse('-- snapshot: none (just a small tidy)\nwith x as (select 1) insert into "public"."sources"(name) select 1;',/changes public\.sources/);
   refuse('-- snapshot: public.sources\nupdate public.sources set name=1; commit;',/remove begin/);
   refuse('-- snapshot: none (adds one search index)\ncreate index concurrently i on public.sources(name);',/cannot be undone/);
+  refuse("-- snapshot: none (just a small tidy)\ndo 'begin delete from public.sources; end';",/DO blocks/);
+  refuse("-- snapshot: none (just a small tidy)\ndo language plpgsql 'begin delete from public.sources; end';",/DO blocks/);
+  refuse('-- snapshot: public.a\ntruncate table public.a, public.b;',/one table per/);
+  refuse('-- snapshot: public.a\ndrop table if exists public.a, public.b cascade;',/one table per/);
+  inspect('20270101000000_x.sql','-- snapshot: none (checks only, no writes)\ndo $$ begin perform 1; end $$; do language plpgsql $x$ begin perform 1; end $x$;');
   refuse('-- snapshot: none (nothing but comments)\n-- select 1;',/no SQL/);
   inspect('20270101000000_x.sql',"-- snapshot: none (new function and table only)\ncreate table public.n(id int);insert into public.n values(1);create function public.f() returns void language plpgsql as $$ begin update public.sources set name='x'; end $$; comment on table public.n is 'update public.sources; commit';create trigger t before insert or update on public.sources for each row execute function g();create policy p on public.n for update using(true);");
 });

@@ -39,12 +39,13 @@ export function readable(sql){
       const end=sql.indexOf(m[0],i+m[0].length);if(end<0)stop('has an unclosed $$ block');
       const body=sql.slice(i+m[0].length,end),statement=out.slice(out.lastIndexOf(';')+1);
       if(/^\s*do\b/i.test(statement))blocks.push(readable(body).text);
-      out+="''";i=end+m[0].length;continue;
+      out+='$$';i=end+m[0].length;continue;
     }
     out+=sql[i++];
   }
   return{text:out,blocks};
 }
+const plain=sql=>String(sql??'').replace(/[\s;]+/g,'');
 const table=name=>{const clean=name.replaceAll('"','').toLowerCase();return clean.includes('.')?clean:'public.'+clean;};
 const NAME='((?:"[^"]+"|[a-z_][\\w$]*)(?:\\s*\\.\\s*(?:"[^"]+"|[a-z_][\\w$]*))?)';
 const matches=(text,pattern)=>[...text.matchAll(new RegExp(pattern+NAME,'gi'))].map(m=>table(m[1].replace(/\s+/g,'')));
@@ -64,6 +65,8 @@ export function inspect(file,sql){
   const statements=read.text.split(';').map(s=>s.trim()).filter(Boolean);
   if(!statements.length)fail('contains no SQL');
   if(statements.some(s=>/^(begin|start\s+transaction|commit|end|rollback|abort|savepoint|release|prepare\s+transaction)\b/i.test(s)))fail('remove begin/commit/rollback; each file already runs as one transaction');
+  if(statements.some(s=>/^do\b(?!(\s+language\s+\S+)?\s*\$)/i.test(s)))fail('write DO blocks with $$ so their contents can be checked');
+  if(statements.some(s=>/^(truncate|drop\s+table)\b[^(]*,/i.test(s)))fail('truncate or drop one table per statement');
   if(statements.some(s=>/\bconcurrently\b/i.test(s)||/^(vacuum|alter\s+system|(create|drop)\s+database|reindex)\b/i.test(s)))fail('contains a command that cannot be undone as one unit');
   const run=[read.text,...read.blocks].join('\n;\n');
   const made=new Set(matches(run,'\\bcreate\\s+(?:unlogged\\s+)?table\\s+(?!if\\s+not\\s+exists)'));
@@ -87,10 +90,12 @@ export async function newFiles(folder){
 // `query(sql)` returns rows and throws {code,uncertain}. `backup.start(reason)` and `backup.status(id)` call the backup service.
 export async function release({items,query,backup,log=()=>{},wait=ms=>new Promise(r=>setTimeout(r,ms)),label='merge',tries=90}){
   const ask=async(what,sql)=>{try{return await query(sql);}catch(error){return stop(`${what} failed (${error.code||'no answer'}).`);}};
-  const history=await ask('Reading the live history','select version,name from supabase_migrations.schema_migrations');
+  const history=await ask('Reading the live history',"select version,name,array_to_string(statements,';') as sql from supabase_migrations.schema_migrations");
   const pending=items.filter(item=>{
     const live=history.find(h=>h.version===item.version||h.name===item.name);
-    if(live&&live.name!==item.name)stop(`${item.file}: number ${item.version} is already used live by another update. Renumber the file.`);
+    if(live&&live.name!==item.name)stop(`${item.file}: number ${item.version} is already used live by another update. Renumber the file. Nothing was applied.`);
+    // Released by hand under another number: skip only if the SQL is the same.
+    if(live&&live.version!==item.version&&plain(live.sql)!==plain(item.sql))stop(`${item.file}: the name is already used live by update ${live.version} with different SQL. Rename the file. Nothing was applied.`);
     if(live)log(`${item.file}: already live, skipped.`);
     return !live;
   });

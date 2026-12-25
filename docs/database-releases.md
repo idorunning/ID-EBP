@@ -3,7 +3,7 @@
 Merging a pull request to `main` is the approval for the SQL in it. The workflow
 `.github/workflows/database-release.yml` runs `scripts/release-database.mjs`, which:
 
-1. runs the full test suite again;
+1. runs the full test suite and the PostgreSQL checks again;
 2. finds files in `supabase/migrations/` numbered after the switch-on point (`BASELINE` in the script) that are not live, comparing both number and name;
 3. asks for an off-site backup and waits until it is done and verified, with no warnings;
 4. copies every table the file names with `private.snapshot_before_change`, then re-reads the copy with `private.verify_snapshot`;
@@ -24,6 +24,7 @@ Name it `YYYYMMDDHHMMSS_short_name.sql`, with a number later than every existing
 ```
 
 - List every existing table the file changes, including tables changed by functions it calls. The script spots direct writes that are not listed, but cannot see inside a function that is called.
+- Drop or truncate one table per statement, and write `DO` blocks with `$$`, so the script can check them.
 - Leave out `begin` and `commit`. Commands that cannot run in a transaction, such as `create index concurrently`, are refused.
 - Bulk changes still need `select private.allow_bulk_change('reason');` in the file.
 - One-off data corrections use the same route.
