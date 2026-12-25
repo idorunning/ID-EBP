@@ -2,7 +2,7 @@
 
 Updated 16 October 2026. The dedicated live project is `hvwmystbqlocjixvwgfl`; account APIs and ordered migrations are deployed there. Never use TAP, SEBP or another website’s database for this project.
 
-Apply new migrations in filename order through the migration service, after `npm test` passes. Each is transactional. There is no destructive reset script. The repeatable seed adds public editorial records without replacing edited profiles or inventing owners/accounts. Regenerate with `npm run db:seed` only when changing editorial catalogue data and review its diff. The live published database is authoritative.
+New migrations are applied in filename order when their pull request is merged: see [database releases](database-releases.md). Each is transactional. There is no destructive reset script. The repeatable seed adds public editorial records without replacing edited profiles or inventing owners/accounts. Regenerate with `npm run db:seed` only when changing editorial catalogue data and review its diff. The live published database is authoritative.
 
 ## Access model
 

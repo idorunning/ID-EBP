@@ -43,7 +43,7 @@ These rules protect the people who use the directory. A pull request that breaks
 - **No secrets, ever.** Never commit keys, tokens, passwords, connection strings or `.env` files. Public files contain no service keys, and that must stay true.
 - **No personal data.** Do not add real names, email addresses or account details to code, tests or documents. Tests use made-up addresses such as `member@example.test`.
 - **Keep private things private.** Private tables stay closed to browser roles. A new table needs row level security and explicit grants, and a new privileged function needs a fixed `search_path` and no public execute right.
-- **Database changes are new migrations.** Add a new file to `supabase/migrations/`. Do not edit a migration that has already been applied.
+- **Database changes are new migrations.** Add a new file to `supabase/migrations/`. Do not edit a migration that has already been applied. Merging applies it to the live database, so follow [database releases](docs/database-releases.md), including the `-- snapshot:` line.
 - **Escape everything shown on a page.** Text that comes from the database or a user is escaped before it is written into HTML, and links are checked before they are used.
 - **Signposting only.** ID-EBP points to research. It does not rate the quality of studies, endorse interventions or take credit for anyone's work.
 - **Accessible, plain and fast.** Pages must work with a keyboard and a screen reader, and on a phone.
