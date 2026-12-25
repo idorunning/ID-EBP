@@ -129,6 +129,9 @@ begin
   if length(p_out) > 1.8*length(p_src)+40 then f := array_append(f, 'long-'||p_lang); end if;
   if p_out ~ '[Ѐ-ӿ؀-ۿ฀-๿぀-ヿ一-鿿가-힣]' and p_src !~ '[Ѐ-ӿ؀-ۿ฀-๿぀-ヿ一-鿿가-힣]' then f := array_append(f, 'script-'||p_lang); end if;
   if (select count(*) from regexp_matches(p_out, '\m(the|and|of|with|which|was|were|that)\M', 'gi')) > 3 then f := array_append(f, 'english-'||p_lang); end if;
+  -- Slips seen in the trial: French without elision ("de auteurs"), Spanish "y" before an i sound ("registro y incautación").
+  if p_lang='fr' and p_out ~ '\m(de|que|le|ne|se|je|jusque|lorsque) [aeiouéèêàâîôœ]' and p_out !~ '\m(de|le|que) (onze|oui)' then f := array_append(f, 'elision-fr'); end if;
+  if p_lang='es' and p_out ~ '\my (i[^aeou]|hi[^ae])' then f := array_append(f, 'y-e-es'); end if;
   return f;
 end $function$;
 
