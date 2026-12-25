@@ -1,0 +1,570 @@
+{
+ "slug": "procedural-justice",
+ "name": "Procedural justice",
+ "checked": "2026-12-25",
+ "standfirst": "Procedural justice in policing means treating people fairly and making decisions in a fair way. It is usually described through four elements: letting people have their say, being neutral, showing respect and conveying trustworthy motives.",
+ "evidenceBase": "The records include randomised field trials, experiments using videos or written scenarios, surveys of the public and of officers, and studies that coded recorded encounters. The field trials come mainly from Australia, with others from the United States, Ecuador and European ports. The surveys cover places including Australia, the United States, France, Taiwan and Israel, and most can show associations but not cause.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R11002",
+    "IDEBP-R3988"
+   ],
+   "text": "Randomised trials, which allocate by chance who receives an approach, found that fair-treatment scripts improved some public views of police in Queensland, Australia, and Quito, Ecuador."
+  },
+  {
+   "ids": [
+    "IDEBP-R11002",
+    "IDEBP-R3988"
+   ],
+   "text": "Willingness to cooperate with police rose in the Quito trial but not in the Queensland trial."
+  },
+  {
+   "ids": [
+    "IDEBP-R0929",
+    "IDEBP-R1336"
+   ],
+   "text": "The effect on crime is uncertain: a trial of trained officers in several United States cities found less crime at hot spots, while a Queensland trial combining training with a mobile police office found no significant difference."
+  },
+  {
+   "ids": [
+    "IDEBP-R0929",
+    "IDEBP-R11653"
+   ],
+   "text": "Training led to fairer behaviour and fewer arrests in the United States hot spots trial, but CrimeSolutions rated a Seattle programme ineffective despite less involvement in use of force."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Some field trials improved views of police, but cooperation results differed",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R11002"
+     ],
+     "text": "In a randomised trial in Queensland, Australia, officers used a procedural justice script during short roadside stops. Drivers reported more trust and confidence in police than drivers in ordinary stops, but no greater duty to obey or willingness to cooperate."
+    },
+    {
+     "ids": [
+      "IDEBP-R10434"
+     ],
+     "text": "The main findings paper from the same trial reported slightly higher compliance and satisfaction with police among drivers in the scripted stops."
+    },
+    {
+     "ids": [
+      "IDEBP-R3988"
+     ],
+     "text": "A randomised trial at 308 premises selling alcohol in Quito, Ecuador, found better views of police legitimacy and more willingness to cooperate where officers were trained to use a script. Legitimacy here means the view that police hold rightful authority."
+    },
+    {
+     "ids": [
+      "IDEBP-R11558"
+     ],
+     "text": "In a randomised trial at ports in a European country, counter-terrorism officers used a procedural justice checklist when questioning suspects. Those questioned this way rated police fairness and effectiveness more highly and were more willing to cooperate."
+    }
+   ]
+  },
+  {
+   "heading": "Evidence on crime is mixed",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R0929"
+     ],
+     "text": "A randomised trial in several United States cities gave officers intensive procedural justice training for work in crime hot spots, which are small areas with high crime. Hot spots with trained officers saw less crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R1336"
+     ],
+     "text": "A randomised experiment across 24 matched hot spots in Queensland tested a mobile police office staffed by officers with procedural justice training. It found no significant differences in reported crime, crime impact or community views of police."
+    },
+    {
+     "ids": [
+      "IDEBP-R17065"
+     ],
+     "text": "A 2020 critical review, published before the United States hot spots trial, remained sceptical that fair treatment by police reduces crime. It argued that fair treatment has social value in its own right, but said those benefits were still to be demonstrated."
+    },
+    {
+     "ids": [
+      "IDEBP-R8928"
+     ],
+     "text": "In a drink-driving experiment in Canberra, Australia, whether cases went to a restorative justice conference or to court had no direct effect on later reoffending. Further analysis linked lower reoffending to processes, in either setting, that people experienced as fair and as showing disapproval while reintegrating them, which increased support for the law."
+    }
+   ]
+  },
+  {
+   "heading": "Results from training and from monthly reporting of public ratings were mixed",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R0929"
+     ],
+     "text": "In the United States hot spots trial, trained officers acted more fairly and respectfully and made fewer arrests. Residents reported less police harassment and violence."
+    },
+    {
+     "ids": [
+      "IDEBP-R11653"
+     ],
+     "text": "A training programme in Seattle, United States, is rated ineffective by CrimeSolutions. Trained officers were less often involved in use of force, but arrests, complaints and other outcomes did not differ."
+    },
+    {
+     "ids": [
+      "IDEBP-R6819"
+     ],
+     "text": "In a study that followed Queensland Police recruits over time, their ratings of their own procedural justice fell substantially during initial training. The ratings changed little after a year of operational duty."
+    },
+    {
+     "ids": [
+      "IDEBP-R6123"
+     ],
+     "text": "In a study of two police departments, citizens' ratings of fair treatment were reported to senior managers each month. Neither the surveys nor the coded recordings showed consistent change, although one patrol platoon improved modestly."
+    }
+   ]
+  },
+  {
+   "heading": "One fair encounter does not always change wider attitudes",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R7894"
+     ],
+     "text": "In a randomised experiment using video clips of a traffic stop, procedural justice improved trust in the officer shown and willingness to cooperate with that officer. It had no effect on general attitudes to police."
+    },
+    {
+     "ids": [
+      "IDEBP-R11106"
+     ],
+     "text": "Another randomised experiment found that procedurally just communication raised judgements of authority and professionalism, both for the officer and for police generally."
+    },
+    {
+     "ids": [
+      "IDEBP-R5495"
+     ],
+     "text": "In a randomised trial with 102 truanting students, parents' views of police became more positive after a police and school family conference. The students' own views changed little."
+    }
+   ]
+  },
+  {
+   "heading": "Effects can depend on the person and the situation",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R3973"
+     ],
+     "text": "In a randomised experiment with 504 Muslim participants, a fair officer drew more trust and compliance than an unfair one. The effect on trust was weaker when the suspect was shown as disrespectful, and stronger among people who identified more with police."
+    },
+    {
+     "ids": [
+      "IDEBP-R6537"
+     ],
+     "text": "In the Queensland roadside trial, procedural justice had a more positive effect on trust in police and willingness to report crime for immigrants than for others, particularly immigrants younger than 26."
+    },
+    {
+     "ids": [
+      "IDEBP-R8360"
+     ],
+     "text": "Another analysis of the Queensland trial found that social identity did not change the effect of procedural justice on legitimacy."
+    },
+    {
+     "ids": [
+      "IDEBP-R4524"
+     ],
+     "text": "In a survey of 398 Muslims in Sydney, Australia, seeing police as fair was strongly associated with trust among those who thought police were unbiased. The association was weak among those who thought police were biased against Muslims."
+    }
+   ]
+  },
+  {
+   "heading": "Recorded encounters in England show uneven delivery",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1521"
+     ],
+     "text": "Researchers coded 100 stop and search recordings from Greater Manchester Police on scales of 0 to 100. Mean scores were 94 for letting people have their say, 71 for respect, 65 for explanation and neutrality, and 47 for conveying trustworthy motives."
+    },
+    {
+     "ids": [
+      "IDEBP-R1469"
+     ],
+     "text": "A study of 150 booking-in encounters in three East of England custody suites found high levels of respect and neutrality. Detainees had too few chances to give their side, and officers showed less care for their wellbeing."
+    },
+    {
+     "ids": [
+      "IDEBP-R1469"
+     ],
+     "text": "In the custody study, detainees complied more when respect and care for their wellbeing were more pronounced."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [],
+   "text": "The records listed here do not include a systematic review or meta-analysis of the effects of procedural justice on crime or trust. Several key trials are held only as short summaries, without full figures."
+  },
+  {
+   "ids": [
+    "IDEBP-R11002",
+    "IDEBP-R10434",
+    "IDEBP-R6537",
+    "IDEBP-R7726",
+    "IDEBP-R8360"
+   ],
+   "text": "Several papers analyse one trial, the Queensland Community Engagement Trial, so they should not be read as separate confirmations of each other."
+  },
+  {
+   "ids": [
+    "IDEBP-R4952",
+    "IDEBP-R3973",
+    "IDEBP-R7894"
+   ],
+   "text": "Some experiments measured reactions to hypothetical, depicted or filmed encounters, so they do not show how people behave in real ones."
+  },
+  {
+   "ids": [
+    "IDEBP-R6381"
+   ],
+   "text": "A survey in France questioned what fairness ratings measure, finding that political and ethnic divisions explained them more than police conduct in encounters did."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Is the main aim to improve trust, cooperation, officer behaviour or crime?",
+   "why": "The Queensland roadside trial improved trust but not willingness to cooperate, and a separate Queensland hot spots trial found no significant difference in crime.",
+   "ids": [
+    "IDEBP-R11002",
+    "IDEBP-R1336"
+   ]
+  },
+  {
+   "question": "What will the training contain, how intensive will it be, and what will it be compared with?",
+   "why": "Intensive training in several United States cities and a training programme in Seattle had different results.",
+   "ids": [
+    "IDEBP-R0929",
+    "IDEBP-R11653"
+   ]
+  },
+  {
+   "question": "How will the force measure what officers do in encounters, and who will act on the results?",
+   "why": "Coded footage in Greater Manchester showed which elements scored lowest, but monthly reporting of public ratings in two departments did not produce consistent change.",
+   "ids": [
+    "IDEBP-R1521",
+    "IDEBP-R6123"
+   ]
+  },
+  {
+   "question": "Which local groups have low trust, and what besides individual encounters may be causing it?",
+   "why": "Perceived bias was associated with lower trust among Muslims in Sydney, and immigration enforcement laws in United States states reduced confidence in police more among Hispanics and Latinos than among others.",
+   "ids": [
+    "IDEBP-R4524",
+    "IDEBP-R4028"
+   ]
+  },
+  {
+   "question": "Do officers feel fairly treated inside the organisation, and could this affect delivery?",
+   "why": "Fair supervision was associated with officers' fairer treatment of the public in a Taiwan survey, but an Israeli survey found no significant link between internal fairness and support for procedural justice.",
+   "ids": [
+    "IDEBP-R4034",
+    "IDEBP-R6663"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R0929",
+   "design": "Randomised trial",
+   "finding": "Officers given intensive training acted more fairly and made fewer arrests. Hot spots saw less crime, and residents reported less police harassment and violence.",
+   "setting": "Several cities, United States"
+  },
+  {
+   "id": "IDEBP-R11002",
+   "design": "Randomised trial",
+   "finding": "Drivers in scripted traffic stops reported more trust and confidence in police, but no greater duty to obey or willingness to cooperate.",
+   "setting": "Queensland, Australia"
+  },
+  {
+   "id": "IDEBP-R1336",
+   "design": "Randomised trial",
+   "finding": "A mobile police office with procedural justice training for officers produced no significant differences in reported crime, crime impact or community perceptions of police across 24 matched hot spots.",
+   "setting": "Queensland, Australia"
+  },
+  {
+   "id": "IDEBP-R17065",
+   "design": "Evidence summary",
+   "finding": "This critical review remained sceptical that fair treatment reduces crime, but noted encouraging evidence on training and officers' attitudes, and on community policing and public perceptions.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R3988",
+   "design": "Randomised trial",
+   "finding": "Training officers to use a procedural justice script improved perceptions of legitimacy and willingness to cooperate, compared with officers given no specific instructions.",
+   "setting": "Quito, Ecuador"
+  },
+  {
+   "id": "IDEBP-R11558",
+   "design": "Randomised trial",
+   "finding": "Suspects questioned with a procedural justice checklist rated police fairness and effectiveness more highly and were more willing to cooperate.",
+   "setting": "Ports in a European country (not named)"
+  },
+  {
+   "id": "IDEBP-R11653",
+   "design": "Evidence summary",
+   "finding": "CrimeSolutions rated this training programme ineffective: trained officers were less often involved in use of force, but arrests, complaints and other outcomes did not differ.",
+   "setting": "Seattle, United States"
+  },
+  {
+   "id": "IDEBP-R6537",
+   "design": "Randomised trial",
+   "finding": "Survey data from the Queensland roadside trial showed higher trust but no greater willingness to report crime. Effects were more positive for immigrants, particularly those under 26.",
+   "setting": "Queensland, Australia"
+  },
+  {
+   "id": "IDEBP-R5495",
+   "design": "Randomised trial",
+   "finding": "Parents' views of police improved after a police and school family conference about truancy, but students' views changed little.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R8928",
+   "design": "Randomised trial",
+   "finding": "For drink-driving cases, whether offenders went to a restorative justice conference or to court had no direct effect on reoffending. Lower reoffending was linked indirectly to procedural justice, to shaming that aims to reintegrate offenders, and to greater support for the law.",
+   "setting": "Canberra, Australia"
+  },
+  {
+   "id": "IDEBP-R7894",
+   "design": "Randomised experiment",
+   "finding": "In a randomised experiment, video clips of a procedurally just traffic stop improved attitudes to the officer shown, but had no effect on general attitudes to police.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R3973",
+   "design": "Randomised experiment",
+   "finding": "In a randomised experiment using a depicted police encounter, Muslim participants trusted and complied more with a fair officer than an unfair one, but the effect on trust weakened when the suspect was shown as disrespectful.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6123",
+   "design": "Evaluation or pilot",
+   "finding": "Reporting citizens' ratings of fair treatment to command staff each month produced no consistent change in two departments, although one platoon improved modestly.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R1521",
+   "design": "Observational study",
+   "finding": "In 100 recorded stop and search encounters, letting people have their say scored highest and conveying trustworthy motives scored lowest.",
+   "setting": "Greater Manchester, England"
+  }
+ ],
+ "search": "procedural justice legitimacy",
+ "references": [
+  {
+   "id": "IDEBP-R11002",
+   "title": "Promoting trust in police: Findings from a randomised experimental field trial of procedural justice policing",
+   "url": "https://doi.org/10.1080/10439463.2013.862246",
+   "authors": "Kristina Murphy; Lorraine Mazerolle; Sarah Bennett",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R3988",
+   "title": "Why do people legitimize and cooperate with the police? Results of a randomized control trial on the effects of procedural justice in Quito, Ecuador",
+   "url": "https://doi.org/10.1186/s40163-023-00188-1",
+   "authors": "David Anrango Narváez; José Eugenio Medina Sarmiento; Cristina Del-Real",
+   "year": 2023,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0929",
+   "title": "Reforming the police through procedural justice training: A multicity randomized trial at crime hot spots",
+   "url": "https://doi.org/10.1073/pnas.2118780119",
+   "authors": "David Weisburd; Cody W. Telep; Heather Vovak and others",
+   "year": 2022,
+   "source": "Cody W. Telep — publications"
+  },
+  {
+   "id": "IDEBP-R1336",
+   "title": "Micro Places – Bennett et al. (2017)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-bennett-et-al-2017/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R11653",
+   "title": "Procedural Justice Training Program (Seattle Police Department)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/procedural-justice-training-program-seattle-police-department",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2019,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R10434",
+   "title": "Procedural justice, routine encounters and citizen perceptions of police: main findings from the Queensland Community Engagement Trial (QCET)",
+   "url": "https://doi.org/10.1007/s11292-012-9160-1",
+   "authors": "Lorraine Mazerolle; Sarah Bennett; Emma Antrobus and others",
+   "year": 2012,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11558",
+   "title": "Procedural Justice Checklist for Suspected Terrorists in a European Country",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/procedural-justice-checklist-suspected-terrorists-european-country",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2022,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R17065",
+   "title": "Procedural justice and legal compliance: A revisionist perspective",
+   "url": "https://doi.org/10.1111/1745-9133.12499",
+   "authors": "Daniel S. Nagin; Cody W. Telep",
+   "year": 2020,
+   "source": "KrimDok — criminology and policing research"
+  },
+  {
+   "id": "IDEBP-R8928",
+   "title": "Reintegrative shaming, procedural justice, and recidivism: The engagement of offenders’ psychological mechanisms in the Canberra RISE drinking-and-driving experiment",
+   "url": "https://doi.org/10.1111/j.1540-5893.2007.00314.x",
+   "authors": "Tom R. Tyler; Lawrence Sherman; Heather Strang and others",
+   "year": 2007,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6819",
+   "title": "Police officer procedural justice self-assessments: Do they change across recruit training and operational experience?",
+   "url": "https://doi.org/10.1080/10439463.2017.1290089",
+   "authors": "Alistair Fildes; Kristina Murphy; Louise Porter",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6123",
+   "title": "Measuring, managing, and enhancing procedural justice in policing: Promise and pitfalls.",
+   "url": "https://doi.org/10.1177/0887403416662505",
+   "authors": "Robert E. Worden; Sarah J. McLean",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7894",
+   "title": "Testing the effects of procedural justice and overaccommodation in traffic stops",
+   "url": "https://doi.org/10.1177/0093854816639330",
+   "authors": "Belén V. Lowrey; Edward R. Maguire; Richard R. Bennett",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11106",
+   "title": "Procedural justice, overaccommodation, and police authority and professionalism: results from a randomized experiment",
+   "url": "https://doi.org/10.1080/15614263.2018.1418167",
+   "authors": "Belén V. Lowrey-Kinberg",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5495",
+   "title": "Parental and student perceptions of procedural justice and legitimacy in the context of truancy: Results from a randomized field trial",
+   "url": "https://doi.org/10.1177/0004865819853320",
+   "authors": "Emma Antrobus; Sarah Bennett; Lorraine Mazerolle and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R3973",
+   "title": "Encouraging minority trust and compliance with police in a procedural justice experiment: How identity and situational context matter",
+   "url": "https://doi.org/10.1177/13684302221119649",
+   "authors": "Kristina Murphy",
+   "year": 2023,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6537",
+   "title": "Policing immigrants: Using a randomized control trial of procedural justice policing to promote trust and cooperation",
+   "url": "https://doi.org/10.1177/0004865816673691",
+   "authors": "Kristina Murphy; Lorraine Mazerolle",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8360",
+   "title": "Social identity and procedural justice in police encounters with the public: Results from a randomised controlled trial",
+   "url": "https://doi.org/10.1080/10439463.2014.989159",
+   "authors": "Elise Sargeant; Emma Antrobus; Kristina Murphy and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4524",
+   "title": "Police bias and diminished trust in police: A role for procedural justice",
+   "url": "https://doi.org/10.1108/pijpsm-03-2021-0053",
+   "authors": "Natasha S. Madon; Kristina Murphy",
+   "year": 2021,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1521",
+   "title": "Tracking Procedural Justice in Stop and Search Encounters: Coding Evidence from Body-Worn Video Cameras",
+   "url": "https://doi.org/10.1007/s41887-018-0029-z",
+   "authors": "Arif Nawaz; Justice Tankebe",
+   "year": 2018,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R1469",
+   "title": "Tracking Procedural Justice in Processing Detainees: Coding Evidence from CCTV Cameras in Three Police Custody Suites",
+   "url": "https://doi.org/10.1007/s41887-022-00082-x",
+   "authors": "Catherine Susan Firman; Justice Tankebe",
+   "year": 2022,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R7726",
+   "title": "Community norms, procedural justice, and the public’s perceptions of police legitimacy",
+   "url": "https://doi.org/10.1177/1043986214568840",
+   "authors": "Emma Antrobus; Ben Bradford; Kristina Murphy and others",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4952",
+   "title": "The impact of surveillance and procedurally just behavior on civilian affect and responses in hypothetical interactions with police officers",
+   "url": "https://doi.org/10.1108/pijpsm-12-2018-0192",
+   "authors": "Sean Patrick Roche",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6381",
+   "title": "The “silver bullet” to good policing: A mirage: An analysis of the effects of political ideology and ethnic identity on procedural justice",
+   "url": "https://doi.org/10.1108/pijpsm-05-2016-0073",
+   "authors": "Sebastian Roché; Guillaume Roux",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4028",
+   "title": "Beyond street-level procedural justice: Social construction, policy shift, and ethnic disparities in confidence in government institutions",
+   "url": "https://doi.org/10.1111/gove.12593",
+   "authors": "Inkyu Kang",
+   "year": 2021,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4034",
+   "title": "Does officer self-legitimacy mediate the linkage between internal and external procedural justice? Evidence from Taiwanese police officers",
+   "url": "https://doi.org/10.1108/pijpsm-03-2021-0047",
+   "authors": "Fei-Lin Chen; Ivan Sun; Yuning Wu and others",
+   "year": 2021,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6663",
+   "title": "Predicting support for procedurally just treatment: The case of the Israel National Police",
+   "url": "https://doi.org/10.1177/0093854818763230",
+   "authors": "Tal Jonathan-Zamir; Amikam Harpaz",
+   "year": 2018,
+   "source": "Global Policing Database"
+  }
+ ]
+}

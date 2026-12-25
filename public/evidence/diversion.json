@@ -1,0 +1,638 @@
+{
+ "slug": "diversion",
+ "name": "Diversion and out-of-court disposals",
+ "checked": "2026-12-25",
+ "standfirst": "Diversion steers a person suspected of an offence away from prosecution or court, sometimes into support or treatment. Out-of-court disposals are ways to resolve a case without a court hearing, such as cautions, conditional cautions and community resolutions.",
+ "evidenceBase": "The records include systematic reviews, randomised trials, comparison-group studies, studies of police and court data, programme profiles, evidence summaries and study protocols. Much of the outcome research comes from the United States, Australia and the United Kingdom, with other work from Canada. Youth diversion has the most reviews and trials, while work on adults relies more on single evaluations.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R13514"
+   ],
+   "text": "The strongest evidence concerns low-risk young people: a systematic review found that police-led diversion modestly reduced later delinquent behaviour compared with traditional processing."
+  },
+  {
+   "ids": [
+    "IDEBP-R1328",
+    "IDEBP-R1329",
+    "IDEBP-R1327",
+    "IDEBP-R12205"
+   ],
+   "text": "Not every form of youth diversion showed this result, as trials of restorative conferences in Canberra and Northumbria and a meta-analysis of teen courts found no significant effect on reoffending."
+  },
+  {
+   "ids": [
+    "IDEBP-R1544",
+    "IDEBP-R11566",
+    "IDEBP-R11696"
+   ],
+   "text": "For adults, results depend on the scheme: a trial in the Southampton area of England found less crime harm when men cautioned for low-risk partner violence had to attend workshops, although the effect varied over time, while deferred prosecution schemes in Milwaukee County and Cook County, United States, showed no significant difference in rearrest."
+  },
+  {
+   "ids": [
+    "IDEBP-R5446"
+   ],
+   "text": "The main uncertainty is about people with mental health problems, where a systematic review found inconclusive results and possible harms."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Diverting low-risk young people reduced later delinquency compared with formal processing",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13514"
+     ],
+     "text": "A Campbell systematic review of police-led diversion for under-18s covered studies from the United States, Canada, Australia and the United Kingdom, most of them randomised trials."
+    },
+    {
+     "ids": [
+      "IDEBP-R13514"
+     ],
+     "text": "It estimated that if 50 percent of traditionally processed young people reoffended, roughly 44 percent of diverted young people would do so, with no meaningful differences between types of programme."
+    },
+    {
+     "ids": [
+      "IDEBP-R0126"
+     ],
+     "text": "An earlier Campbell review of controlled trials found that formal juvenile processing did not appear to control crime and appeared to increase delinquency, with larger negative effects when compared with a diversion programme than with doing nothing."
+    },
+    {
+     "ids": [
+      "IDEBP-R11440",
+      "IDEBP-R11443"
+     ],
+     "text": "Youth Endowment Fund technical reports estimate a 30% fall in offending for informal pre-court diversion and a 14% fall for formal schemes, the latter with moderate confidence."
+    }
+   ]
+  },
+  {
+   "heading": "Restorative conferences and teen courts showed no clear reduction in youth reoffending",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1328",
+      "IDEBP-R1329"
+     ],
+     "text": "In Canberra, Australia, randomised experiments compared restorative justice conferences with court for young property offenders and young shoplifters, and found no significant difference in reoffending for either group."
+    },
+    {
+     "ids": [
+      "IDEBP-R1327"
+     ],
+     "text": "In Northumbria, a randomised trial of conferencing with 165 young people diverted to police cautions found no significant difference in reconviction, although participants and victims reported high satisfaction."
+    },
+    {
+     "ids": [
+      "IDEBP-R1242"
+     ],
+     "text": "In Bethlehem, Pennsylvania, a randomised experiment with police-run family conferences had mixed reoffending results, and any apparent reduction was linked more to offenders choosing to take part than to the conference."
+    },
+    {
+     "ids": [
+      "IDEBP-R12205"
+     ],
+     "text": "A CrimeSolutions meta-analysis, which pools results from several studies, found no statistically significant effect of teen court on youth reoffending."
+    }
+   ]
+  },
+  {
+   "heading": "Results for adult schemes vary by programme and by group",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1544"
+     ],
+     "text": "In the Southampton area of England, a randomised trial tested adding two workshop days to conditional cautions for men admitting a first, low-risk partner violence offence."
+    },
+    {
+     "ids": [
+      "IDEBP-R1544"
+     ],
+     "text": "Over one year, the total crime harm score, which weights offences by recommended days in prison, was 27% lower in the workshop group than in the group cautioned without workshops, but the effect was not statistically significant in the second study period."
+    },
+    {
+     "ids": [
+      "IDEBP-R5170"
+     ],
+     "text": "Durham Constabulary reported 35% reoffending after its Checkpoint deferred prosecution scheme, in which prosecution is put on hold while a contract is completed, compared with 48% for a traditional out-of-court disposal group."
+    },
+    {
+     "ids": [
+      "IDEBP-R11565",
+      "IDEBP-R11566"
+     ],
+     "text": "In Milwaukee County, Wisconsin, low-risk defendants in a prosecutor-led diversion scheme were rearrested less than a comparison group, while a deferred prosecution scheme for medium-risk defendants made no difference to rearrest."
+    },
+    {
+     "ids": [
+      "IDEBP-R4012"
+     ],
+     "text": "A single police pilot sending women arrested for low-severity offences to a women's centre found a promising effect on rearrest rates over 12 months, but those who were rearrested were rearrested more often."
+    },
+    {
+     "text": "An older Canadian review, published in 1998, found few evaluations of adult schemes and little evidence that they reduce reoffending.",
+     "ids": [
+      "IDEBP-R12660"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Mental health diversion has inconclusive crime results and some possible harms",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R5446"
+     ],
+     "text": "A 2019 systematic review of diversion before arrest for people with suspected mental disorder found only two eligible outcome studies, both quasi-experiments, meaning they compared groups without random assignment."
+    },
+    {
+     "ids": [
+      "IDEBP-R5446"
+     ],
+     "text": "It judged the crime and mental health results inconclusive and identified possible harms, while studies with cost data suggested that such diversion can lead to overall savings."
+    },
+    {
+     "ids": [
+      "IDEBP-R6061"
+     ],
+     "text": "A 2018 systematic review of United States studies found limited evidence that police-based schemes reduce arrests, but moderate evidence that they increase links to mental health services."
+    },
+    {
+     "ids": [
+      "IDEBP-R8351"
+     ],
+     "text": "In Belfast, a police liaison service identified and assessed detainees successfully, but their mental health problems over six months appeared similar to those of detainees at a station without the service."
+    },
+    {
+     "text": "In New South Wales, Australia, people granted mental health diversion at court were significantly less likely to reoffend, but the study used service data and did not allocate people at random.",
+     "ids": [
+      "IDEBP-R1897"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Three studies of drug diversion had mixed findings, and none was a randomised trial",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R2274"
+     ],
+     "text": "In an Australian online survey of 998 people with recent police contact over cannabis, those who were diverted reported reduced drug use and offending compared with those who were charged."
+    },
+    {
+     "ids": [
+      "IDEBP-R8182"
+     ],
+     "text": "In one English police force area, complying with compulsory drug testing and assessment was not associated with treatment engagement or with reduced reoffending after 12 months among heroin and cocaine users."
+    },
+    {
+     "ids": [
+      "IDEBP-R6975"
+     ],
+     "text": "In Seattle, 176 people referred to the Law Enforcement Assisted Diversion programme had better housing, employment and income or benefits afterwards, but the study had no comparison group."
+    },
+    {
+     "text": "A 2023 study plan says that randomised trials of some police drug diversion schemes exist and have had generally positive results on offending, but those trials are not described in the records used here.",
+     "ids": [
+      "IDEBP-R3986"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Several studies found that minority groups were diverted less often",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6848"
+     ],
+     "text": "In a large county in the Midwest of the United States, non-White young people were significantly less likely than White young people to be diverted by police."
+    },
+    {
+     "ids": [
+      "IDEBP-R1897"
+     ],
+     "text": "In New South Wales, Australia, First Nations people were significantly less likely to be granted mental health diversion at court."
+    },
+    {
+     "ids": [
+      "IDEBP-R2584"
+     ],
+     "text": "In Queensland, Australia, Indigenous young people were more likely than non-Indigenous young people to appear in court for their first offence."
+    },
+    {
+     "ids": [
+      "IDEBP-R2584"
+     ],
+     "text": "The same Queensland study found that diversion for a first offence was associated with less further contact only among non-Indigenous females."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R13514"
+   ],
+   "text": "The studies in the main review of police-led youth diversion were conducted between 1973 and 2011, and most were in the United States, so they may not reflect current practice elsewhere."
+  },
+  {
+   "ids": [
+    "IDEBP-R11440",
+    "IDEBP-R11443"
+   ],
+   "text": "Evidence on violence by children and young people is weak: the Youth Endowment Fund found no direct evidence for informal pre-court diversion, and had low confidence in its estimate of a 25% fall for formal schemes."
+  },
+  {
+   "ids": [
+    "IDEBP-R5170"
+   ],
+   "text": "The Checkpoint figures come from an award application about the force's own scheme, which describes its conclusions as initial."
+  },
+  {
+   "ids": [
+    "IDEBP-R4761",
+    "IDEBP-R3986"
+   ],
+   "text": "The records include plans for a trial of the Gateway caution in Hampshire and an evaluation of police drug diversion in Durham, Thames Valley and the West Midlands, but not their results."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here give little detail on outcomes for victims, or on how different types of out-of-court disposal for adults compare with each other."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Which people and offences will be eligible, and how will risk be assessed?",
+   "why": "The main youth review covers low-risk young people, and two Milwaukee County schemes had different rearrest results for low-risk and medium-risk adults.",
+   "ids": [
+    "IDEBP-R13514",
+    "IDEBP-R11565",
+    "IDEBP-R11566"
+   ]
+  },
+  {
+   "question": "What would have happened to these people without the scheme?",
+   "why": "A Canadian review of adult schemes warned that they can add controls that people would not otherwise have faced, known as net-widening, although a study of young people in Tasmania, Australia, found no evidence of this.",
+   "ids": [
+    "IDEBP-R12660",
+    "IDEBP-R9717"
+   ]
+  },
+  {
+   "question": "How will the partnership check who is offered diversion and who is not?",
+   "why": "Non-White young people were less likely to be diverted by police in a study of one United States county, and First Nations people were less likely to be granted mental health diversion at court in New South Wales, Australia.",
+   "ids": [
+    "IDEBP-R6848",
+    "IDEBP-R1897"
+   ]
+  },
+  {
+   "question": "How will officers be supported to use their discretion consistently?",
+   "why": "In Albany, United States, diversions were few in the first year and officers' mixed attitudes influenced their decisions.",
+   "ids": [
+    "IDEBP-R6122"
+   ]
+  },
+  {
+   "question": "Which outcomes will be measured, over what period and against what comparison group?",
+   "why": "A pilot for women found lower rearrest rates but more frequent rearrest among those rearrested, and a mental health review called for high-quality evaluation of outcomes.",
+   "ids": [
+    "IDEBP-R4012",
+    "IDEBP-R5446"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R13514",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Police-led diversion reduced later delinquent behaviour among low-risk young people compared with traditional processing, with no meaningful differences between programme types.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R0126",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Formal juvenile processing showed no crime control effect and appeared to increase delinquency, especially when compared with diversion programmes.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R5446",
+   "design": "Systematic review or meta-analysis",
+   "finding": "For people with suspected mental disorder, crime and mental health outcomes of diversion before arrest were inconclusive, with possible harms, although cost data suggested overall savings.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6061",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Evidence that police-based mental health diversion reduces arrests was limited, but there was moderate evidence of increased links to mental health services.",
+   "setting": "United States"
+  },
+  {
+   "id": "IDEBP-R12205",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Teen court had no statistically significant effect on reoffending among young people.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R11440",
+   "design": "Evidence summary",
+   "finding": "Informal pre-court diversion was linked to an estimated 30% fall in offending by children, with no direct evidence on violence.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R11443",
+   "design": "Evidence summary",
+   "finding": "Among children and young people, formal pre-court diversion was linked to an estimated 14% fall in offending with moderate confidence and a 25% fall in violence with low confidence.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R1544",
+   "design": "Randomised trial",
+   "finding": "Men required to attend workshops under a conditional caution for low-risk partner violence had a 27% lower crime harm score over one year than those without workshops, but the effect was not statistically significant in the second study period.",
+   "setting": "Southampton area, England"
+  },
+  {
+   "id": "IDEBP-R1328",
+   "design": "Randomised trial",
+   "finding": "Restorative conferences and court led to no significant difference in reoffending among young property offenders, though conferences were rated fairer.",
+   "setting": "Canberra, Australia"
+  },
+  {
+   "id": "IDEBP-R1327",
+   "design": "Randomised trial",
+   "finding": "Restorative conferencing for young people diverted to police cautions made no significant difference to reconviction, though satisfaction was high.",
+   "setting": "Northumbria"
+  },
+  {
+   "id": "IDEBP-R1378",
+   "design": "Randomised trial",
+   "finding": "Over 27 months, rearrest of arrested young people was lowest after release and highest after a court petition.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R5170",
+   "design": "Randomised trial",
+   "finding": "The force reported 35% reoffending in the Checkpoint group compared with 48% in the traditional out-of-court disposal group.",
+   "setting": "Durham, United Kingdom"
+  },
+  {
+   "id": "IDEBP-R4012",
+   "design": "Quasi-experiment",
+   "finding": "Diverting women to a women's centre showed a promising effect on rearrest rates, but those rearrested were rearrested more often.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R2584",
+   "design": "Observational study",
+   "finding": "Indigenous young people were more likely to reach court for a first offence, and diversion was associated with less re-contact only for non-Indigenous females.",
+   "setting": "Queensland, Australia"
+  }
+ ],
+ "search": "police-led diversion",
+ "references": [
+  {
+   "id": "IDEBP-R13514",
+   "title": "Police-initiated diversion for youth to prevent future delinquent behavior: a systematic review",
+   "url": "https://onlinelibrary.wiley.com/doi/10.4073/csr.2018.5",
+   "authors": "David B. Wilson; Iain Brennan; Ajima Olaghere",
+   "year": 2018,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R1328",
+   "title": "Individuals – Sherman et al. (2000) (Juvenile Property Offenders)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-sherman-et-al-2000-juvenile-property-offenders/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1329",
+   "title": "Individuals – Sherman et al. (2000) (Juvenile Shoplifting Offenders)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-sherman-et-al-2000-juvenile-shoplifting-offenders/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1327",
+   "title": "Individuals – Shapland et al. (2008) (Northumbria – Juveniles)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-shapland-et-al-2008-northumbria-juveniles/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R12205",
+   "title": "Teen Court",
+   "url": "https://crimesolutions.ojp.gov/ratedpractices/teen-court",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2020,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R1544",
+   "title": "Reducing the Harm of Intimate Partner Violence: Randomized Controlled Trial of the Hampshire Constabulary CARA Experiment",
+   "url": "https://doi.org/10.1007/s41887-017-0007-x",
+   "authors": "Heather Strang; Lawrence Sherman; Barak Ariel and others",
+   "year": 2017,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R11566",
+   "title": "Milwaukee County (Wis.) Deferred Prosecution Program",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/milwaukee-county-wis-deferred-prosecution-program",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2021,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R11696",
+   "title": "Cook County (Ill.) State Attorney's Deferred Prosecution Program (DPP)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/cook-county-ill-state-attorneys-deferred-prosecution-program-dpp",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2018,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R5446",
+   "title": "The crime, mental health, and economic impacts of prearrest diversion of people with mental health problems: A systematic review",
+   "url": "https://doi.org/10.1002/cbm.2112",
+   "authors": "Karen Schucan Bird; Ian Shemilt",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0126",
+   "title": "Formal system processing of juveniles: effects on delinquency",
+   "url": "https://www.campbellcollaboration.org/review/formal-system-processing-of-juveniles-effects-on-delinquency",
+   "authors": "Anthony Petrosino, Sarah Guckenburg, Carolyn Turpin-Petrosino",
+   "year": 2010,
+   "source": "Campbell Crime and Justice"
+  },
+  {
+   "id": "IDEBP-R11440",
+   "title": "Informal approaches to Pre-court diversion",
+   "url": "https://youthendowmentfund.org.uk/wp-content/uploads/2025/09/Informal-Pre-Court-Diversion-Technical-Report-1.pdf",
+   "authors": "Ciara Keenan; Sophie Hedges; Jaimee S. Mallion and others",
+   "year": 2025,
+   "source": "Youth Endowment Fund Toolkit"
+  },
+  {
+   "id": "IDEBP-R11443",
+   "title": "Formal Approaches to Pre-Court Diversion",
+   "url": "https://youthendowmentfund.org.uk/wp-content/uploads/2025/09/Formal-Pre-Court-Diversion-Technical-Report-1.pdf",
+   "authors": "Jaimee S. Mallion; Sophie Hedges; Ciara Keenan and others",
+   "year": 2025,
+   "source": "Youth Endowment Fund Toolkit"
+  },
+  {
+   "id": "IDEBP-R1242",
+   "title": "Individuals – McCold & Wachtel (1998)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-mccold-and-wachtel-1998/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R5170",
+   "title": "Checkpoint deferred prosecution scheme, Durham Constabulary, UK",
+   "url": "https://popcenter.asu.edu/sites/g/files/litvpz3631/files/19-11_durham_uk_checkpoint_deferred_prosecution.pdf",
+   "authors": "Durham Constabulary",
+   "year": null,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11565",
+   "title": "Milwaukee (Wis.) County Diversion Program",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/milwaukee-wis-county-diversion-program",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2021,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R4012",
+   "title": "Early diversion and empowerment policing: Evaluating an adult female offender triage Project",
+   "url": "https://doi.org/10.1080/10439463.2016.1187607",
+   "authors": "Iain R. Brennan; Simon Green; Louise Sturgeon-Adams",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R12660",
+   "title": "Adult offender diversion programs",
+   "url": "https://www.publicsafety.gc.ca/cnt/rsrcs/pblctns/ffndr-dvrsn/ffndr-dvrsn-eng.pdf",
+   "authors": "Solicitor General Canada",
+   "year": 1998,
+   "source": "Public Safety Canada — research publications"
+  },
+  {
+   "id": "IDEBP-R6061",
+   "title": "Evidence for the effectiveness of police-based pre-booking diversion programs in decriminalizing mental illness: A systematic literature review",
+   "url": "https://doi.org/10.1371/journal.pone.0199368",
+   "authors": "Carolyn S. Dewa; Desmond Loong; Austin Trujillo and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8351",
+   "title": "A prospective comparative evaluation of a Criminal Justice Liaison and Diversion Service in Belfast",
+   "url": "https://doi.org/10.1080/14789949.2015.1102313",
+   "authors": "David Scott; Sinead McGilloway; Michael Donnelly",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1897",
+   "title": "Access to and outcomes of mental health court diversion for First Nations people",
+   "url": "https://www.aic.gov.au/publications/tandi/tandi736",
+   "authors": "Georgia Lyons; Elizabeth McEntyre; Ulrika Athanassiou and others",
+   "year": 2026,
+   "source": "Australian Institute of Criminology"
+  },
+  {
+   "id": "IDEBP-R2274",
+   "title": "Police diversion for cannabis offences: Assessing outcomes and cost-effectiveness",
+   "url": "https://www.aic.gov.au/publications/tandi/tandi532",
+   "authors": "Shanahan M; Hughes C; McSweeney T",
+   "year": 2017,
+   "source": "Australian Institute of Criminology"
+  },
+  {
+   "id": "IDEBP-R8182",
+   "title": "The impact of compliance with a compulsory model of drug diversion on treatment engagement and reoffending",
+   "url": "https://doi.org/10.1080/09687637.2016.1219695",
+   "authors": "Tim McSweeney; Caitlin Hughes; Alison Ritter",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6975",
+   "title": "Seattle’s law enforcement assisted diversion (LEAD) program: Within-subjects changes on housing, employment, and income/benefits outcomes and associations with recidivism",
+   "url": "https://doi.org/10.1177/0011128716687550",
+   "authors": "Seema L. Clifasefi; Heather S. Lonczak; Susan E. Collins",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R3986",
+   "title": "Evaluating police drug diversion in England: Protocol for a realist evaluation",
+   "url": "https://doi.org/10.1186/s40352-023-00249-2",
+   "authors": "Alex Stevens; Nadine Hendrie; Matthew Bacon and others",
+   "year": 2023,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6848",
+   "title": "Racial disparity in juvenile diversion: The impact of focal concerns and organizational coupling",
+   "url": "https://doi.org/10.1177/2153368715594848",
+   "authors": "Rebecca D. Ericson; Deborah A. Eckberg",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R2584",
+   "title": "Police diversion of young offenders and Indigenous over-representation",
+   "url": "https://www.aic.gov.au/publications/tandi/tandi390",
+   "authors": "Allard T; Stewart A; Chrzanowski A and others",
+   "year": 2010,
+   "source": "Australian Institute of Criminology"
+  },
+  {
+   "id": "IDEBP-R4761",
+   "title": "Examining the effectiveness of Gateway—an out-of-court community-based intervention to reduce recidivism and improve the health and well-being of young adults committing low-level offences: Study protocol for a randomised controlled trial",
+   "url": "https://doi.org/10.1186/s13063-021-05905-2",
+   "authors": "A. Cochrane; A. Booth; I. Walker and others",
+   "year": 2021,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9717",
+   "title": "Net-Widening and the diversion of young people from court: A longitudinal analysis with implications for restorative justice",
+   "url": "https://doi.org/10.1375/acri.43.1.112",
+   "authors": "Jeremy Prichard",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6122",
+   "title": "Discretion and diversion in Albany’s LEAD program",
+   "url": "https://doi.org/10.1177/0887403417723960",
+   "authors": "Robert E. Worden; Sarah J. McLean",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1378",
+   "title": "Individuals – Klein (1986)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-klein-1986/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  }
+ ]
+}

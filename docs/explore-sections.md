@@ -5,6 +5,7 @@ The single long homepage is now a short front page that links out to separate pa
 | Page | What it shows | Where the data comes from |
 |---|---|---|
 | `/explore` | Every section in one place | — |
+| `/evidence`, `/evidence/<slug>` | What the studies in the directory found on a big topic, with a link to every study used (see `evidence-pages.md`) | none, static files in `public/evidence/` |
 | `/in-practice` | Research that was tested, adopted, scaled up or written into policy, each with a separate evidence-of-use link | `public.research_practice`: editor entries plus verified crawler finds |
 | `/widely-discussed` | Catalogue research cited most this year and last | `public.research_attention`, OpenAlex citation counts (CC0) |
 | `/practitioner-research` | Studies with an author at a police or law enforcement body | `public.research_practitioner`, OpenAlex affiliations |
@@ -144,7 +145,7 @@ By region: Europe 17, North America 10, online only 7, Asia 3, Oceania 2, Latin 
 
 **Tables.** Candidates sit in `staging.candidate_channels` and `staging.candidate_episodes`. Only rows with `verifier_status='passed'`, `review_status='approved'` and no injection flag are published, by `select staging.media_publish()`. It is safe to run again: it publishes new and edited rows and records any refusal in `publish_error`. Take a snapshot first (see `database-safety-and-backups.md`).
 
-**Taking something down.** Set `status` to `hidden` on the row in `public.media_channels` or `public.media_episodes`. Publishing again does not bring it back.
+**Taking something down.** Set `status` to `hidden` on the row in `public.media_channels` or `public.media_episodes`. Publishing again does not bring it back. Its picture can stay cached for up to an hour.
 
 **Players.** YouTube (privacy-enhanced address), Vimeo, Spotify, Apple Podcasts, the podcast's own audio file, or a link only. Nothing loads from these services until a visitor presses play. Preview pictures come through our own Worker (`/media/…`, 1 MB limit). The cookies notice describes this.
 

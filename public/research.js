@@ -232,11 +232,11 @@ export function bindResearch({params,sources=[],searchSources}){
   const matched=sourceMatches();if(collection==='sources')page=Math.min(page,Math.max(1,Math.ceil(matched.length/20)));
   renderSources(matched);document.getElementById('search-research-section').hidden=collection==='sources';
   document.getElementById('research-pagination').innerHTML='';document.getElementById('research-related-topics').innerHTML='';document.getElementById('research-interpretation').innerHTML='';
+  void showMedia(runId);
   if(collection==='sources'){
    if(page>1)requestParams.set('page',String(page));else requestParams.delete('page');
    setUrl(false,requestParams);results.setAttribute('aria-busy','false');count.textContent=`${fmt(matched.length)} ${matched.length===1?'source':'sources'} found`;pagination(matched.length,'sources');return;
   }
-  void showMedia(runId);
   results.setAttribute('aria-busy','true');results.innerHTML='<div class="research-loading" role="status">Searching the research catalogue…</div>';
   count.textContent=collection==='both'?`${fmt(matched.length)} sources · searching research…`:'Searching research…';recordCount.textContent='';
   let timedOut=false;

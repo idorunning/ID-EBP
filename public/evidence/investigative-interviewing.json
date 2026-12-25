@@ -1,0 +1,621 @@
+{
+ "slug": "investigative-interviewing",
+ "name": "Interviewing witnesses and suspects",
+ "checked": "2026-12-25",
+ "standfirst": "Investigative interviewing is the questioning of witnesses, victims and suspects to gather information about a possible crime. It covers how questions are asked, how interviewers are trained, how interviews are recorded and how people's rights are protected.",
+ "evidenceBase": "The records are mainly laboratory experiments with students or volunteers acting as witnesses or suspects, along with meta-analyses of such experiments. There are also small training evaluations, a study of real youth interrogations, and papers that discuss the research itself. Where a country is stated, the studies come from the United States, Australia, Belgium, Brazil and Canada.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R0052"
+   ],
+   "text": "In experiments with mock suspects, a 2024 Campbell review found that accusatorial questioning produced more false confessions than information-gathering or direct questioning."
+  },
+  {
+   "ids": [
+    "IDEBP-R9744"
+   ],
+   "text": "For witnesses, a 2010 meta-analysis of laboratory studies found that the Cognitive Interview produced a large increase in correct details and a small increase in errors."
+  },
+  {
+   "ids": [
+    "IDEBP-R15916",
+    "IDEBP-R9398"
+   ],
+   "text": "Training results varied: in one study, feedback improved question style in mock interviews but made no significant difference to correct or incorrect details, and in another, self-arranged practice had negligible impact."
+  },
+  {
+   "ids": [
+    "IDEBP-R0052",
+    "IDEBP-R9744"
+   ],
+   "text": "The main uncertainty is how far these results apply to real cases, because both reviews rest on experiments with mock suspects or laboratory studies of witnesses."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Accusatorial questioning produced more false confessions in mock-suspect experiments",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R0052"
+     ],
+     "text": "A 2024 Campbell systematic review compared accusatorial questioning, which presses the suspect to confess, with information-gathering and direct questioning."
+    },
+    {
+     "ids": [
+      "IDEBP-R0052"
+     ],
+     "text": "Accusatorial methods produced more false confessions than either of the other approaches, and information-gathering produced more true confessions than direct questioning."
+    },
+    {
+     "ids": [
+      "IDEBP-R0052"
+     ],
+     "text": "Accusatorial methods produced fewer true confessions than information-gathering on average, but the difference was not statistically significant (combined odds ratio 0.55, 95% confidence interval 0.29 to 1.05)."
+    },
+    {
+     "ids": [
+      "IDEBP-R4944"
+     ],
+     "text": "One simulated study of 151 participants found no difference in false confession rates between the accusatorial Reid Technique and an information-gathering model."
+    },
+    {
+     "ids": [
+      "IDEBP-R0118"
+     ],
+     "text": "The earlier 2012 version of the Campbell review also covered five field studies, in which both accusatorial and information-gathering approaches produced confessions."
+    }
+   ]
+  },
+  {
+   "heading": "The Cognitive Interview drew more correct details from mock witnesses",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R9744"
+     ],
+     "text": "The Cognitive Interview is a set method for helping witnesses recall events, and a 2010 meta-analysis of laboratory studies found it gave a large increase in correct details and a small increase in errors."
+    },
+    {
+     "ids": [
+      "IDEBP-R9744"
+     ],
+     "text": "In that meta-analysis, older adult witnesses appeared to benefit even more than younger adults."
+    },
+    {
+     "ids": [
+      "IDEBP-R8804"
+     ],
+     "text": "In Brazil, university cleaning staff who saw a simulated abduction gave more correct details in a Cognitive Interview than in a standard interview, with no loss of accuracy."
+    },
+    {
+     "ids": [
+      "IDEBP-R4935"
+     ],
+     "text": "In a set of three experiments, descriptions from the Cognitive Interview raised the rate at which students and police officers found the perpetrator among photographs by almost 30%, compared with a standard police interview."
+    },
+    {
+     "ids": [
+      "IDEBP-R9558"
+     ],
+     "text": "A written tool that witnesses complete themselves, the Self-Administered Interview, drew out more correct details than free recall and performed at the same level as the Cognitive Interview in one study."
+    }
+   ]
+  },
+  {
+   "heading": "False evidence and minimisation raised false confessions in laboratory studies",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6280"
+     ],
+     "text": "A 2018 meta-analysis of laboratory experiments found that false-evidence ploys, where a suspect is told of evidence that does not exist, made false confessions more likely."
+    },
+    {
+     "ids": [
+      "IDEBP-R8494"
+     ],
+     "text": "In one experiment, minimisation (playing down the seriousness of the act) and an offer of leniency each raised the rate of both true and false confessions."
+    },
+    {
+     "ids": [
+      "IDEBP-R9274"
+     ],
+     "text": "A separate experiment with 219 undergraduate students also linked minimisation to a higher likelihood of false confession."
+    }
+   ]
+  },
+  {
+   "heading": "Feedback and individual follow-up improved interviewers' technique",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R15916"
+     ],
+     "text": "In a study of 58 participants, those given feedback after simulated interviews with avatars used a higher share of recommended questions (free recall and open questions) in later mock interviews than those given none (67% vs 49%)."
+    },
+    {
+     "ids": [
+      "IDEBP-R15916"
+     ],
+     "text": "The same study found no significant difference in the correct or incorrect details obtained from the mock witnesses."
+    },
+    {
+     "ids": [
+      "IDEBP-R9335"
+     ],
+     "text": "In Belgium, police officers who had individual follow-up after child interview training performed significantly better than those who had collective follow-up or none."
+    },
+    {
+     "ids": [
+      "IDEBP-R0824"
+     ],
+     "text": "In Australia, twenty sexual assault interviewers asked more open-ended questions in mock interviews after specialist training, and the gains held at 10 weeks, but the study compared the same officers before and after training rather than with an untrained group."
+    },
+    {
+     "ids": [
+      "IDEBP-R9398"
+     ],
+     "text": "When 40 interviewers of children were left to arrange their own practice, few kept to it, and it had negligible impact on the performance of those who did."
+    }
+   ]
+  },
+  {
+   "heading": "Written reports missed interview content, and camera angle affected judgements of confessions",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6647"
+     ],
+     "text": "When 16 experienced officers questioned innocent mock suspects, their reports often left out or understated their use of confrontation, leniency and false evidence."
+    },
+    {
+     "ids": [
+      "IDEBP-R9540"
+     ],
+     "text": "Two experiments on mock witness interviews found that much information was lost between interview and report, that note-taking improved accuracy, and that experienced police interviewers recalled no more accurately than students."
+    },
+    {
+     "ids": [
+      "IDEBP-R9580"
+     ],
+     "text": "With an authentic police recording, viewers who saw a version focused on the suspect judged the confession more voluntary and the suspect more likely to be guilty than viewers of a version focused on the interrogator."
+    },
+    {
+     "ids": [
+      "IDEBP-R9439"
+     ],
+     "text": "A split-screen view of both faces gave relatively unbiased judgements, but it was one of the poorest formats for telling true confessions from false ones."
+    },
+    {
+     "ids": [
+      "IDEBP-R10943"
+     ],
+     "text": "In a United States police department, investigators who knew they were being filmed used fewer pressuring tactics on mock suspects and were better at telling guilty from innocent suspects."
+    }
+   ]
+  },
+  {
+   "heading": "Experimental results on building rapport in interviews were mixed",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R7840"
+     ],
+     "text": "An experiment with 169 undergraduates found that building rapport made no significant difference to decisions to confess, among guilty or innocent participants."
+    },
+    {
+     "ids": [
+      "IDEBP-R5219"
+     ],
+     "text": "A later laboratory study of guilty participants found more confessions when rapport was built by explaining the process and roles than when it was built through a personal bond or in the control condition."
+    },
+    {
+     "ids": [
+      "IDEBP-R5219"
+     ],
+     "text": "Neither form of rapport changed how many details those participants disclosed."
+    },
+    {
+     "ids": [
+      "IDEBP-R7612"
+     ],
+     "text": "In an experiment with 146 participants, interviews without rapport were linked to increased anxiety at the first of two interviews."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R0052"
+   ],
+   "text": "Most studies in the 2024 Campbell review used college students in the United States as mock suspects, so the results may not carry over to real suspects or other legal systems."
+  },
+  {
+   "ids": [
+    "IDEBP-R15727"
+   ],
+   "text": "A 2026 paper that examined recent meta-analyses found that interviewing studies often neglect how techniques have their effect, how they are put into practice and what they cost."
+  },
+  {
+   "ids": [
+    "IDEBP-R9744"
+   ],
+   "text": "The main meta-analysis of the Cognitive Interview listed here dates from 2010 and covers laboratory studies."
+  },
+  {
+   "ids": [
+    "IDEBP-R16724"
+   ],
+   "text": "False confession research is disputed in print: a 2025 article by one researcher in the field replies to an author who rejects parts of that work."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here do not include a trial that measured how interview method affected charges or convictions in real cases."
+  }
+ ],
+ "questions": [
+  {
+   "question": "How are interviews recorded, and what does the camera show?",
+   "why": "Officers' written reports of mock interrogations understated pressure tactics, and footage focused on the suspect raised judgements of guilt.",
+   "ids": [
+    "IDEBP-R6647",
+    "IDEBP-R9580"
+   ]
+  },
+  {
+   "question": "Who will give interviewers feedback after training, and how often?",
+   "why": "Individual follow-up was linked to better child interviewing in Belgium, while self-arranged practice had negligible impact in a separate study.",
+   "ids": [
+    "IDEBP-R9335",
+    "IDEBP-R9398"
+   ]
+  },
+  {
+   "question": "How will interviewers treat contradictions from suspects who may be hiding something unrelated?",
+   "why": "In a mock-crime study, strategic use of evidence led innocent people who had done something else unlawful to contradict the evidence more, which could make them look guilty.",
+   "ids": [
+    "IDEBP-R5373"
+   ]
+  },
+  {
+   "question": "How will officers check that a suspect understands their rights and is fit for interview?",
+   "why": "Canadian officers rarely checked young suspects' understanding of their rights, and TASER exposure reduced healthy volunteers' recall of spoken information for up to an hour in most cases.",
+   "ids": [
+    "IDEBP-R4107",
+    "IDEBP-R7950"
+   ]
+  },
+  {
+   "question": "What should interviewers do when a witness says they do not know?",
+   "why": "One set of experiments found that pressing witnesses to answer increased errors, while another found that requiring answers in broad terms gave more detail without obvious loss of accuracy.",
+   "ids": [
+    "IDEBP-R8981",
+    "IDEBP-R7069"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R0052",
+   "design": "Systematic review or meta-analysis",
+   "finding": "In experiments with mock suspects, accusatorial methods produced more false confessions than information-gathering or direct questioning; information-gathering produced more true confessions than direct questioning.",
+   "setting": "Mostly United States"
+  },
+  {
+   "id": "IDEBP-R9744",
+   "design": "Systematic review or meta-analysis",
+   "finding": "The Cognitive Interview produced a large increase in correct details and a small increase in errors in laboratory studies.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6280",
+   "design": "Systematic review or meta-analysis",
+   "finding": "In laboratory experiments, false-evidence ploys increased the likelihood of false confessions, which were more common when people were accused of a typing error than when they were accused of cheating.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4944",
+   "design": "Laboratory experiment",
+   "finding": "False confession rates did not differ between the Reid Technique and an information-gathering model, but Reid participants described their interrogator more negatively.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R8494",
+   "design": "Laboratory experiment",
+   "finding": "Minimisation and an offer of leniency raised the rate of both true and false confessions.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R7840",
+   "design": "Laboratory experiment",
+   "finding": "Building rapport made no significant difference to whether guilty or innocent participants signed a confession.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4935",
+   "design": "Laboratory experiment",
+   "finding": "The Cognitive Interview gave almost three times as many descriptors of a robber as a standard police interview, at comparable accuracy, and helped investigators find him among photographs.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R9558",
+   "design": "Laboratory experiment",
+   "finding": "Witnesses using the Self-Administered Interview reported more correct details than those giving free recall, and recalled more after a one-week delay than control participants.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R10943",
+   "design": "Field experiment",
+   "finding": "In a field experiment with 61 investigators in one police department, those who knew they were filmed used fewer pressuring tactics on mock suspects and better distinguished guilty from innocent suspects.",
+   "setting": "United States"
+  },
+  {
+   "id": "IDEBP-R6647",
+   "design": "Laboratory experiment",
+   "finding": "Officers' reports understated pressure tactics, and people who read a report were more likely to misjudge suspects as guilty than those who read a transcript.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R15916",
+   "design": "Laboratory experiment",
+   "finding": "Feedback after avatar interviews raised the share of recommended questions in mock interviews, but correct and incorrect details did not differ significantly.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R0824",
+   "design": "Evaluation or pilot",
+   "finding": "Twenty police interviewers improved their open-ended questioning in mock interviews after specialist training, and the gains held at a 10-week follow-up.",
+   "setting": "Australia"
+  },
+  {
+   "id": "IDEBP-R9398",
+   "design": "Evaluation or pilot",
+   "finding": "Few interviewers of children kept to self-arranged practice, and it had negligible impact on performance among those who did.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4107",
+   "design": "Observational study",
+   "finding": "Rights were delivered fully in approximately one-third of 31 real youth interrogations, and officers rarely tried to check understanding.",
+   "setting": "Canada"
+  }
+ ],
+ "search": "investigative interviewing",
+ "references": [
+  {
+   "id": "IDEBP-R0052",
+   "title": "Interview and interrogation methods and their effects on true and false confessions: A systematic review update and extension",
+   "url": "https://doi.org/10.1002/cl2.1441",
+   "authors": "Mary Catlin; David B. Wilson; Allison D. Redlich and others",
+   "year": 2024,
+   "source": "Campbell Crime and Justice"
+  },
+  {
+   "id": "IDEBP-R9744",
+   "title": "The Cognitive Interview: A meta-analytic review and study space analysis of the past 25 years",
+   "url": "https://doi.org/10.1037/a0020518",
+   "authors": "Amina Memon; Christian A. Meissner; Joanne Fraser",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R15916",
+   "title": "Transfer of Avatar Training Effects to Mock Investigative Interviews with Adult Witnesses",
+   "url": "https://doi.org/10.3013/vpag3r71",
+   "authors": "Mari-Liis Tohvelmann; Kristjan Kask; Shumpei Haginoya and others",
+   "year": 2026,
+   "source": "CEPOL — Scientific knowledge and research"
+  },
+  {
+   "id": "IDEBP-R9398",
+   "title": "An evaluation of a self-initiated practice exercise for investigative interviewers of children",
+   "url": "https://doi.org/10.1350/ijps.2009.11.3.141",
+   "authors": "Rebecca Wright; Belinda L. Guadagno; Martine B. Powell",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4944",
+   "title": "Examining the causes and consequences of confession-eliciting tactics during interrogation",
+   "url": "https://doi.org/10.1080/19361610.2019.1621508",
+   "authors": "Joeann M. Salvati; Shannon C. Houck",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0118",
+   "title": "Interview and interrogation methods and their effects on true and false confessions",
+   "url": "https://doi.org/10.4073/csr.2012.13",
+   "authors": "Christian A. Meissner; Allison D. Redlich; Sujeeta Bhatt and others",
+   "year": 2012,
+   "source": "Campbell Crime and Justice"
+  },
+  {
+   "id": "IDEBP-R8804",
+   "title": "Testing the efficacy of the cognitive interview in a developing country",
+   "url": "https://doi.org/10.1002/acp.1211",
+   "authors": "Lilian Milnitsky Stein; Amina Memon",
+   "year": 2006,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4935",
+   "title": "Investigative utility of the cognitive interview: Describing and finding perpetrators",
+   "url": "https://doi.org/10.1037/lhb0000326",
+   "authors": "Geri E. Satin; Ronald P. Fisher",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9558",
+   "title": "Protecting eyewitness evidence: Examining the efficacy of a self-administered interview tool",
+   "url": "https://doi.org/10.1007/s10979-008-9146-8",
+   "authors": "Fiona Gabbert; Lorraine Hope; Ronald P. Fisher",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6280",
+   "title": "The prevalence of false confessions in experimental laboratory simulations: A meta‐analysis",
+   "url": "https://doi.org/10.1002/bsl.2327",
+   "authors": "Joshua M. Stewart; William Douglas Woody; Steven Pulos",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8494",
+   "title": "Investigating true and false confessions within a novel experimental paradigm",
+   "url": "https://doi.org/10.1111/j.0956-7976.2005.01560.x",
+   "authors": "Melissa B. Russano; Christian A. Meissner; Fadia M. Narchet and others",
+   "year": 2005,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9274",
+   "title": "Effects of personality, interrogation techniques and plausibility in an experimental false confession paradigm",
+   "url": "https://doi.org/10.1348/135532507x193051",
+   "authors": "Jessica R. Klaver; Zina Lee; V. Gordon Rose",
+   "year": 2008,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9335",
+   "title": "Interviewing children in Belgium: An evaluation.",
+   "url": "https://doi.org/10.1350/pojo.2008.81.3.418",
+   "authors": "Jessica Dommicent; Miet Vanderhallen; Marijke Bastiaens and others",
+   "year": 2008,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0824",
+   "title": "A Long-Term Evaluation of Adult Sexual Assault Investigative Interview Training",
+   "url": "https://iiirg.org/wp-content/uploads/2026/07/vanderMark_et_al_2026_IIRP.pdf",
+   "authors": "Joyce van der Mark, Sonja P. Brubacher and Martine Powell",
+   "year": 2025,
+   "source": "International Investigative Interviewing Research Group resources"
+  },
+  {
+   "id": "IDEBP-R6647",
+   "title": "Police reports of mock suspect interrogations: A test of accuracy and perception",
+   "url": "https://doi.org/10.1037/lhb0000225",
+   "authors": "Saul M. Kassin; Jeff Kukucka; Victoria Z. Lawson and others",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9540",
+   "title": "Investigative interviewing and memory: How accurate are interviewers recollections of investigative interviews?",
+   "url": "https://doi.org/10.25148/etd.fi10022523",
+   "authors": "Hyman Gregory A",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9580",
+   "title": "Evidence of the camera perspective bias in authentic videotaped interrogations: Implications for emerging reform in the criminal justice system",
+   "url": "https://doi.org/10.1348/135532508x284293",
+   "authors": "G. Daniel Lassiter; Lezlee J. Ware; Jennifer J. Ratcliff and others",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9439",
+   "title": "Videotaped interrogations and confessions: does a dual‐camera approach yield unbiased and accurate evaluations?",
+   "url": "https://doi.org/10.1002/bsl.875",
+   "authors": "Celeste J. Snyder; G. Daniel Lassiter; Matthew J. Lindberg and others",
+   "year": 2009,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R10943",
+   "title": "Does video recording alter the behavior of police during interrogation? A mock crime-and-investigation study",
+   "url": "https://doi.org/10.1037/lhb0000047",
+   "authors": "Saul M. Kassin; Jeff Kukucka; Victoria Z. Lawson and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7840",
+   "title": "The effect of rapport building in police interrogations: Can rapport improve the diagnosticity of confession evidence?",
+   "url": "https://doi.org/10.25148/etd.fi14110772",
+   "authors": "Villalba DK",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5219",
+   "title": "Rapport building in suspect interviewing: A comparison of relationship- and procedure-based approaches in a laboratory setting",
+   "url": "https://doi.org/10.31219/osf.io/3rywm",
+   "authors": "Kuan-Ju Huang; Yee-San Teoh",
+   "year": 2023,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7612",
+   "title": "Interviewees’ psychological well-being in investigative interviews: A therapeutic jurisprudential approach",
+   "url": "https://doi.org/10.1080/13218719.2014.918083",
+   "authors": "Kent Madsen; Ulf Holmberg",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R15727",
+   "title": "The practical relevance of investigative interviewing research: applying the EMMIE framework to bridge the research-practice gap",
+   "url": "https://doi.org/10.1080/15614263.2026.2687432",
+   "authors": "Nicola Palena; Stijn Ruiter; Aldert Vrij and others",
+   "year": 2026,
+   "source": "Netherlands Institute for the Study of Crime and Law Enforcement — police research"
+  },
+  {
+   "id": "IDEBP-R16724",
+   "title": "Evidence, Rigor, and the Intolerance of Bad Science: A Reply to Beyer's Mischaracterization of False Confession Research",
+   "url": "https://journals.sagepub.com/doi/10.1177/07340168251352483",
+   "authors": "Marina Sorochinski",
+   "year": 2025,
+   "source": "KrimDok — criminology and policing research"
+  },
+  {
+   "id": "IDEBP-R5373",
+   "title": "Innocent of the crime under investigation: Suspects’ counter-interrogation strategies and statement-evidence inconsistency in strategic vs. non-strategic interviews",
+   "url": "https://doi.org/10.1080/1068316x.2019.1597093",
+   "authors": "Franziska Clemens; Tuule Grolig",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4107",
+   "title": "Examining the administration of youth interrogation rights: A field study of Canadian police practices",
+   "url": "https://doi.org/10.1177/1473225420902841",
+   "authors": "Meagan I. McCardle; Kirk Luther; Brent Snook",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7950",
+   "title": "TASER® exposure and cognitive impairment: Implications for valid Miranda waivers and the timing of police custodial interrogations",
+   "url": "https://doi.org/10.1111/1745-9133.12173",
+   "authors": "Robert J. Kane; Michael D. White",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8981",
+   "title": "Interviewing witnesses: The effect of forced confabulation on event memory",
+   "url": "https://doi.org/10.1007/s10979-006-9081-5",
+   "authors": "Kathy Pezdek; Kathryn Sperry; Shana M. Owens",
+   "year": 2007,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7069",
+   "title": "Interviewing witnesses: Eliciting coarse-grain information",
+   "url": "https://doi.org/10.1037/lhb0000294",
+   "authors": "Neil Brewer; Ambika Nagesh Vagadia; Lorraine Hope and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  }
+ ]
+}

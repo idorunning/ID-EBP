@@ -1,0 +1,596 @@
+{
+ "slug": "focused-deterrence",
+ "name": "Focused deterrence",
+ "checked": "2026-12-25",
+ "standfirst": "Focused deterrence targets the small number of people or groups most involved in a specific crime problem. Police and partners warn them directly about the consequences of further offending, offer support to stop, and involve the community. It is also called \"pulling levers\".",
+ "evidenceBase": "The records are mostly quasi-experimental evaluations of programmes in United States cities, along with systematic reviews that mainly pool such studies. There are some randomised trials, from Massachusetts, England and the Netherlands. Other records cover practice guidance, programme profiles and projects in Scotland and Denmark.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R13502"
+   ],
+   "text": "A 2019 Campbell systematic review found that focused deterrence was associated with moderate overall reductions in crime, but none of its studies was a randomised trial and all but one came from the United States."
+  },
+  {
+   "ids": [
+    "IDEBP-R7073"
+   ],
+   "text": "A 2012 Campbell review of United States programmes found the largest effects for work with gangs and violent groups."
+  },
+  {
+   "ids": [
+    "IDEBP-R4844",
+    "IDEBP-R30330",
+    "IDEBP-R30451"
+   ],
+   "text": "Randomised trials are mixed: trials in Massachusetts and Southampton found no significant difference between groups, while a Thames Valley pilot reported a significant reduction in crime harm."
+  },
+  {
+   "ids": [
+    "IDEBP-R6809",
+    "IDEBP-R1300"
+   ],
+   "text": "It is uncertain how far results last or transfer, as early falls in violence in Kansas City had gone by the third year and an evaluation in Detroit found little effect."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "The main review found moderate crime reductions, based on non-randomised studies",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13502"
+     ],
+     "text": "A 2019 Campbell systematic review of 24 evaluations found that focused deterrence was associated with moderate overall reductions in crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R13502"
+     ],
+     "text": "It found that crime was not displaced to other areas, and that benefits were more likely to spread to nearby areas and socially connected groups of offenders."
+    },
+    {
+     "ids": [
+      "IDEBP-R13502"
+     ],
+     "text": "All the studies were quasi-experiments, meaning they compared groups or areas without allocating them at random, and all but one came from the United States."
+    },
+    {
+     "ids": [
+      "IDEBP-R13566"
+     ],
+     "text": "An earlier 2012 review found that the largest effects came from the evaluations with the weakest research designs."
+    }
+   ]
+  },
+  {
+   "heading": "Reported effects are larger for gangs and groups than drug markets",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R7073"
+     ],
+     "text": "A 2012 Campbell review of United States programmes found the largest effect for gang or group programmes, then drug market programmes, with the smallest effect for programmes aimed at high-risk individuals."
+    },
+    {
+     "ids": [
+      "IDEBP-R11008"
+     ],
+     "text": "In Boston, a quasi-experiment found that shootings involving targeted gangs fell by about 31 per cent relative to similar gangs that were not targeted."
+    },
+    {
+     "ids": [
+      "IDEBP-R7774"
+     ],
+     "text": "In New Orleans, homicides fell significantly more than in comparable cities with high levels of lethal violence, with the greatest changes in gang homicides, young Black male homicides and firearms violence."
+    },
+    {
+     "ids": [
+      "IDEBP-R1237"
+     ],
+     "text": "In Glasgow, a quasi-experiment with a matched comparison group found reduced violent offending and weapon carrying among young gang members over two years, but not at one year."
+    }
+   ]
+  },
+  {
+   "heading": "Randomised trials have produced mixed results",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4844"
+     ],
+     "text": "A trial in three Massachusetts jurisdictions, which randomly allocated 150 high-risk offenders to the programme or a control group, found no significant difference in time to a new arraignment (a formal court charge) after about one year."
+    },
+    {
+     "ids": [
+      "IDEBP-R1381"
+     ],
+     "text": "A separate summary of that trial says one cohort showed a significant effect in the harmful direction."
+    },
+    {
+     "ids": [
+      "IDEBP-R30451"
+     ],
+     "text": "A Thames Valley pilot for habitual knife carriers aged under 25 reported a significant reduction in crime harm overall and a 59% drop in knife offending among under-18s in a randomised trial."
+    },
+    {
+     "ids": [
+      "IDEBP-R30330"
+     ],
+     "text": "A small Southampton trial with under-18s (30 against 31) found no statistically significant differences between the groups at 12 months."
+    },
+    {
+     "ids": [
+      "IDEBP-R15730"
+     ],
+     "text": "In the Netherlands, a police letter to prolific traffic offenders that used some focused deterrence ideas produced no statistically significant reduction in reoffending over nine months."
+    }
+   ]
+  },
+  {
+   "heading": "City programmes varied: some showed no significant effect, one saw early gains fade and one was linked to fewer shootings",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6809"
+     ],
+     "text": "In Kansas City, Missouri, homicides and gun assaults fell at first, but by the third year homicides had returned to earlier levels and gun assaults exceeded them, despite well-delivered implementation."
+    },
+    {
+     "ids": [
+      "IDEBP-R1300"
+     ],
+     "text": "In Detroit, an evaluation of Ceasefire found no significant end-of-year differences under full implementation, with significant gains in only two quarters of 2016."
+    },
+    {
+     "ids": [
+      "IDEBP-R1303"
+     ],
+     "text": "In New Haven, Connecticut, the TimeZup programme, which began in 1999, had no significant effect on murder, firearm robbery or firearm assault compared with six other cities."
+    },
+    {
+     "ids": [
+      "IDEBP-R6312"
+     ],
+     "text": "A later New Haven programme, Project Longevity, was associated with a reduction of almost five shootings and homicides involving group members per month."
+    }
+   ]
+  },
+  {
+   "heading": "Drug market programmes had different results in different places",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R10775"
+     ],
+     "text": "In High Point, North Carolina, the first neighbourhood saw the largest falls in crime, a second saw smaller declines, and the last two showed no significant change."
+    },
+    {
+     "ids": [
+      "IDEBP-R1367",
+      "IDEBP-R1368"
+     ],
+     "text": "A multi-site study found no significant difference in crime between targeted and comparison areas in Flint, Michigan, or in Montgomery County, Maryland."
+    },
+    {
+     "ids": [
+      "IDEBP-R1367"
+     ],
+     "text": "In Flint, the programme was rated as poorly matched to its intended design."
+    },
+    {
+     "ids": [
+      "IDEBP-R12156"
+     ],
+     "text": "In Nashville, a single study found that drug offences fell relative to comparison areas, while violent crime, property crime and calls for service did not change significantly."
+    }
+   ]
+  },
+  {
+   "heading": "European projects report court delays and legal limits on delivery",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R30394"
+     ],
+     "text": "The 2026 interim report of a trial across five English sites found that deterrence messages became stronger over time but were hampered by court delays."
+    },
+    {
+     "ids": [
+      "IDEBP-R30394"
+     ],
+     "text": "It also found that police-led sites and sites led by violence reduction units delivered the approach differently."
+    },
+    {
+     "ids": [
+      "IDEBP-R14465"
+     ],
+     "text": "A report on a Copenhagen Police trial, based on interviews with police, municipal staff and gang members, found that the approach filled a gap in police tools but was constrained by Danish law."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R13502"
+   ],
+   "text": "The 2019 Campbell review covered studies published from 2001 to 2015 and included no randomised trials, so it does not reflect the later trials and city evaluations listed here."
+  },
+  {
+   "ids": [
+    "IDEBP-R6480",
+    "IDEBP-R11668"
+   ],
+   "text": "Sources differ on the Chicago programme: a quasi-experiment reported 23% less shooting behaviour among gang factions in the year after attending a call-in, compared with similar factions. The CrimeSolutions profile rates the programme ineffective and says shooting involvement was unchanged, though time to a shooting incident lengthened."
+  },
+  {
+   "ids": [
+    "IDEBP-R30768",
+    "IDEBP-0004"
+   ],
+   "text": "A 2023 article argues that explanations of why focused deterrence reduces crime are weak, and the College of Policing summary also notes uncertain mechanisms and a lack of economic analysis."
+  },
+  {
+   "ids": [
+    "IDEBP-R30394",
+    "IDEBP-R14465"
+   ],
+   "text": "The records listed here for the five-site English trial and the Copenhagen group violence project do not give results for their effect on crime."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Is the local problem driven by identifiable groups, a drug market or separate individuals?",
+   "why": "Youth Endowment Fund guidance covers confirming the local problem, and a 2012 review of United States programmes found that effects differed between gang, drug market and individual programmes.",
+   "ids": [
+    "IDEBP-R30409",
+    "IDEBP-R7073"
+   ]
+  },
+  {
+   "question": "How will people be selected, and how will unfair over-representation of any group be checked?",
+   "why": "Youth Endowment Fund guidance covers using data from several agencies to identify participants while avoiding disproportionality.",
+   "ids": [
+    "IDEBP-R30409"
+   ]
+  },
+  {
+   "question": "Can the police and courts lawfully and quickly deliver the consequences that people are warned about?",
+   "why": "Court delays hampered deterrence messages in England, and national law constrained the approach in Copenhagen.",
+   "ids": [
+    "IDEBP-R30394",
+    "IDEBP-R14465"
+   ]
+  },
+  {
+   "question": "What will it cost, and can partners keep up their support offer?",
+   "why": "Police resources for a drug market call-in were estimated at $91,477 to $142,280 in one city and $104,878 to $155,668 in another (2011 dollars), and the College of Policing stresses maintaining partner capacity.",
+   "ids": [
+    "IDEBP-R7784",
+    "IDEBP-0004"
+   ]
+  },
+  {
+   "question": "How will effects be measured against a fair comparison over several years?",
+   "why": "Kansas City's early reductions did not last to the third year, and a critical review concluded that randomised trials and well-matched comparisons are feasible for these programmes.",
+   "ids": [
+    "IDEBP-R6809",
+    "IDEBP-R11091"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R13502",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Focused deterrence was associated with moderate overall crime reductions, with little evidence that crime moved to other areas. None of the 24 studies was a randomised trial, and all but one, from Scotland, came from the United States.",
+   "setting": "United States and Scotland"
+  },
+  {
+   "id": "IDEBP-R13566",
+   "design": "Systematic review or meta-analysis",
+   "finding": "This earlier review found a statistically significant, medium-sized crime reduction overall, but the weakest research designs produced the largest effects.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4844",
+   "design": "Randomised trial",
+   "finding": "Among 150 high-risk offenders, there was no significant difference between treatment and control groups in time to a new arraignment after about one year.",
+   "setting": "Massachusetts, United States"
+  },
+  {
+   "id": "IDEBP-R30451",
+   "design": "Randomised trial",
+   "finding": "A pilot for habitual knife carriers aged under 25 reported a significant reduction in crime harm overall and a 59% drop in knife offending among under-18s.",
+   "setting": "Thames Valley, England"
+  },
+  {
+   "id": "IDEBP-R30330",
+   "design": "Randomised trial",
+   "finding": "A small trial (30 against 31) with under-18s at risk of serious violence found no statistically significant differences between groups at 12 months.",
+   "setting": "Southampton, England"
+  },
+  {
+   "id": "IDEBP-R15730",
+   "design": "Randomised trial",
+   "finding": "A police letter using focused deterrence ideas did not significantly reduce reoffending among prolific traffic offenders over nine months, in either a quasi-experiment or a randomised trial.",
+   "setting": "Netherlands"
+  },
+  {
+   "id": "IDEBP-R30394",
+   "design": "Randomised trial",
+   "finding": "Interim delivery findings show deterrence messages strengthened over time but were hampered by court delays. The directory record gives no crime results.",
+   "setting": "Five sites in England"
+  },
+  {
+   "id": "IDEBP-R11008",
+   "design": "Quasi-experiment",
+   "finding": "Shootings involving gangs targeted by the relaunched Operation Ceasefire fell by about 31 per cent relative to similar gangs that were not targeted.",
+   "setting": "Boston, United States"
+  },
+  {
+   "id": "IDEBP-R7774",
+   "design": "Quasi-experiment",
+   "finding": "Homicides fell significantly more than in comparable cities, with the greatest changes in gang homicides, young Black male homicides and firearms violence.",
+   "setting": "New Orleans, United States"
+  },
+  {
+   "id": "IDEBP-R6809",
+   "design": "Quasi-experiment",
+   "finding": "Homicides and gun assaults fell at first, but by the third year homicides were back to earlier levels and gun assaults exceeded them.",
+   "setting": "Kansas City, Missouri, United States"
+  },
+  {
+   "id": "IDEBP-R1300",
+   "design": "Quasi-experiment",
+   "finding": "Detroit Ceasefire showed no significant end-of-year differences under full implementation. Significant gains appeared in only two quarters of 2016, which the authors judged minimal.",
+   "setting": "Detroit, United States"
+  },
+  {
+   "id": "IDEBP-R1237",
+   "design": "Quasi-experiment",
+   "finding": "A programme for young gang members was followed by reduced violent offending and weapon carrying over two years against a matched comparison group, but not at one year.",
+   "setting": "Glasgow, Scotland"
+  },
+  {
+   "id": "IDEBP-R1367",
+   "design": "Quasi-experiment",
+   "finding": "A drug market programme showed no significant difference in crime between the targeted neighbourhood and controls, and was rated low for delivery as designed.",
+   "setting": "Flint, Michigan, United States"
+  },
+  {
+   "id": "IDEBP-R10775",
+   "design": "Quasi-experiment",
+   "finding": "The first of four neighbourhoods in a drug market programme saw the largest falls, a second saw smaller declines, and the last two showed no significant change.",
+   "setting": "High Point, North Carolina, United States"
+  }
+ ],
+ "search": "focused deterrence pulling levers",
+ "references": [
+  {
+   "id": "IDEBP-R13502",
+   "title": "Focused deterrence strategies effects on crime: A systematic review",
+   "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/cl2.1051",
+   "authors": "Anthony A. Braga; David Weisburd; Brandon Turchan",
+   "year": 2019,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R7073",
+   "title": "The effects of “pulling levers” focused deterrence strategies on crime",
+   "url": "https://doi.org/10.4073/csr.2012.6",
+   "authors": "Anthony A. Braga; David L. Weisburd",
+   "year": 2012,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4844",
+   "title": "A randomized control trial of a targeted high-risk offender program across three jurisdictions",
+   "url": "https://doi.org/10.1177/1098611118807771",
+   "authors": "Craig D. Uchida; Marc Swatt; Julie Schnobrich-Davis and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R30330",
+   "title": "Future Directions; a focused deterrence pilot 12-month update",
+   "url": "https://www.hampshire-pcc.gov.uk/wp-content/uploads/2026/11/FD-12-month-updated.pdf",
+   "authors": "Hampshire and Isle of Wight Violence Reduction Unit",
+   "year": null,
+   "source": "Hampshire and Isle of Wight — violence reduction evaluations"
+  },
+  {
+   "id": "IDEBP-R30451",
+   "title": "Focussed deterrence (FD) for habitual knife carriers",
+   "url": "https://www.college.police.uk/support-forces/practices/focussed-deterrence-fd-habitual-knife-carriers",
+   "authors": "Thames Valley Police; Research Core",
+   "year": 2025,
+   "source": "Practice Bank"
+  },
+  {
+   "id": "IDEBP-R6809",
+   "title": "Collaborating to reduce violence: The impact of focused deterrence in Kansas City",
+   "url": "https://doi.org/10.1177/1098611118758701",
+   "authors": "Andrew M. Fox; Kenneth J. Novak",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1300",
+   "title": "Groups – Circo et al. (2021)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/groups/groups-circo-et-al-2021/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R13566",
+   "title": "The Effects of Focused Deterrence Strategies on Crime: A Systematic Review and Meta-Analysis of the Empirical Evidence",
+   "url": "https://doi.org/10.1177/0022427811419368",
+   "authors": "Anthony A. Braga; David L. Weisburd",
+   "year": 2012,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R11008",
+   "title": "Deterring gang-involved gun violence: Measuring the impact of Boston’s Operation Ceasefire on street gang behaviour",
+   "url": "https://doi.org/10.1007/s10940-013-9198-x",
+   "authors": "Anthony A. Braga; David M. Hureau; Andrew V. Papachristos",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7774",
+   "title": "Most Challenging of Contexts: Assessing the Impact of Focused Deterrence on Serious Violence in New Orleans",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1111/1745-9133.12142",
+   "authors": "Nicholas Corsaro; Robin S. Engel",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1237",
+   "title": "Groups – Williams et al. (2014)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/groups/groups-williams-et-al-2014/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1381",
+   "title": "Individuals – Uchida et al. (2019)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/individuals/individuals-uchida-et-al-2019/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R15730",
+   "title": "On the Radar: an evaluation of a police letter campaign among prolific traffic offenders in the Netherlands",
+   "url": "https://doi.org/10.1080/30679125.2026.2629375",
+   "authors": "Amina Op de Weegh; Stijn Ruiter; Amy Nivette",
+   "year": 2026,
+   "source": "Netherlands Institute for the Study of Crime and Law Enforcement — police research"
+  },
+  {
+   "id": "IDEBP-R1303",
+   "title": "Groups – Levchak (2021)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/groups/groups-levchak-2021/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R6312",
+   "title": "Evaluating the effect of project longevity on group-involved shootings and homicides in New Haven, Connecticut",
+   "url": "https://doi.org/10.1177/0011128716635197",
+   "authors": "Michael Sierra-Arevalo; Yanick Charette; Andrew V. Papachristos",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R10775",
+   "title": "The High Point drug market intervention: Examining impact across target areas and offense types",
+   "url": "https://doi.org/10.1080/15564886.2013.814613",
+   "authors": "Nicholas Corsaro",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1367",
+   "title": "Neighborhood – Saunders et al. (2017) [Flint, MI]",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-saunders-et-al-2017-flint/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1368",
+   "title": "Neighborhood – Saunders et al. (2017) [Montgomery, MD]",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-saunders-et-al-2017-montgomery/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R12156",
+   "title": "Nashville (Tenn.) Drug Market Intervention",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/nashville-tenn-drug-market-intervention",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2011,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R30394",
+   "title": "Another Chance Fund Focused Deterrence: a multicentred randomised controlled trial. Interim Report 2026",
+   "url": "https://youthendowmentfund.org.uk/wp-content/uploads/2024/10/YEF.-FD-evaluation-interim-study.-April-2026.pdf",
+   "authors": "Brennan, I.; McPherson, T.; Holmes, E. and others",
+   "year": 2026,
+   "source": "Youth Endowment Fund Toolkit"
+  },
+  {
+   "id": "IDEBP-R14465",
+   "title": "Forenet Mod Vold",
+   "url": "https://www.vive.dk/da/udgivelser/forenet-mod-vold-dx3jpmdv/",
+   "authors": "Mette-Louise Eskildsen Johansen; Lars Fynbo",
+   "year": 2025,
+   "source": "VIVE — Danish Center for Social Science Research"
+  },
+  {
+   "id": "IDEBP-R6480",
+   "title": "Changing the street dynamic: Evaluating Chicago’s group violence reduction strategy",
+   "url": "https://doi.org/10.1111/1745-9133.12139",
+   "authors": "Andrew V. Papachristos; David S. Kirk",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11668",
+   "title": "Group Violence Reduction Strategy (Chicago, Ill.)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/group-violence-reduction-strategy-chicago-ill",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2018,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R30768",
+   "title": "‘Focused Deterrence’: Works in practice, but does it work in theory?",
+   "url": "https://doi.org/10.1177/0032258x231196116",
+   "authors": "Moore, S.; Pease, K.",
+   "year": 2023,
+   "source": "UCL Jill Dando Institute of Security and Crime Science"
+  },
+  {
+   "id": "IDEBP-0004",
+   "title": "Focused deterrence strategies",
+   "url": "https://www.college.police.uk/research/crime-reduction-toolkit/focused-deterrence-strategies",
+   "authors": "the College of Policing",
+   "year": 2022,
+   "source": "College of Policing"
+  },
+  {
+   "id": "IDEBP-R30409",
+   "title": "Focused deterrence delivery guidance",
+   "url": "https://youthendowmentfund.org.uk/reports/focused-deterrence-guidance/",
+   "authors": "Glendinning, F.",
+   "year": 2025,
+   "source": "Youth Endowment Fund Toolkit"
+  },
+  {
+   "id": "IDEBP-R7784",
+   "title": "Police costs of the Drug Market Intervention: Insights from two cities",
+   "url": "https://doi.org/10.1093/police/pau040",
+   "authors": "J. R. Burgdorf; B. Kilmer",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11091",
+   "title": "Must we settle for less rigorous evaluations in large area-based crime prevention programs? Lessons from a Campbell review of focused deterrence.",
+   "url": "https://doi.org/10.1007/s11292-014-9205-8",
+   "authors": "Anthony A. Braga; David L. Weisburd",
+   "year": 2014,
+   "source": "Global Policing Database"
+  }
+ ]
+}
