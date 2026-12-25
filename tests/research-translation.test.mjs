@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {researchCard, researchTitle, languageName} from '../public/research.js';
+import {researchCard, researchSummary, researchTitle, languageName} from '../public/research.js';
 import {cleanRecord} from '../backend/assistant-core.mjs';
 
 const korean = {id:'rec:1', title:'학교전담경찰관에 대한 학교장의 인식에 관한 연구', title_en:'A study of head teachers\' perceptions of school police officers', title_en_source:'ai', language:'ko', url:'https://example.org/a', source:'Korean Police Science Review', status:'Listed', tags:[]};
@@ -42,4 +42,15 @@ test('headings follow the visitor site language, falling back to English', () =>
   const spanish = {id:'s', title:'Policía de proximidad', title_en:'Community policing', language:'es', url:'https://example.org/c', title_translations:{fr:'Police de proximité'}};
   assert.equal(researchTitle(spanish, 'es'), '<h2><a href="https://example.org/c" target="_blank" rel="noopener noreferrer">Policía de proximidad <span aria-hidden="true">↗</span></a></h2>');
   assert.match(researchTitle(spanish, 'fr'), />Police de proximité/);
+});
+
+test('summaries follow the visitor site language, falling back to the catalogue summary', () => {
+  const r = {...korean, summary:'A survey of head teachers found mixed views of school police officers.', summary_translations:{fr:'Une enquête auprès de chefs d\'établissement révèle des avis partagés.'}};
+  assert.match(researchSummary(r, 'fr'), /lang="fr">Une enquête auprès de chefs d&#39;établissement/);
+  assert.match(researchSummary(r, 'es'), /<p class="research-summary">A survey of head teachers/);
+  assert.match(researchSummary(r, 'en'), /<p class="research-summary">A survey of head teachers/);
+  assert.match(researchSummary({...r, summary_translations:null}, 'fr'), />A survey of head teachers/);
+  assert.equal(researchSummary({...r, summary:''}, 'fr'), '');
+  assert.doesNotMatch(researchSummary({...r, summary_translations:{fr:'<img src=x>'}}, 'fr'), /<img/);
+  assert.doesNotMatch(researchCard(r, new Set()), /Summary translated by AI/);
 });
