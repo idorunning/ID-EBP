@@ -100,6 +100,12 @@ as $function$
  if near.similarity>=0.72 then near_ids:=near_ids||near.id;near_similarity:=near_similarity||near.similarity;misses:=0;
  else misses:=misses+1;exit when misses>=40;end if;
  end loop;
+ -- The index stopped before the cut-off, so a filter applied afterwards could lose records. Measure the filtered ones directly.
+ if misses<40 and record_filter<>'' then
+ execute 'select coalesce(array_agg(id),''{}''),coalesce(array_agg(similarity),''{}'') from (select d.record_id as id,1-(d.embedding operator(extensions.<=>) $7) as similarity
+ from public.research_search_documents d join public.research_records r on r.id=d.record_id where d.embedding is not null'||record_filter||' offset 0) x where similarity>=0.72'
+ into near_ids,near_similarity using source_filter,filters->>'studyType',year_from,year_to,selected_tags,tag_groups,query_embedding;
+ end if;
  end if;
  fuzzy:=not exact_match and not has_topics and length(coalesce(plan_text,''))>=6 and cardinality(regexp_split_to_array(plan_text,' '))<=3;
 
@@ -139,12 +145,11 @@ as $function$
  ,counts as materialized (select count(*) as total,count(*) filter(where tier=0) as direct from candidates)
  ,chosen as materialized (select total,direct,greatest(1,least(coalesce($19,1),greatest(1,ceil(total/$7::numeric)::integer))) as page from counts)
  -- Exact similarity is slow to read, so first score a few more rows than the page needs. A record that cannot
- -- beat the last place among those, even at the highest similarity it could have, is left out. Records missing
- -- from the nearby list are below 0.72.
+ -- beat the last place among those, even with a perfect similarity of 1, is left out.
  ,probe as materialized (select p.tier,p.base+'||similarity_rule||' as score from (select * from candidates order by tier,base+coalesce(similarity,0) desc limit (select page*$7+100 from chosen)) p)
  ,last_place as materialized (select tier,score from probe order by tier,score desc offset (select least(page*$7,total)-1 from chosen where total>0) limit 1)
  ,contenders as (select p.id,p.tier,p.base,'||similarity_rule||' as similarity from candidates p,last_place l
- where p.tier<l.tier or (p.tier=l.tier and p.base+coalesce(p.similarity,'||case when query_embedding is null then '0' else '0.75' end||')>=l.score-0.000001))
+ where p.tier<l.tier or (p.tier=l.tier and p.base+coalesce(p.similarity,'||case when query_embedding is null then '0' else '1' end||')>=l.score-0.000001))
  ,shown as (select s.id,s.tier,s.similarity,row_number() over(order by s.tier,s.base+s.similarity desc,r.title,r.id) as place
  from contenders s join public.research_records r on r.id=s.id order by place limit $7 offset (select (page-1)*$7 from chosen))
  select c.total,c.direct,c.page,(select array_agg(id order by place) from shown),
