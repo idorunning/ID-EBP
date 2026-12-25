@@ -104,6 +104,8 @@ export async function handleApi(request,env={},context={}){
         if(authCode==='email_not_confirmed')fail(403,'email_not_confirmed','Confirm your email address using the link we sent, then sign in.');
         fail(400,'invalid_credentials','The email address or password is incorrect.');
       }
+      if(path==='/auth/v1/user'&&method==='PUT'&&authCode==='weak_password')fail(400,'weak_password','Choose a longer, less common password that has not appeared in a known data breach.');
+      if(path==='/auth/v1/user'&&method==='PUT'&&authCode==='same_password')fail(400,'same_password','Choose a password that is different from your current one.');
       if(path==='/auth/v1/verify'&&[400,401,403,422].includes(response.status))fail(400,body?.token_hash?'invalid_link':'invalid_code',body?.token_hash?'This link is invalid or has expired. Request a new one.':'That code is invalid or has expired.');
       if(data.code==='42501'||response.status===403){
         const reason=String(data.message||'');
@@ -392,8 +394,15 @@ export async function handleApi(request,env={},context={}){
         // The check opens a second Auth session; end it straight away.
         if(typeof proof?.access_token==='string')try{await upstream('/auth/v1/logout?scope=local',undefined,{token:proof.access_token});}catch{/* It expires on its own. */}
       }
-      await upstream('/auth/v1/user',{password:body.password},{token:current.access,method:'PUT'});
-      await rpc('password_changed',{},actor);current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));user=null;const after=await sessionAfterWrite();return reply({...after.session,sessionRefreshPending:after.sessionRefreshPending===true});
+      // Auth saves the password before our own record is written. If that second
+      // step fails the password has still changed, so say so; the next session read
+      // completes the record. A repeat of a just-confirmed change is a success.
+      const begun=await rpc('password_change_begin',{},actor);
+      let repeated=false,pending=false;
+      try{await upstream('/auth/v1/user',{password:body.password},{token:current.access,method:'PUT'});}
+      catch(error){if(!(begun.reconciled===true&&error instanceof ApiError&&error.code==='same_password'))throw error;repeated=true;}
+      if(!repeated)try{await rpc('password_changed',{},actor);}catch{pending=true;}
+      current.recoveryUntil=0;responseHeaders.set('Set-Cookie',cookie(SESSION_COOKIE,await seal(current,config.sessionSecret),sessionAge(current)));user=null;const after=await sessionAfterWrite();return reply({...after.session,passwordUpdated:true,sessionRefreshPending:pending||after.sessionRefreshPending===true});
     }
     if(path==='/api/research/submissions'&&method==='POST'){
       const body=await jsonBody(request);
