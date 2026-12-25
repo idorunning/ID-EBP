@@ -22,7 +22,7 @@ create index if not exists research_records_lower_tags_idx on public.research_re
 create or replace function public.search_research_v2(q text default '',selected_tags text[] default '{}',page_number integer default 1,source_filter text default '',search_plan jsonb default '{}',query_embedding extensions.vector default null,exact_match boolean default false)
  returns jsonb language plpgsql stable security invoker
  set search_path='' set statement_timeout='10s'
- set hnsw.iterative_scan='relaxed_order' set hnsw.ef_search='400' set hnsw.max_scan_tuples='20000'
+ set hnsw.ef_search='400'
  set pg_trgm.strict_word_similarity_threshold='0.649'
 as $function$
  declare
@@ -167,6 +167,15 @@ as $function$
  return result;
  end;
 $function$;
+
+-- From pgvector 0.8 the vector index can keep reading until the similarity cut-off is reached. Older versions
+-- stop at the 400 nearest records.
+do $$ begin
+ if (select string_to_array(extversion,'.')::integer[] from pg_extension where extname='vector')>=array[0,8] then
+ alter function public.search_research_v2(text,text[],integer,text,jsonb,extensions.vector,boolean) set hnsw.iterative_scan='relaxed_order';
+ alter function public.search_research_v2(text,text[],integer,text,jsonb,extensions.vector,boolean) set hnsw.max_scan_tuples='20000';
+ end if;
+end $$;
 
 -- Keep the tables tidy as they grow, so counts can be answered from an index.
 alter table public.research_records set (autovacuum_vacuum_scale_factor=0.02,autovacuum_vacuum_insert_scale_factor=0.02);
