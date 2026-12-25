@@ -1,0 +1,573 @@
+{
+ "slug": "neighbourhood-policing",
+ "name": "Neighbourhood and community policing",
+ "checked": "2026-12-25",
+ "standfirst": "Neighbourhood and community policing means police working with residents and partner agencies to identify and deal with local problems. It can include dedicated local officers, foot patrol, public meetings, home visits and joint problem solving.",
+ "evidenceBase": "The records include systematic reviews, randomised trials, before-and-after studies with comparison areas, surveys and fieldwork with police and residents. Much of the outcome research comes from the United States, with trials and evaluations also from the United Kingdom, Canada, Africa, Asia, Latin America and the Caribbean. Other records deal with residents' reactions, police organisation and how officers are assessed.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R10860",
+    "IDEBP-R0746",
+    "IDEBP-R30709"
+   ],
+   "text": "The evidence on crime is disputed: a 2014 review found little effect, a brief on a 2022 meta-analysis reports reductions in several offences, and a 2026 review of reviews on community violence reports null or negative effects."
+  },
+  {
+   "ids": [
+    "IDEBP-R10860",
+    "IDEBP-R11580"
+   ],
+   "text": "Evidence for better public views of the police is more favourable in a review of mostly United States studies and in a trial in New Haven."
+  },
+  {
+   "ids": [
+    "IDEBP-R4038"
+   ],
+   "text": "That benefit did not carry over to field experiments in six Global South countries, which found little improvement in relations with police and no fall in crime."
+  },
+  {
+   "ids": [
+    "IDEBP-R9348",
+    "IDEBP-R4038"
+   ],
+   "text": "A main uncertainty is what was delivered, because community policing varies widely between agencies and was unevenly implemented in the six-country experiments."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Reviews and local evaluations disagree on whether community policing reduces crime",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R10860"
+     ],
+     "text": "A 2014 systematic review and meta-analysis (a study that pools results from earlier studies), based mostly on United States neighbourhoods, found little effect on crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R0746"
+     ],
+     "text": "A 2025 brief for police leaders, drawing on a 2022 meta-analysis, reports that community policing was linked to reductions in burglary, robbery and many gun and drug offences."
+    },
+    {
+     "ids": [
+      "IDEBP-R30709"
+     ],
+     "text": "A 2026 review of 169 systematic reviews on community violence placed community policing among the strategies with null or negative effects."
+    },
+    {
+     "ids": [
+      "IDEBP-R9148"
+     ],
+     "text": "An evaluation of problem-solving officers in Oakland, covering the period to September 2008, found progress in putting the programme in place but no statistical evidence of crime reduction."
+    },
+    {
+     "ids": [
+      "IDEBP-R9348"
+     ],
+     "text": "In one suburban police department, violent and property crime fell significantly in the area targeted by an officer-initiated scheme, but not in comparable areas."
+    }
+   ]
+  },
+  {
+   "heading": "Trials in six Global South countries found no crime reduction",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4038",
+      "IDEBP-R1354"
+     ],
+     "text": "Coordinated field experiments tested locally designed community policing in Colombia, Brazil, Liberia, Uganda, Pakistan and the Philippines."
+    },
+    {
+     "ids": [
+      "IDEBP-R1354"
+     ],
+     "text": "Areas were randomly assigned to community policing or to usual policing."
+    },
+    {
+     "ids": [
+      "IDEBP-R4038"
+     ],
+     "text": "The combined analysis found that the programmes did not reduce crime and largely failed to improve relations between citizens and police."
+    },
+    {
+     "ids": [
+      "IDEBP-R4038"
+     ],
+     "text": "Implementation was mixed, and the authors suggest that structural changes may be needed before reforms of this kind can succeed."
+    }
+   ]
+  },
+  {
+   "heading": "Views of police improved in mainly United States evidence",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R10860"
+     ],
+     "text": "The 2014 review found benefits for citizen satisfaction, perceived disorder and police legitimacy, meaning how far people see the police as rightful and fair."
+    },
+    {
+     "ids": [
+      "IDEBP-R11580"
+     ],
+     "text": "In a randomised trial in New Haven, Connecticut, officers made brief, friendly visits to homes that did not involve enforcement."
+    },
+    {
+     "ids": [
+      "IDEBP-R11580"
+     ],
+     "text": "Residents who were visited reported better views of police performance and legitimacy and more willingness to cooperate, but compliance did not change."
+    },
+    {
+     "ids": [
+      "IDEBP-R4993"
+     ],
+     "text": "A 2026 book chapter on a field experiment, whose location is not stated in the record, reports that a single positive, non-enforcement contact with police improved trust, legitimacy and cooperation. The effects lasted 21 days and were strongest among nonwhite residents."
+    }
+   ]
+  },
+  {
+   "heading": "Results on fear of crime and feeling safe are mixed",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R10860"
+     ],
+     "text": "The 2014 review found little effect on fear of crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R0746"
+     ],
+     "text": "The 2025 brief on the later meta-analysis reports a link with reduced fear of crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R5107"
+     ],
+     "text": "In a pilot in Gonzales, Trinidad and Tobago, a small early rise in fear and a small later fall were not statistically significant, while perceived safety improved significantly in the later stage relative to a comparison area."
+    },
+    {
+     "ids": [
+      "IDEBP-R8742"
+     ],
+     "text": "A Home Office evaluation of the National Reassurance Policing Programme reported positive shifts in crime, night-time safety and confidence in police, but less effect on residents stepping in to stop anti-social behaviour."
+    }
+   ]
+  },
+  {
+   "heading": "Targeted foot patrol and neighbourhood watch were linked to less crime",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R8151"
+     ],
+     "text": "A randomised trial in 72 hot spots (small places where crime is concentrated) tested extra foot patrol by unarmed Police Community Support Officers, who have few arrest powers."
+    },
+    {
+     "ids": [
+      "IDEBP-R8151"
+     ],
+     "text": "It estimated 39% less reported crime and 20% fewer emergency calls than in control hot spots, with benefits spreading to nearby areas."
+    },
+    {
+     "ids": [
+      "IDEBP-R13511"
+     ],
+     "text": "A 2008 Campbell review found that neighbourhood watch was associated with a reduction in crime, with pooled estimates of roughly 16 to 26 per cent."
+    },
+    {
+     "ids": [
+      "IDEBP-R13511"
+     ],
+     "text": "Some of the watch schemes in that review also included property marking and security surveys, so the result does not describe neighbourhood watch alone."
+    }
+   ]
+  },
+  {
+   "heading": "Putting community policing into practice has often been difficult",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R11052"
+     ],
+     "text": "In a randomised trial in 51 Chicago police beats, sharing survey results at beat meetings brought modest and patchy gains, and officer resistance and shifting priorities limited implementation."
+    },
+    {
+     "ids": [
+      "IDEBP-R7239"
+     ],
+     "text": "In Windsor, Canada, early evaluations were favourable, but a 1997 staff survey found no strong support for community policing."
+    },
+    {
+     "ids": [
+      "IDEBP-R20549"
+     ],
+     "text": "A study based on close observation of a reformed police station in Beirut linked the failure of the experiment mainly to the station's internal workings and patronage networks."
+    },
+    {
+     "ids": [
+      "IDEBP-R8903"
+     ],
+     "text": "A survey of municipal and county agencies found that community policing agencies valued enforcement statistics as much as traditional agencies did when assessing officers."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R0746",
+    "IDEBP-R10860"
+   ],
+   "text": "Among the reviews of community policing as a whole, the positive crime findings come from a one-page brief about a 2022 meta-analysis. The meta-analysis itself is not among the records, so its methods cannot be compared here with those of the 2014 review."
+  },
+  {
+   "ids": [
+    "IDEBP-R9348"
+   ],
+   "text": "The authors of a suburban evaluation note that strategies vary widely between agencies, which limits what evaluations can conclude and how far their results apply elsewhere."
+  },
+  {
+   "ids": [
+    "IDEBP-R5169"
+   ],
+   "text": "Possible downsides are covered thinly. One study of national crime data from 1997 to 2007 found that community policing was more often associated with lower clearance rates (the share of crimes solved) than with higher ones, which does not show cause."
+  },
+  {
+   "ids": [
+    "IDEBP-R8151",
+    "IDEBP-R8903",
+    "IDEBP-R29271",
+    "IDEBP-R11329",
+    "IDEBP-R20549"
+   ],
+   "text": "The records listed here give little information on cost or on effects lasting several years. Several describe police organisation, officer assessment or residents' reactions and do not test effects on crime."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Which specific activities will officers carry out, where and how often?",
+   "why": "Results differ by activity: extra support officer patrols in hot spots were followed by less reported crime than in control areas, while newsletters in Newark did not achieve their intended outcomes.",
+   "ids": [
+    "IDEBP-R8151",
+    "IDEBP-R1364"
+   ]
+  },
+  {
+   "question": "Is the main aim to cut crime, reduce fear or improve public views of the police?",
+   "why": "The 2014 review found benefits for satisfaction and legitimacy but little effect on crime or fear of crime.",
+   "ids": [
+    "IDEBP-R10860"
+   ]
+  },
+  {
+   "question": "Do officers and managers support the approach, and can priorities be kept stable?",
+   "why": "Officer resistance and shifting priorities limited a Chicago trial, and staff support was weak in Windsor, Canada, several years after launch.",
+   "ids": [
+    "IDEBP-R11052",
+    "IDEBP-R7239"
+   ]
+  },
+  {
+   "question": "Which groups might miss out or distrust the initiative, and how will this be checked?",
+   "why": "In a study in Mbujimayi, Democratic Republic of Congo, security gains from community policing were larger for men than for women, and fieldwork in a Danish neighbourhood found that not all residents welcomed the police initiative.",
+   "ids": [
+    "IDEBP-R4807",
+    "IDEBP-R29271"
+   ]
+  },
+  {
+   "question": "Do performance measures match the work officers are being asked to do?",
+   "why": "A small Scottish study found that public confidence measures meant little to officers in practice, and a survey found many community policing agencies had not updated their officer appraisal systems.",
+   "ids": [
+    "IDEBP-R11329",
+    "IDEBP-R8903"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R10860",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Found benefits for citizen satisfaction, perceived disorder and police legitimacy, but little effect on crime or fear of crime.",
+   "setting": "Mostly United States"
+  },
+  {
+   "id": "IDEBP-R30709",
+   "design": "Systematic review or meta-analysis",
+   "finding": "This review of systematic reviews on community violence placed community policing among strategies showing null or negative effects.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4038",
+   "design": "Randomised trial",
+   "finding": "Six coordinated field experiments found mixed implementation, little improvement in relations between citizens and police, and no reduction in crime.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R0746",
+   "design": "Evidence summary",
+   "finding": "This brief on a 2022 meta-analysis reports links with reductions in burglary, robbery, many gun and drug offences, and fear of crime.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R13511",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Neighbourhood watch, alone or with property marking and security surveys, was associated with a reduction in crime.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R8151",
+   "design": "Randomised trial",
+   "finding": "Extra foot patrol by Police Community Support Officers led to an estimated 39% less reported crime and 20% fewer emergency calls than in control hot spots.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R11580",
+   "design": "Randomised trial",
+   "finding": "Brief non-enforcement home visits improved residents' views of police performance and legitimacy and their willingness to cooperate, but did not change compliance.",
+   "setting": "New Haven, United States"
+  },
+  {
+   "id": "IDEBP-R11052",
+   "design": "Randomised trial",
+   "finding": "Sharing survey results at beat meetings brought some modest gains, but effects were patchy and officer resistance limited implementation.",
+   "setting": "Chicago, United States"
+  },
+  {
+   "id": "IDEBP-R1364",
+   "design": "Randomised trial",
+   "finding": "Neighbourhood police newsletters, with or without local crime statistics, did not achieve their intended outcomes.",
+   "setting": "Newark, United States"
+  },
+  {
+   "id": "IDEBP-R8969",
+   "design": "Quasi-experiment",
+   "finding": "Improvements in victimisation, anti-social behaviour and public perceptions in six trial wards were consistent with the National Reassurance Policing Programme being the explanation.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4807",
+   "design": "Quasi-experiment",
+   "finding": "After one year, access to policing and police legitimacy had improved, but effects were larger for men and marginal or absent for younger women.",
+   "setting": "Mbujimayi, Democratic Republic of Congo"
+  },
+  {
+   "id": "IDEBP-R5107",
+   "design": "Quasi-experiment",
+   "finding": "Later implementation was associated with a significant gain in perceived safety, while changes in fear of crime were small and not statistically significant.",
+   "setting": "Gonzales, Trinidad and Tobago"
+  },
+  {
+   "id": "IDEBP-R9148",
+   "design": "Evaluation or pilot",
+   "finding": "The problem-solving officer programme made progress in implementation, but there was no statistical evidence that it reduced crime.",
+   "setting": "Oakland, United States"
+  },
+  {
+   "id": "IDEBP-R5080",
+   "design": "Observational study",
+   "finding": "Found no overall link between community consultation and police use of force, but more consultation was associated with less force in high violent crime communities.",
+   "setting": "Australia"
+  }
+ ],
+ "search": "community policing",
+ "references": [
+  {
+   "id": "IDEBP-R10860",
+   "title": "Community-oriented policing to reduce crime, disorder and fear and increase satisfaction and legitimacy among citizens: A systematic review",
+   "url": "https://doi.org/10.1007/s11292-014-9210-y",
+   "authors": "Charlotte Gill; David Weisburd; Cody W. Telep and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0746",
+   "title": "Does Community Policing Work? A Global Meta-Analysis on Crime Reduction",
+   "url": "https://www.theiacp.org/resources/evidence-to-action/does-community-policing-work-a-global-meta-analysis-on-crime-reduction",
+   "authors": "International Association of Chiefs of Police",
+   "year": 2025,
+   "source": "IACP Evidence to Action Directory"
+  },
+  {
+   "id": "IDEBP-R30709",
+   "title": "Reducing Community Violence: A Meta-Review of What Works",
+   "url": "https://doi.org/10.1177/18911803261510978",
+   "authors": "Wilson, D. B.; Abt, T.; Kimbrell, C. S. and others",
+   "year": 2026,
+   "source": "Campbell Crime and Justice"
+  },
+  {
+   "id": "IDEBP-R11580",
+   "title": "Community-Oriented Policing in New Haven (Conn.)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/community-oriented-policing-new-haven-conn",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2021,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R4038",
+   "title": "Community policing does not build citizen trust in police or reduce crime in the Global South",
+   "url": "https://doi.org/10.1126/science.abd3446",
+   "authors": "Graeme Blair; Jeremy M. Weinstein; Fotini Christia and others",
+   "year": 2021,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9348",
+   "title": "Can a community policing initiative reduce serious crime?: A local evaluation",
+   "url": "https://doi.org/10.1177/1098611107306276",
+   "authors": "Nadine M. Connell; Kristen Miggans; Jean Marie McGloin",
+   "year": 2008,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9148",
+   "title": "Community policing and crime: The process and impact of problem-solving in Oakland",
+   "url": "https://www.ojp.gov/ncjrs/virtual-library/abstracts/community-policing-and-crime-process-and-impact-problem-solving",
+   "authors": "Jeremy M. Wilson; Amy G. Cox",
+   "year": 2008,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1354",
+   "title": "Neighborhood – Blair et al. (2021)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-blair-et-al-2021/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R4993",
+   "title": "A field experiment on community policing and police legitimacy",
+   "url": "https://gpd.uq.edu.au/article/a-field-experiment-on-community-policing-and-police-legitimacy/",
+   "authors": "",
+   "year": 2026,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5107",
+   "title": "The effects of community policing on fear of crime and perceived safety: Findings from a pilot project in Trinidad and Tobago",
+   "url": "https://doi.org/10.1080/10439463.2017.1294177",
+   "authors": "Edward R. Maguire; Devon Johnson; Joseph B. Kuhns and others",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8742",
+   "title": "Evaluation of the impact of the National Reassurance Policing Programme: Home Office Research Study",
+   "url": "https://assets.publishing.service.gov.uk/media/5a7b4fd240f0b6425d5924e3/hors296.pdf",
+   "authors": "Rachel Tuffin; Julia Morris; Alexis Poole",
+   "year": 2006,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8151",
+   "title": "“Soft” policing at hot spots—do police community support officers work? A randomized controlled trial",
+   "url": "https://doi.org/10.1007/s11292-016-9260-4",
+   "authors": "Barak Ariel; Cristobal Weinborn; Lawrence W Sherman",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R13511",
+   "title": "Neighborhood Watch",
+   "url": "https://doi.org/10.4073/csr.2008.18",
+   "authors": "Trevor Bennett; Katy Holloway; David Farrington",
+   "year": 2008,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R11052",
+   "title": "Building group capacity for problem solving and police–community partnerships through survey feedback and training: A randomized control trial within Chicago’s community policing program",
+   "url": "https://doi.org/10.1007/s11292-012-9171-y",
+   "authors": "Lisa M. Graziano; Dennis P. Rosenbaum; Amie M. Schuck",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7239",
+   "title": "Contributions of evaluation research to the development of community policing in a Canadian city",
+   "url": "https://doi.org/10.3138/cjpe.015.006",
+   "authors": "Frank W. Schneider; Paul Pilon; Barry Horrobin and others",
+   "year": 2000,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R20549",
+   "title": "Maintaining public order and community policing in Beirut: the case of the Ras Beirut police station",
+   "url": "https://doi.org/10.25647/etudesduceri.222",
+   "authors": "Seurat Leila",
+   "year": 2016,
+   "source": "HAL open archive (France) — French-language police research"
+  },
+  {
+   "id": "IDEBP-R8903",
+   "title": "Officer evaluation in the community policing context",
+   "url": "https://doi.org/10.1108/13639510610648467",
+   "authors": "David Lilley; Sameer Hinduja",
+   "year": 2006,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5169",
+   "title": "Does community policing help to solve crime? A look at its relationships with crime clearance rates",
+   "url": "https://doi.org/10.1080/19361610.2019.1545194",
+   "authors": "Brian F. Kingshott; Robert T. Meesig",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R29271",
+   "title": "Dining with the Police: Resistance and Acceptance of Community Policing",
+   "url": "https://doi.org/10.18261/njsp.9.1.6",
+   "authors": "Mads Madsen; Tobias Kammersgaard",
+   "year": 2022,
+   "source": "Nordic Journal of Studies in Policing (Nordisk politiforskning)"
+  },
+  {
+   "id": "IDEBP-R11329",
+   "title": "Issue 6/2011 – Exploring the relationship between performance management and community policing",
+   "url": "https://sipr.ac.uk/wp-content/uploads/2024/01/EXPLORING-THE-RELATIONSHIP-BETWEEN-PERFORMANCE-MANAGEMENT-AND-COMMUNITY-POLICING.pdf",
+   "authors": "Diarmaid Harkin",
+   "year": 2011,
+   "source": "Scottish Institute for Policing Research"
+  },
+  {
+   "id": "IDEBP-R1364",
+   "title": "Neighborhood – Pate et al. (1985) (Newark)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-pate-et-al-1985-newark/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R4807",
+   "title": "Impacts of community policing on security: Evidence from Mbujimayi in the Democratic Republic of Congo",
+   "url": "https://doi.org/10.1080/15614263.2019.1699409",
+   "authors": "Dominique Wisler; Silva Monti-Ohannessian; Rafael Avila Coya",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8969",
+   "title": "Neighbourhood change: The impact of the national reassurance policing programme",
+   "url": "https://doi.org/10.1093/police/pam024",
+   "authors": "P. Quinton; R. Tuffin",
+   "year": 2007,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5080",
+   "title": "The effect of community-oriented policing on police use of force: Does community matter?",
+   "url": "https://doi.org/10.1108/pijpsm-10-2018-0148",
+   "authors": "Molly Miranda McCarthy; Louise E. Porter; Michael Townsley and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  }
+ ]
+}

@@ -53,10 +53,12 @@ test('partial keywords rank direct labels first and never match the middle of a 
 test('advanced years are validated before RPC and forwarded without changing query semantics',async()=>{
  const original=global.fetch;const calls=[];global.fetch=async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return Response.json({total:0,results:[]});};
  try{
- for(const query of ['yearFrom=abc','yearFrom=999','yearTo=2101','yearTo=2026x','yearFrom=2025&yearTo=2020'])assert.equal((await handleResearch(new Request('https://www.id-ebp.org/api/research?'+query))).status,400);
+ for(const query of ['yearFrom=abc','yearFrom=999','yearTo=2101','yearTo=2026x','yearFrom=2025&yearTo=2020','studyType=trial'])assert.equal((await handleResearch(new Request('https://www.id-ebp.org/api/research?'+query))).status,400);
  assert.equal(calls.length,0);
  await handleResearch(new Request('https://www.id-ebp.org/api/research?q=DA&yearFrom=2010&yearTo=2026'));
- assert.deepEqual(calls[0].body.search_plan.filters,{yearFrom:2010,yearTo:2026});assert.equal(calls[0].body.q,'DA');
+ assert.deepEqual(calls[0].body.search_plan.filters,{yearFrom:2010,yearTo:2026});
+ assert.deepEqual(researchSearchBody(new URLSearchParams('studyType=systematic-review')).body.search_plan.filters,{studyType:'systematic-review',yearFrom:null,yearTo:null});
+assert.equal(calls[0].body.q,'DA');
  await handleResearch(new Request('https://www.id-ebp.org/api/research/filters'));
  assert.match(calls[1].url,/\/rpc\/research_filters$/);assert.deepEqual(calls[1].body,{});
  }finally{global.fetch=original;}

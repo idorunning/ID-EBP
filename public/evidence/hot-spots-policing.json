@@ -1,0 +1,750 @@
+{
+ "slug": "hot-spots-policing",
+ "name": "Hot spots policing",
+ "checked": "2026-12-25",
+ "standfirst": "Hot spots policing means concentrating police activity on small places where crime clusters, such as a street segment, a station platform or a group of blocks. The activity can include visible patrol, enforcement or work on the causes of a local problem.",
+ "evidenceBase": "The records include systematic reviews, many randomised trials, quasi-experiments (comparisons without random assignment) and programme profiles. Most of the trials come from the United States, with others from England and a small amount of work from Australia, South Africa, Sweden and South Korea. Several records describe the same trial, so they are not all independent.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R13504"
+   ],
+   "text": "A 2019 review of 65 studies found that hot spots policing produced a small, statistically significant reduction in crime compared with routine policing, with benefits spreading to nearby areas."
+  },
+  {
+   "ids": [
+    "IDEBP-R4930",
+    "IDEBP-R1349",
+    "IDEBP-R8155"
+   ],
+   "text": "Results vary by place and method: trials in Louisville and Jacksonville found no significant crime reduction from directed patrol, and victim-reported crime rose around patrolled London bus stops."
+  },
+  {
+   "ids": [
+    "IDEBP-R11179",
+    "IDEBP-R7551"
+   ],
+   "text": "Resident surveys in St Louis County and Philadelphia found no lasting harm to views of the police, although directed patrol in St Louis County temporarily slowed growth in residents' trust."
+  },
+  {
+   "ids": [
+    "IDEBP-R13819"
+   ],
+   "text": "A 2014 review paper listed areas needing more research, including which strategies are most effective, how the approach affects police legitimacy, how it performs in smaller cities and rural areas, its long-term effects and its effect on overall crime."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "The largest review found a small average reduction in crime",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13504"
+     ],
+     "text": "A 2019 Campbell systematic review, which gathered and assessed 65 eligible studies containing 78 tests, found a small, statistically significant reduction in crime at hot spots."
+    },
+    {
+     "ids": [
+      "IDEBP-R13504"
+     ],
+     "text": "The comparison places received routine levels of traditional policing, and 27 of the studies assigned places to extra policing or routine policing at random."
+    },
+    {
+     "ids": [
+      "IDEBP-R0491"
+     ],
+     "text": "The Youth Endowment Fund toolkit cites an international review that estimated average falls of 14% in violent crime and 30% in drug offences."
+    },
+    {
+     "ids": [
+      "IDEBP-R11449"
+     ],
+     "text": "The Fund's technical report is built largely on an existing meta-analysis (a study that combines results statistically), so it should not be read as separate confirmation."
+    },
+    {
+     "ids": [
+      "IDEBP-R13429"
+     ],
+     "text": "In an early randomised trial in Minneapolis, hot spots with about twice the observed patrol presence had reductions in total crime calls ranging from 6% to 13%."
+    }
+   ]
+  },
+  {
+   "heading": "Several trials found no significant effect, and one found rises in victim-reported crime",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4930"
+     ],
+     "text": "A randomised trial in Louisville, Kentucky, covering city and suburban hot spots, found no significant effect on crime-related calls, serious crime or less serious crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R1349",
+      "IDEBP-R1096"
+     ],
+     "text": "Directed patrol, meaning officers sent to patrol set places, produced no statistically significant crime reduction in Jacksonville, Florida, and a fall in violence in a Thames Valley Police trial was also not statistically significant."
+    },
+    {
+     "ids": [
+      "IDEBP-R12016",
+      "IDEBP-R1339"
+     ],
+     "text": "Foot patrol results in Philadelphia differed: a 2009 experiment reported significant falls in violence compared with control areas, while a later trial found no statistically significant reduction in violent crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R8155"
+     ],
+     "text": "In a London bus stop trial, victim-reported crime rose by 25% within 50 metres (p = 0.10, above the usual 0.05 threshold for statistical significance), with a statistically significant 11% rise further out."
+    },
+    {
+     "ids": [
+      "IDEBP-R8155",
+      "IDEBP-R11701"
+     ],
+     "text": "The same trial reported falls in bus driver incident reports near the stops (p = 0.07 within 50 metres), although a CrimeSolutions profile describes driver-reported crime as unchanged. The authors suggested that offenders could predict where and when officers would be present."
+    },
+    {
+     "text": "A Las Vegas trial of saturation patrol found no overall reduction in crime, although effects varied by place.",
+     "ids": [
+      "IDEBP-R1278"
+     ]
+    },
+    {
+     "text": "Trials in Queensland, using a mobile police office, and in Philadelphia, patrolling places where a computer model predicted crime, found no statistically significant change in crime.",
+     "ids": [
+      "IDEBP-R1336",
+      "IDEBP-R1345"
+     ]
+    },
+    {
+     "text": "In Flint, Michigan, a study without random assignment found that total violence rose after extra patrols in some comparisons, while robberies fell in another.",
+     "ids": [
+      "IDEBP-R1297"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The 2019 review found that benefits tended to spread nearby",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13504"
+     ],
+     "text": "The 2019 Campbell review found that crime reductions spread to nearby areas, and that crime was not simply displaced, meaning moved to another place."
+    },
+    {
+     "ids": [
+      "IDEBP-R5487"
+     ],
+     "text": "A randomised trial on London Underground platforms that had never been patrolled found 21% fewer public calls for service on treated platforms than on controls, with no evidence of local displacement."
+    },
+    {
+     "ids": [
+      "IDEBP-R1486"
+     ],
+     "text": "A Bedfordshire trial found no evidence that serious crime moved into a 100-metre zone around each patrolled area."
+    },
+    {
+     "ids": [
+      "IDEBP-R13642"
+     ],
+     "text": "A randomised trial in Mesa, Arizona, did find signs of displacement for some offences, particularly drug offences."
+    }
+   ]
+  },
+  {
+   "heading": "Visits of about 15 minutes reduced crime in several trials",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1486"
+     ],
+     "text": "In Bedfordshire, areas had 44% lower serious violence scores on days with a 15-minute foot patrol than on days without one, using an index that measures crime harm."
+    },
+    {
+     "ids": [
+      "IDEBP-R1485"
+     ],
+     "text": "In 20 small hot spots in Southend-on-Sea, serious community violence harm scores were 88.5% lower on days with one 15 to 20 minute foot patrol than on days without the extra patrol."
+    },
+    {
+     "ids": [
+      "IDEBP-R13774"
+     ],
+     "text": "In Sacramento, California, officers rotated between hot spots for about 15 minutes each, and treated places had significant overall declines in crime incidents relative to controls."
+    },
+    {
+     "ids": [
+      "IDEBP-R1548"
+     ],
+     "text": "A single trial in seven hot spots found crime and anti-social behaviour counts were 19.51% lower on days with fewer, longer visits (planned for 15 minutes but averaging 9.6) than on days with more frequent, shorter visits (averaging 5.2 minutes)."
+    },
+    {
+     "ids": [
+      "IDEBP-R1348",
+      "IDEBP-R4930"
+     ],
+     "text": "The Louisville trial also planned visits of 12 to 15 minutes but found no significant effect, and patrols were less frequent than planned."
+    }
+   ]
+  },
+  {
+   "heading": "What officers do at hot spots may matter, but trials differ",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R1275"
+     ],
+     "text": "In St Louis, Missouri, directed patrol combined with officer-initiated enforcement was followed by a 20% drop in total firearm violence, with no significant change in firearm robbery."
+    },
+    {
+     "ids": [
+      "IDEBP-R1346"
+     ],
+     "text": "In the same trial, directed patrol without that enforcement had no significant effect on firearm assault or firearm robbery."
+    },
+    {
+     "ids": [
+      "IDEBP-R7551"
+     ],
+     "text": "In Philadelphia, a tactic focused on known offenders at violent crime hot spots produced statistically significant reductions in violent crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R12034"
+     ],
+     "text": "In Jacksonville, most crime measures did not fall, but non-domestic violence dropped where police used problem-oriented policing, which means studying a local problem and tailoring the response."
+    },
+    {
+     "ids": [
+      "IDEBP-R1282"
+     ],
+     "text": "In Riley County, Kansas, results did not differ significantly between officers who parked visibly and officers who also made public contacts and enforced order."
+    }
+   ]
+  },
+  {
+   "heading": "Surveys mostly found no lasting harm to residents' views of police",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R11179"
+     ],
+     "text": "In St Louis County, directed patrol slowed growth in residents' trust and sense of fair treatment straight after the trial, but views recovered within the 6 to 9 month follow-up."
+    },
+    {
+     "ids": [
+      "IDEBP-R7551"
+     ],
+     "text": "Surveys in Philadelphia found no statistically significant change in views of crime, safety or police for any of three hot spots tactics, so there was neither measurable harm nor benefit."
+    },
+    {
+     "ids": [
+      "IDEBP-R5013"
+     ],
+     "text": "A Las Vegas survey of 1,005 residents found no significant link between vehicle saturation patrol and views of police or safety."
+    },
+    {
+     "ids": [
+      "IDEBP-R1279"
+     ],
+     "text": "In Brooklyn Park, Minnesota, a programme to build collective action among residents at hot spots increased that action, but fear of crime also rose at treated sites."
+    },
+    {
+     "ids": [
+      "IDEBP-R0929"
+     ],
+     "text": "In a trial in several United States cities, officers given intensive training in fair and respectful treatment made fewer arrests, and residents reported less police harassment and violence."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R5487",
+    "IDEBP-R1486",
+    "IDEBP-R12016"
+   ],
+   "text": "Trials differ on whether the effect lasts: on the London Underground most of it occurred when officers were absent, in Bedfordshire there was no evidence of a lasting effect on no-patrol days, and in Philadelphia in 2009 the benefit faded once patrols ended."
+  },
+  {
+   "ids": [
+    "IDEBP-R13774",
+    "IDEBP-R11718"
+   ],
+   "text": "Records of the Sacramento experiment do not fully agree: the journal abstract reports significant falls in calls for service, while the CrimeSolutions profile reports no change in calls for service or violent crime."
+  },
+  {
+   "ids": [
+    "IDEBP-R0217",
+    "IDEBP-R13832"
+   ],
+   "text": "Evidence on city-wide crime is thin in these records: one study of three Texas cities found a significant fall in violent crime in the city running a two-year programme, and a computer simulation found area-wide effects on street robbery."
+  },
+  {
+   "ids": [
+    "IDEBP-R1349",
+    "IDEBP-R6767"
+   ],
+   "text": "Some trials were small: the Jacksonville authors said their sample may have hidden differences, and the Seattle youth crime pilot had only two matched pairs of sites."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here are mainly summaries and abstracts, contain few trials from outside the United States and England, and give no findings on whether effects differ between ethnic groups."
+  }
+ ],
+ "questions": [
+  {
+   "question": "How concentrated is crime or harm in our area, and how small are the places we would patrol?",
+   "why": "In Southend-on-Sea, the 20 trial hot spots covered 2.6% of the area but had 41% of its crime harm in the year before the trial.",
+   "ids": [
+    "IDEBP-R1485"
+   ]
+  },
+  {
+   "question": "Can we deliver the planned patrols for the full period, and how will we track them?",
+   "why": "Louisville patrols fell short of the plan and declined over time, and weekly feedback to commanders raised completed patrols at only one of two London railway stations tested.",
+   "ids": [
+    "IDEBP-R1348",
+    "IDEBP-R4930",
+    "IDEBP-R1536"
+   ]
+  },
+  {
+   "question": "What exactly will officers do during each visit?",
+   "why": "In St Louis, firearm violence fell where patrol was combined with officer-initiated enforcement, but patrol alone had no significant effect.",
+   "ids": [
+    "IDEBP-R1275",
+    "IDEBP-R1346"
+   ]
+  },
+  {
+   "question": "Could offenders easily predict when and where officers will be present?",
+   "why": "The authors of the London bus stop trial linked the rise in victim-reported crime to patrol patterns that offenders could anticipate.",
+   "ids": [
+    "IDEBP-R8155"
+   ]
+  },
+  {
+   "question": "How will we measure crime in nearby areas and residents' views, both during and after the patrols?",
+   "why": "The Mesa trial found signs of displacement for some offences, and the St Louis County trial found that directed patrol slowed growth in residents' trust in the short term.",
+   "ids": [
+    "IDEBP-R13642",
+    "IDEBP-R11179"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R13504",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Across 65 studies, hot spots policing produced a small, statistically significant crime reduction, with benefits spreading to nearby areas rather than crime being displaced.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R5487",
+   "design": "Randomised trial",
+   "finding": "Foot patrols on previously unpatrolled platforms reduced public calls for service by 21% relative to controls, mostly when officers were absent.",
+   "setting": "London"
+  },
+  {
+   "id": "IDEBP-R1486",
+   "design": "Randomised trial",
+   "finding": "Serious violence harm scores were 44% lower on days with a 15-minute foot patrol than on days without, with no evidence of displacement nearby.",
+   "setting": "Bedfordshire, United Kingdom"
+  },
+  {
+   "id": "IDEBP-R1485",
+   "design": "Randomised trial",
+   "finding": "Crime harm for all street-visible offences was 35.6% lower on days with one extra foot patrol than on days without it.",
+   "setting": "Southend-on-Sea, Essex"
+  },
+  {
+   "id": "IDEBP-R13429",
+   "design": "Randomised trial",
+   "finding": "Roughly doubling observed patrol presence was followed by reductions of 6% to 13% in total crime calls, and observed disorder was half as prevalent as in control hot spots.",
+   "setting": "Minneapolis"
+  },
+  {
+   "id": "IDEBP-R3994",
+   "design": "Randomised trial",
+   "finding": "Foot and stationary vehicle patrols significantly reduced overall calls for service by 25.7% and violent calls by 34%; the 21% fall in recorded crime was only marginally significant.",
+   "setting": "Las Vegas"
+  },
+  {
+   "id": "IDEBP-R8155",
+   "design": "Randomised trial",
+   "finding": "Bus driver incident reports fell near patrolled bus stops, but victim-reported crime increased, although only the rise in the furthest area measured was statistically significant at the usual 0.05 threshold. The authors linked the increase to predictable patrols.",
+   "setting": "London"
+  },
+  {
+   "id": "IDEBP-R4930",
+   "design": "Randomised trial",
+   "finding": "Directed patrol at city and suburban hot spots had no significant effect on crime-related calls, serious crime or less serious crime.",
+   "setting": "Louisville, Kentucky"
+  },
+  {
+   "id": "IDEBP-R1339",
+   "design": "Randomised trial",
+   "finding": "Foot patrol produced no statistically significant reduction in violent crime; the authors suggested too little patrol as one possible reason.",
+   "setting": "Philadelphia"
+  },
+  {
+   "id": "IDEBP-R11039",
+   "design": "Randomised trial",
+   "finding": "Patrol combined with officer-initiated enforcement was followed by fewer gun assaults but no significant change in gun robberies, while patrol alone had no significant effect; arrests and vehicle checks appeared to drive the gains.",
+   "setting": "St Louis"
+  },
+  {
+   "id": "IDEBP-R1096",
+   "design": "Randomised trial",
+   "finding": "A mobile tasking app greatly increased patrol time in violent crime hot spots, but the fall in violence was not statistically significant.",
+   "setting": "Thames Valley Police"
+  },
+  {
+   "id": "IDEBP-R11179",
+   "design": "Randomised trial",
+   "finding": "Directed patrol temporarily slowed growth in residents' trust, but views recovered, and residents in both the directed patrol and problem-solving groups later became more willing to cooperate with police.",
+   "setting": "St Louis County, Missouri"
+  },
+  {
+   "id": "IDEBP-R0929",
+   "design": "Randomised trial",
+   "finding": "Officers given procedural justice training acted more respectfully and made fewer arrests, while hot spots saw less crime and residents reported less police harassment and violence.",
+   "setting": "Several cities in the United States"
+  },
+  {
+   "id": "IDEBP-R0708",
+   "design": "Evaluation or pilot",
+   "finding": "The report says targeted patrols in eight hot spots prevented 100 contact crimes over four months without additional resources.",
+   "setting": "Cape Town"
+  }
+ ],
+ "search": "hot spots policing",
+ "references": [
+  {
+   "id": "IDEBP-R13504",
+   "title": "Hot spots policing of small geographic areas effects on crime",
+   "url": "https://doi.org/10.1002/cl2.1046",
+   "authors": "Anthony A. Braga; Brandon Turchan; Andrew V. Papachristos and others",
+   "year": 2019,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R4930",
+   "title": "Hot spots across the metropolis: Evaluating hot spots directed patrol at city and suburban locations",
+   "url": "https://doi.org/10.1080/07418825.2019.1616804",
+   "authors": "Brian P. Schaefer; Thomas Hughes; W. Cameron Stelzig",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1349",
+   "title": "Micro Places – Taylor et al. (2011) (Directed patrol)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-taylor-et-al-2011-2/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R8155",
+   "title": "Predictable policing: Measuring the crime control benefits of hotspots policing at bus stops",
+   "url": "https://doi.org/10.1007/s10940-016-9312-y",
+   "authors": "Barak Ariel; Henry Partridge",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11179",
+   "title": "Assessing community consequences of implementing hot spot policing in residedential areas: Findings from a randomized field trial",
+   "url": "https://doi.org/10.1007/s11292-017-9283-5",
+   "authors": "Tammy Rinehart Kochel; David Weisburd",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7551",
+   "title": "Citizens’ reactions to hot spots policing: Impacts on perceptions of crime, disorder, safety and police",
+   "url": "https://doi.org/10.1007/s11292-015-9230-2",
+   "authors": "Jerry H. Ratcliffe; Elizabeth R. Groff; Evan T. Sorg and others",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R13819",
+   "title": "Hot spots policing: What we know and what we need to know",
+   "url": "https://doi.org/10.1177/1043986214525083",
+   "authors": "David Weisburd; Cody W. Telep",
+   "year": 2014,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R0491",
+   "title": "Hot spots policing",
+   "url": "https://youthendowmentfund.org.uk/toolkit/hot-spots-policing/",
+   "authors": "Youth Endowment Fund",
+   "year": 2022,
+   "source": "Youth Endowment Fund Toolkit"
+  },
+  {
+   "id": "IDEBP-R11449",
+   "title": "Hot Spot Policing",
+   "url": "https://youthendowmentfund.org.uk/wp-content/uploads/2022/07/YEF-Hot-Spots-Policing-Technical-Report_Final_July-2022.pdf",
+   "authors": "Hannah Gaffney; Darrick Jolliffe; Howard White",
+   "year": 2022,
+   "source": "Youth Endowment Fund Toolkit"
+  },
+  {
+   "id": "IDEBP-R13429",
+   "title": "General Deterrent Effects of Police Patrol in Crime “Hot Spots”: A Randomized, Controlled Trial",
+   "url": "https://doi.org/10.1080/07418829500096221",
+   "authors": "Lawrence W. Sherman; David Weisburd",
+   "year": 1995,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R1096",
+   "title": "Testing application-based tasking and hotspots policing in a geographically large, non-metropolitan police service: a two-in-one randomised trial",
+   "url": "https://doi.org/10.1007/s41887-024-00096-7",
+   "authors": "Tori P. A. Olphin; Owen Miller; Nick Portnell and others",
+   "year": 2025,
+   "source": "Cambridge Journal of Evidence-Based Policing archive"
+  },
+  {
+   "id": "IDEBP-R12016",
+   "title": "Police Foot Patrol, Philadelphia 2009",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/police-foot-patrol-philadelphia-2009",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2012,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R1339",
+   "title": "Micro Places – Groff et al. (2015) (Foot patrol)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-groff-et-al-2015-foot-patrol/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R11701",
+   "title": "Hotspots Policing at Bus Stops (London)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/hotspots-policing-bus-stops-london",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2018,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R1278",
+   "title": "Micro Places – Stephenson (2017)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-stephenson-2017/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1336",
+   "title": "Micro Places – Bennett et al. (2017)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-bennett-et-al-2017/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1345",
+   "title": "Micro Places – Ratcliffe et al. (2021)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-ratcliffe-et-al-2021/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1297",
+   "title": "Neighborhood – Rydberg et al. (2018)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-rydberg-et-al-2018/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R5487",
+   "title": "Testing hot-spots police patrols against no-treatment controls: Temporal and spatial deterrence effects in the London Underground experiment",
+   "url": "https://doi.org/10.1111/1745-9125.12231",
+   "authors": "Barak Ariel; Lawrence W. Sherman; Mark Newton",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1486",
+   "title": "Fifteen Minutes per Day Keeps the Violence Away: a Crossover Randomised Controlled Trial on the Impact of Foot Patrols on Serious Violence in Large Hot Spot Areas",
+   "url": "https://doi.org/10.1007/s41887-021-00066-3",
+   "authors": "Matthew Bland; Michelle Leggetter; David Cestaro and others",
+   "year": 2021,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R13642",
+   "title": "A Randomized Test of Initial and Residual Deterrence from Directed Patrol and Use of License Plate Readers at Crime Hot Spots",
+   "url": "https://doi.org/10.1007/s11292-012-9170-z",
+   "authors": "Christopher S. Koper; Bruce G. Taylor; Daniel J. Woods",
+   "year": 2013,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R1485",
+   "title": "Effects of One-a-Day Foot Patrols on Hot Spots of Serious Violence and Crime Harm: a Randomised Crossover Trial",
+   "url": "https://doi.org/10.1007/s41887-021-00067-2",
+   "authors": "Lewis Basford; Chris Sims; Iain Agar and others",
+   "year": 2021,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R13774",
+   "title": "How much time should the police spend at crime hot spots?: Answers from a police agency directed randomized field trial in Sacramento, California",
+   "url": "https://doi.org/10.1080/07418825.2012.710645",
+   "authors": "Cody W. Telep; Renée J. Mitchell; David Weisburd",
+   "year": 2014,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R1548",
+   "title": "Frequency Vs. Length of Hot Spots Patrols: a Randomised Controlled Trial",
+   "url": "https://doi.org/10.1007/s41887-017-0003-1",
+   "authors": "Simon Williams; Timothy Coupe",
+   "year": 2017,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R1348",
+   "title": "Micro Places – Schaefer et al. (2019)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-schaefer-et-al-2019/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2023,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1275",
+   "title": "Micro Places – Rosenfeld et al. (2014) (Directed patrol + enforcement)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-rosenfeld-et-al-2014-directed-patrol-plus-enforcement/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R1346",
+   "title": "Micro Places – Rosenfeld et al. (2014) (Directed patrol only)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-rosenfeld-et-al-2014-directed-patrol-only/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R12034",
+   "title": "Hot Spots Policing (Jacksonville, FL)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/hot-spots-policing-jacksonville-fl",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2012,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R1282",
+   "title": "Micro Places – Hegarty et al. (2014)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-hegerty-et-al/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2019,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R5013",
+   "title": "Assessing the potential for a backfire effect on citizen perceptions: A test of hot spot policing in Las Vegas",
+   "url": "https://doi.org/10.34917/13568647",
+   "authors": "Steven Andrew Pace",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1279",
+   "title": "Micro Places – Weisburd et al. (2021)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/micro-places/micro-places-weisburd-et-al-2021/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R0929",
+   "title": "Reforming the police through procedural justice training: A multicity randomized trial at crime hot spots",
+   "url": "https://doi.org/10.1073/pnas.2118780119",
+   "authors": "David Weisburd; Cody W. Telep; Heather Vovak and others",
+   "year": 2022,
+   "source": "Cody W. Telep — publications"
+  },
+  {
+   "id": "IDEBP-R11718",
+   "title": "Crime Hot Spots Intervention (Sacramento, Calif.)",
+   "url": "https://crimesolutions.ojp.gov/ratedprograms/crime-hot-spots-intervention-sacramento-calif",
+   "authors": "Office of Justice Programs, National Institute of Justice",
+   "year": 2017,
+   "source": "CrimeSolutions"
+  },
+  {
+   "id": "IDEBP-R0217",
+   "title": "More than meets the eye: examining the impact of hot spots policing on the reduction of city-wide crime",
+   "url": "https://doi.org/10.21428/cb6ab371.39febe40",
+   "authors": "Brandon Tregle; Michael R. Smith; Chantal Fahmy and others",
+   "year": 2025,
+   "source": "Crime Science journal"
+  },
+  {
+   "id": "IDEBP-R13832",
+   "title": "Can Hot Spots Policing Reduce Crime in Urban Areas? An Agent-Based Simulation",
+   "url": "https://doi.org/10.1111/1745-9125.12131",
+   "authors": "David Weisburd; Anthony A. Braga; Elizabeth R. Groff and others",
+   "year": 2017,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R6767",
+   "title": "Collaborative problem-solving at youth crime hot spots: A pilot study",
+   "url": "https://doi.org/10.1108/pijpsm-12-2017-0152",
+   "authors": "Charlotte Gill; David Weisburd; Zoe Vitter and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1536",
+   "title": "Does Tracking and Feedback Boost Patrol Time in Hot Spots? Two Tests",
+   "url": "https://doi.org/10.1007/s41887-017-0018-7",
+   "authors": "Charlotte de Brito; Barak Ariel",
+   "year": 2017,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R3994",
+   "title": "Hot spots policing in Las Vegas: Results from a blocked randomized controlled trial in chronic violent crime locations",
+   "url": "https://doi.org/10.1007/s11292-021-09485-8",
+   "authors": "Nicholas Corsaro; Robin S. Engel; Tamara D. Herold and others",
+   "year": 2021,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R11039",
+   "title": "The effects of directed patrol and self-initiated enforcement on firearm violence: A randomized controlled study of hot spot policing",
+   "url": "https://doi.org/10.1111/1745-9125.12043",
+   "authors": "Richard Rosenfeld; Michael J. Deckard; Emily Blackburn",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R0708",
+   "title": "What works for hotspot patrols in Cape Town: Promoting high-performance policing",
+   "url": "https://issafrica.s3.amazonaws.com/uploads/pages/1739820354135-dkng-report.pdf",
+   "authors": "Anine Kriegler; Asive Xali; Vanya Gastrow",
+   "year": 2025,
+   "source": "Institute for Security Studies Crime Hub"
+  }
+ ]
+}

@@ -1,0 +1,556 @@
+{
+ "slug": "police-wellbeing",
+ "name": "Police officer and staff wellbeing",
+ "checked": "2026-12-25",
+ "standfirst": "Police officer and staff wellbeing covers the mental and physical health of people who work in policing. It includes stress, burnout (lasting exhaustion and detachment from work), trauma, sleep and suicide risk, and the support that employers provide.",
+ "evidenceBase": "The records cited here include systematic reviews and meta-analyses, a small number of trials and pilots, two trial plans, and several surveys. The single-country studies come mainly from the United Kingdom, Norway and North America, with one meta-analysis from South Korea and one trial plan from Brazil. Most records concern police officers, and some reviews and trials also cover other emergency workers or other occupations.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R4979"
+   ],
+   "text": "A systematic review across four continents found that organisational pressures, such as lack of support and long hours, were associated with poorer mental health among officers."
+  },
+  {
+   "ids": [
+    "IDEBP-R4577",
+    "IDEBP-R5963"
+   ],
+   "text": "Resilience training did not outperform online education in a randomised trial of emergency workers in England, and a small pilot in Milwaukee found no significant difference in self-reported stress."
+  },
+  {
+   "ids": [
+    "IDEBP-R6220",
+    "IDEBP-R10404"
+   ],
+   "text": "Reviews report promising results from psychological therapies for post-traumatic stress disorder (PTSD), but one judged the trial evidence for first responders too thin for firm recommendations."
+  },
+  {
+   "ids": [
+    "IDEBP-R4979",
+    "IDEBP-R5134"
+   ],
+   "text": "The main uncertainty is what improves wellbeing, because much of the evidence shows links rather than causes and larger controlled studies are still needed."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Organisational pressures are linked to poorer mental wellbeing among officers",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4979"
+     ],
+     "text": "A systematic review of 15 studies, covering 15,150 officers across four continents, found significant associations between organisational stressors and outcomes including psychological distress and emotional exhaustion."
+    },
+    {
+     "ids": [
+      "IDEBP-R4979"
+     ],
+     "text": "The stressors most consistently linked to poor mental health included lack of support, job pressure, administrative pressure and long working hours."
+    },
+    {
+     "ids": [
+      "IDEBP-R25150"
+     ],
+     "text": "A meta-analysis, which pools results from earlier studies, found that among Korean police officers job demands had a larger effect size for burnout (.277) than job resources (.099)."
+    },
+    {
+     "ids": [
+      "IDEBP-R10541"
+     ],
+     "text": "A separate meta-analysis of over a hundred studies found that most groups of predictors each explained only a small share of the stress officers reported."
+    },
+    {
+     "ids": [
+      "IDEBP-R17108"
+     ],
+     "text": "In a survey of officers who had resigned from one English force, respondents valued the job but described poor support, lack of voice and a sense of injustice."
+    }
+   ]
+  },
+  {
+   "heading": "Resilience training has mixed results, and did no better than online education in one English trial",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4577"
+     ],
+     "text": "A randomised trial in England, where chance decided who got which programme, compared a six-week group resilience course with online education about stress for 430 police, ambulance, fire and search and rescue personnel."
+    },
+    {
+     "ids": [
+      "IDEBP-R4577"
+     ],
+     "text": "It found no significant difference between the two on any outcome, including wellbeing, resilience and days off sick, either straight after the course or at three months."
+    },
+    {
+     "ids": [
+      "IDEBP-R5963"
+     ],
+     "text": "A pilot with 34 recruits in Milwaukee found no significant difference between trained and untrained groups in self-reported stress or resilience, although a heart rate measure improved in the trained group."
+    },
+    {
+     "ids": [
+      "IDEBP-R5236"
+     ],
+     "text": "By contrast, a survey in one force in the north of the UK, comparing trained staff with untrained staff, supported the use of resilience training to improve wellbeing."
+    },
+    {
+     "ids": [
+      "IDEBP-R6674"
+     ],
+     "text": "A systematic review found that links between resilience measures and officers' health were very weak to moderate, and that no study had looked at professional functioning."
+    },
+    {
+     "text": "A 2019 systematic review of 43 records found that officers benefited from programmes aimed at work-related stress if these were continuous, but called for larger controlled studies.",
+     "ids": [
+      "IDEBP-R5134"
+     ]
+    },
+    {
+     "text": "In a randomised trial of 24 officers in the southwestern United States, organisational stress fell after stress inoculation training, which teaches people to prepare for stressful events.",
+     "ids": [
+      "IDEBP-R7865"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Talking therapies for work-related PTSD look promising, but evidence is thin",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R6220"
+     ],
+     "text": "A systematic review of 11 articles on work-related post-traumatic stress disorder (PTSD), covering police and other workers, reported results suggesting that psychological therapies help people recover from symptoms and return to work."
+    },
+    {
+     "ids": [
+      "IDEBP-R6220"
+     ],
+     "text": "The therapies included trauma-focused cognitive behavioural therapy and eye movement desensitisation and reprocessing (EMDR), and the authors noted weaknesses in the study methods."
+    },
+    {
+     "ids": [
+      "IDEBP-R6220"
+     ],
+     "text": "In the studies that reported work status, return-to-work rates generally lay between 58% and 80% across follow-up points."
+    },
+    {
+     "ids": [
+      "IDEBP-R10404"
+     ],
+     "text": "A review of PTSD treatment for first responders found only two randomised trials, both with large effects, and judged the evidence too thin for firm treatment recommendations."
+    }
+   ]
+  },
+  {
+   "heading": "Long shifts, irregular schedules and short sleep were associated with burnout in a North American survey",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4995"
+     ],
+     "text": "A survey of 3,140 North American officers found that irregular schedules, shifts of 11 hours or more, mandatory overtime and short sleep were associated with a higher risk of burnout."
+    },
+    {
+     "ids": [
+      "IDEBP-R4995"
+     ],
+     "text": "Officers who worked long shifts more often had higher odds of emotional exhaustion than those who did not work long shifts (adjusted odds ratio 1.91, where 1 would mean no difference)."
+    },
+    {
+     "ids": [
+      "IDEBP-R4995"
+     ],
+     "text": "Officers sleeping less than six hours also had higher odds of emotional exhaustion than those sleeping longer (odds ratio 1.60)."
+    },
+    {
+     "ids": [
+      "IDEBP-R4995"
+     ],
+     "text": "This was a single survey at one point in time, so it does not show that changing shifts would reduce burnout."
+    }
+   ]
+  },
+  {
+   "heading": "Evidence on whether police suicide rates are higher is conflicting",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4833"
+     ],
+     "text": "A systematic review of 44 articles published from 1997 to 2016 found that some studies reported lower suicide rates in law enforcement than in comparison groups, some higher, and some no difference."
+    },
+    {
+     "ids": [
+      "IDEBP-R4833"
+     ],
+     "text": "Common weaknesses were poor comparison groups and samples too small to give clear answers, particularly for minority and female officers."
+    },
+    {
+     "ids": [
+      "IDEBP-R4833"
+     ],
+     "text": "Stressors related to police suicide in that review included lack of organisational support, traumatic events, shift work and stigma about asking for help."
+    },
+    {
+     "ids": [
+      "IDEBP-R6557"
+     ],
+     "text": "A review of workplace suicide prevention, including schemes for police and other at-risk occupations, found that very few had been evaluated, although those that had were reported to show beneficial effects."
+    }
+   ]
+  },
+  {
+   "heading": "Police staff in Norway also report trauma and PTSD symptoms",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R21398"
+     ],
+     "text": "In a Norwegian survey of 560 police employees, 72.0% of sworn officers and 21.5% of civilian staff reported trauma exposure through work."
+    },
+    {
+     "ids": [
+      "IDEBP-R21398"
+     ],
+     "text": "Probable PTSD was 5.6% among civilian staff and 2.6% among sworn officers, a difference that was not statistically significant before adjustment."
+    },
+    {
+     "ids": [
+      "IDEBP-R21398"
+     ],
+     "text": "After the analysis took account of trauma exposure, sworn officers had significantly lower odds of probable PTSD than civilian staff."
+    },
+    {
+     "ids": [
+      "IDEBP-R9787"
+     ],
+     "text": "On a broader measure, a study of 822 responses from officers and staff in a police force found that officers had poorer overall wellbeing than their colleagues."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R4979"
+   ],
+   "text": "All 15 studies in the review of organisational stressors were cross-sectional, meaning they surveyed people at one point in time, so they cannot show that the stressors caused poor mental health."
+  },
+  {
+   "ids": [
+    "IDEBP-R7865",
+    "IDEBP-R5963"
+   ],
+   "text": "Some of the training trials were very small, with 24 officers in the southwestern United States and 34 recruits in Milwaukee, so their results are uncertain."
+  },
+  {
+   "ids": [
+    "IDEBP-R3969",
+    "IDEBP-R5929"
+   ],
+   "text": "The records for a trial of web-based training using heart rate feedback in Canada and a trial of mindfulness training in Brazil are plans only and give no results."
+  },
+  {
+   "ids": [
+    "IDEBP-R21674"
+   ],
+   "text": "One stress measure has been questioned: in a Norwegian survey of 560 officers and staff, answers to the Police Stress Questionnaire did not match the way its questions are meant to group together, and the authors suggested treating its scales differently."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here do not include a trial that changed workload, shift patterns or supervision and then measured wellbeing, and few of them cover police staff separately from officers."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Which organisational pressures do our own officers and staff report most often?",
+   "why": "A systematic review linked lack of support, job pressure, administrative pressure and long hours to poorer mental health among officers.",
+   "ids": [
+    "IDEBP-R4979"
+   ]
+  },
+  {
+   "question": "What outcome should a training programme change, and what will we compare it with?",
+   "why": "The trial in England found no significant difference between a group resilience course and online education on any outcome.",
+   "ids": [
+    "IDEBP-R4577"
+   ]
+  },
+  {
+   "question": "Do our wellbeing checks and support cover police staff as well as officers?",
+   "why": "In Norway, civilian staff reported less trauma exposure than sworn officers but still had cases of probable PTSD.",
+   "ids": [
+    "IDEBP-R21398"
+   ]
+  },
+  {
+   "question": "What do our records show about long shifts, overtime and irregular schedules?",
+   "why": "Irregular schedules, long shifts, mandatory overtime and short sleep were associated with burnout in a survey of North American officers.",
+   "ids": [
+    "IDEBP-R4995"
+   ]
+  },
+  {
+   "question": "What stops people here from asking for help, and how would we know?",
+   "why": "A systematic review identified stigma about asking for help as one of the stressors related to police suicide.",
+   "ids": [
+    "IDEBP-R4833"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R4979",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Organisational stressors, including lack of support, job pressure and long hours, were significantly associated with occupational stress, psychological distress and emotional exhaustion among officers.",
+   "setting": "Several countries"
+  },
+  {
+   "id": "IDEBP-R5134",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Officers were reported to benefit from interventions for work-related stress if these were continuous, but the authors called for larger controlled studies.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4577",
+   "design": "Randomised trial",
+   "finding": "A six-week group resilience course showed no significant difference from online education about stress on any outcome among 430 emergency service personnel.",
+   "setting": "England"
+  },
+  {
+   "id": "IDEBP-R6220",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Psychological therapies appeared to help people with work-related PTSD recover from symptoms and return to work, though the studies had methodological limitations.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R10404",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Only two randomised trials of PTSD treatment for first responders were found, both with large effects, which was too little evidence for firm recommendations.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R6674",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Links between resilience measures and officers' health were very weak to moderate, and the authors found no empirical support for the concept's growing popularity.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4833",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Studies conflicted on whether law enforcement suicide rates were higher, lower or no different from comparison populations.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R25150",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Job demands had a larger effect size for burnout among Korean police officers than job resources.",
+   "setting": "South Korea"
+  },
+  {
+   "id": "IDEBP-R7865",
+   "design": "Randomised trial",
+   "finding": "In a trial of 24 officers, organisational stress fell after stress inoculation training, but the analysis could not show which group accounted for a fall in life stress.",
+   "setting": "Southwestern United States"
+  },
+  {
+   "id": "IDEBP-R5963",
+   "design": "Evaluation or pilot",
+   "finding": "Resilience training for recruits produced no significant group differences in self-reported stress or resilience, although a heart rate measure improved in the trained group.",
+   "setting": "Milwaukee, United States"
+  },
+  {
+   "id": "IDEBP-R4620",
+   "design": "Evaluation or pilot",
+   "finding": "After one-to-one cognitive behavioural coaching, 50 senior police personnel reported fewer irrational beliefs and higher motivation, with no meaningful change in the stress hormone cortisol.",
+   "setting": "United Kingdom"
+  },
+  {
+   "id": "IDEBP-R4995",
+   "design": "Observational study",
+   "finding": "Irregular schedules, long shifts, mandatory overtime, short sleep and sleepiness were each associated with a higher risk of burnout among 3,140 officers.",
+   "setting": "North America"
+  },
+  {
+   "id": "IDEBP-R21398",
+   "design": "Observational study",
+   "finding": "Sworn officers reported more trauma than civilian staff, but had lower odds of probable PTSD once trauma exposure was taken into account.",
+   "setting": "Norway"
+  }
+ ],
+ "search": "police wellbeing stress",
+ "references": [
+  {
+   "id": "IDEBP-R4979",
+   "title": "The relationship between organisational stressors and mental wellbeing within police officers: A systematic review",
+   "url": "https://doi.org/10.1186/s12889-019-7609-0",
+   "authors": "Amrit Purba; Evangelia Demou",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4577",
+   "title": "Evaluating the effectiveness of a group-based resilience intervention versus psychoeducation for emergency responders in England: A randomised controlled trial",
+   "url": "https://doi.org/10.1371/journal.pone.0241704",
+   "authors": "Jennifer Wild; Shama El-Salahi; Michelle Degli Esposti and others",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5963",
+   "title": "Testing a resilience training program in police recruits: A pilot study",
+   "url": "https://doi.org/10.1177/1099800417699879",
+   "authors": "Sandra L. Ramey; Yelena Perkhounkova; Maria Hein and others",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6220",
+   "title": "The evidence base for interventions targeting individuals with work-related PTSD: A systematic review and recommendations",
+   "url": "https://doi.org/10.1177/0145445517725048",
+   "authors": "Iris Torchalla; Verena Strehlau",
+   "year": 2017,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R10404",
+   "title": "Treating posttraumatic stress disorder in first responders: A systematic review",
+   "url": "https://doi.org/10.1016/j.cpr.2012.04.001",
+   "authors": "Peter T. Haugen; Mark Evces; Daniel S. Weiss",
+   "year": 2012,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5134",
+   "title": "A systematic review of the current evidence regarding interventions for anxiety, PTSD, sleepiness and fatigue in the law enforcement workplace",
+   "url": "https://doi.org/10.2486/indhealth.2018-0088",
+   "authors": "Ty LEES; Jaymen L ELLIOTT; Simon GUNNING and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R25150",
+   "title": "A Meta-analysis on the Burnout Factors among Korean Police Officers: Focus on the Job Characteristics",
+   "url": "https://doi.org/10.24055/kaps.19.3.8",
+   "authors": "Bo Sung Jung; Eung Ryul Choi",
+   "year": 2017,
+   "source": "The Korean Association of Police Science Review (한국경찰학회보)"
+  },
+  {
+   "id": "IDEBP-R10541",
+   "title": "Police officer perceptions of occupational stress: The state of the art",
+   "url": "https://doi.org/10.1108/pijpsm-03-2013-0021",
+   "authors": "Jennifer H. Webster",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R17108",
+   "title": "Voluntary resignations from the police service: the impact of organisational and occupational stressors on organisational commitment",
+   "url": "https://researchportal.port.ac.uk/en/publications/voluntary-resignations-from-the-police-service-the-impact-of-orga/",
+   "authors": "Sarah Charman; Stephanie Bennett",
+   "year": 2021,
+   "source": "University of Portsmouth Policing Research Group"
+  },
+  {
+   "id": "IDEBP-R5236",
+   "title": "Leading the asset: Resilience training efficacy in UK policing",
+   "url": "https://doi.org/10.1177/0032258x18763101",
+   "authors": "Ian Hesketh; Cary Cooper; Jonathan Ivy",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6674",
+   "title": "Resilience among police officers: A critical systematic review of used concepts, measures, and predictive values of resilience",
+   "url": "https://doi.org/10.1007/s11896-018-9298-5",
+   "authors": "Kim M. E. Janssens; Peter G. van der Velden; Ruben Taris and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R7865",
+   "title": "Mental toughness training for police officers: the impact of a stress inoculation program on police stress",
+   "url": "https://doi.org/10.12794/metadc500044",
+   "authors": "Rosmith ES",
+   "year": 2013,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4995",
+   "title": "Associations between shift work characteristics, shift work schedules, sleep and burnout in North American police officers: A cross-sectional study",
+   "url": "https://doi.org/10.1136/bmjopen-2019-030302",
+   "authors": "Scott A Peterson; Alexander P Wolkow; Steven W Lockley and others",
+   "year": 2019,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4833",
+   "title": "Law enforcement suicide: A review",
+   "url": "https://doi.org/10.1108/PIJPSM-05-2017-0061",
+   "authors": "John M. Violanti; Sherry L. Owens; Erin McCanlies and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6557",
+   "title": "Workplace suicide prevention: A systematic review of published and unpublished activities",
+   "url": "https://doi.org/10.1093/heapro/dau085",
+   "authors": "Allison Milner; Kathryn Page; Sally Spencer-Thomas and others",
+   "year": 2014,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R21398",
+   "title": "Occupational trauma and probable PTSD among sworn and civilian police employees",
+   "url": "https://doi.org/10.1080/20008066.2026.2726597",
+   "authors": "Bjørn Lau; Brita Bjørkelo; Knut Inge Fostervold",
+   "year": 2026,
+   "source": "Norwegian Police University College"
+  },
+  {
+   "id": "IDEBP-R9787",
+   "title": "A new approach to evaluating the well-being of police",
+   "url": "https://doi.org/10.1093/occmed/kqq130",
+   "authors": "B. Juniper; N. White; P. Bellamy",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R3969",
+   "title": "A biological approach to building resilience and wellness capacity among police exposed to posttraumatic stress injuries: Protocol for a randomized controlled trial",
+   "url": "https://doi.org/10.2196/33492",
+   "authors": "Judith Pizarro Andersen; Paula Maria Di Nota; Nazanin Alavi and others",
+   "year": 2023,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R5929",
+   "title": "Study protocol of a multicenter randomized controlled trial of mindfulness training to reduce burnout and promote quality of life in police officers: The POLICE study",
+   "url": "https://doi.org/10.1186/s12888-018-1726-7",
+   "authors": "Marcelo Trombka; Marcelo Demarzo; Daniel Campos Bacas and others",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R21674",
+   "title": "Enhancing self-reported assessment of working conditions in policing: Revisiting the psychometric properties and applications of the police stress questionnaire",
+   "url": "https://doi.org/10.1177/00332941231207957",
+   "authors": "Lillis Marie-Louise Elisabeth Rabbing; Bjørn Lau; Knut Inge Fostervold and others",
+   "year": 2023,
+   "source": "Norwegian Police University College"
+  },
+  {
+   "id": "IDEBP-R4620",
+   "title": "The effects of a cognitive-behavioral stress intervention on the motivation and psychological well-being of senior U.K. police personnel",
+   "url": "https://doi.org/10.1037/str0000218",
+   "authors": "Jennifer K. Jones; Martin J. Turner; Jamie B. Barker",
+   "year": 2021,
+   "source": "Global Policing Database"
+  }
+ ]
+}

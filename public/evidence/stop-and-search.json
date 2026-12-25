@@ -1,0 +1,506 @@
+{
+ "slug": "stop-and-search",
+ "name": "Stop and search",
+ "checked": "2026-12-25",
+ "standfirst": "Stop and search is when police officers stop a person and may search them for items such as weapons, drugs or stolen goods. A similar practice in the United States is called stop and frisk.",
+ "evidenceBase": "The records cited include a systematic review, a randomised trial of officer training, quasi-experiments that compare areas or periods without random allocation, and studies of police records, surveys and interviews. Most come from England and the United States, with New York City and London studied most often. One survey also covers Scotland.",
+ "inShort": [
+  {
+   "ids": [
+    "IDEBP-R13515"
+   ],
+   "text": "A 2023 systematic review found that police-initiated pedestrian stops were followed by a modest reduction in area crime, compared with places that had no stops or fewer stops."
+  },
+  {
+   "ids": [
+    "IDEBP-R13515"
+   ],
+   "text": "The same review found more mental and physical health problems, more negative views of the police and more self-reported offending among people who were stopped."
+  },
+  {
+   "ids": [
+    "IDEBP-R4738",
+    "IDEBP-R1288"
+   ],
+   "text": "Large increases in searches in London and Newcastle did not produce clear reductions in violent or weapon crime."
+  },
+  {
+   "ids": [
+    "IDEBP-R13778",
+    "IDEBP-R8031",
+    "IDEBP-R6890"
+   ],
+   "text": "The main uncertainty is how much crime stops prevent, because studies in New York City and London range from a modest effect to little or none."
+  }
+ ],
+ "findings": [
+  {
+   "heading": "Pedestrian stops were linked to modest crime reductions and to personal harms",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13515"
+     ],
+     "text": "A 2023 systematic review and meta-analysis, which pools results from many evaluations, found a modest reduction in area crime where police made pedestrian stops."
+    },
+    {
+     "ids": [
+      "IDEBP-R13515"
+     ],
+     "text": "The comparison was with people or places that had no stops or fewer stops."
+    },
+    {
+     "ids": [
+      "IDEBP-R13515"
+     ],
+     "text": "The same review found higher odds of mental and physical health problems among people who were stopped, more negative attitudes to the police and more self-reported offending."
+    },
+    {
+     "ids": [
+      "IDEBP-R8347"
+     ],
+     "text": "A separate New York City study using 2009 to 2012 data found that stops were associated with worse health, most consistently where stops were more likely to involve frisking."
+    }
+   ]
+  },
+  {
+   "heading": "Studies in London and Newcastle found limited effects on crime",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4738"
+     ],
+     "text": "During Operation BLUNT 2 in London, weapons searches in the ten Tier 1 boroughs rose from 34,154 in the year before to 123,335 in the first year."
+    },
+    {
+     "ids": [
+      "IDEBP-R4738"
+     ],
+     "text": "The evaluation compared boroughs with larger and smaller increases and found no statistically significant crime-reducing effect at borough level."
+    },
+    {
+     "ids": [
+      "IDEBP-R6890"
+     ],
+     "text": "A study of ten years of London data found that any effect on crime was likely to be marginal at best, with some association mainly for drug crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R1288"
+     ],
+     "text": "In Newcastle city centre, stop and search approximately doubled in the six months after a high-profile murder in 2019."
+    },
+    {
+     "ids": [
+      "IDEBP-R1288"
+     ],
+     "text": "That study found reductions only in anti-social behaviour, criminal damage and public order offences, with none found for drug, weapon or violent crime."
+    }
+   ]
+  },
+  {
+   "heading": "New York City studies reached different conclusions about crime",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R13778"
+     ],
+     "text": "A 2015 study of very small areas in New York City found a significant but modest deterrent effect on daily and weekly crime."
+    },
+    {
+     "ids": [
+      "IDEBP-R13778"
+     ],
+     "text": "Its authors said the number of stops needed for meaningful reductions is costly in police time and may harm police legitimacy, meaning public acceptance of police authority."
+    },
+    {
+     "ids": [
+      "IDEBP-R8031"
+     ],
+     "text": "A study of 2003 to 2014 data found only weak evidence of crime reduction at precinct level: three of twenty relationships tested between police actions and serious crime types were significant in that direction."
+    },
+    {
+     "ids": [
+      "IDEBP-R1370"
+     ],
+     "text": "A study of the reforms after 2012 found that areas with sharper falls in stops had no rise in felonies or violent misdemeanours."
+    }
+   ]
+  },
+  {
+   "heading": "One-day training improved officers' knowledge but had no clear effect on recorded searches",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R4609"
+     ],
+     "text": "A randomised trial in six police agencies in England tested a one-day pilot course designed to reduce ethnic and racial bias in stop and search."
+    },
+    {
+     "ids": [
+      "IDEBP-R4609"
+     ],
+     "text": "The training improved knowledge of the rules and reduced officers' support for ethnic and racial stereotyping."
+    },
+    {
+     "ids": [
+      "IDEBP-R4609"
+     ],
+     "text": "Police records showed no clear effect on how often officers searched, the strength of their grounds or the ethnic pattern of searches."
+    },
+    {
+     "ids": [
+      "IDEBP-R4609"
+     ],
+     "text": "This is a single trial, and its authors said training is probably most effective as part of a wider package of reforms."
+    }
+   ]
+  },
+  {
+   "heading": "Ethnic disparities changed unevenly after reform, and estimates depend on the measure",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R9743"
+     ],
+     "text": "Across 38 police force areas in England, overall ethnic disparities in searches did not improve after the reforms that followed the 1999 Stephen Lawrence Inquiry."
+    },
+    {
+     "ids": [
+      "IDEBP-R9743"
+     ],
+     "text": "London had a heavy influence on that result, and the average force did show reduced disparities, although arrest rates from searches did not improve."
+    },
+    {
+     "ids": [
+      "IDEBP-R4393"
+     ],
+     "text": "In New York City, an exploratory study found that differences in stop outcomes for Black and Hispanic people, compared with similar stops of others, diminished substantially after a court settlement."
+    },
+    {
+     "ids": [
+      "IDEBP-R1487"
+     ],
+     "text": "A paper using England and Wales data reported that the estimated Black-white disparity in stops fell from 800% to 58% when it was adjusted for each group's risk of being a homicide victim, instead of being based on population alone."
+    }
+   ]
+  },
+  {
+   "heading": "Stop and search was linked to lower trust among young people, but effects on wider London opinion were very small",
+   "sentences": [
+    {
+     "ids": [
+      "IDEBP-R30121"
+     ],
+     "text": "A survey of young people in two English and two Scottish cities found that stop and search was associated with lower trust in the police and weaker police legitimacy."
+    },
+    {
+     "ids": [
+      "IDEBP-R8037"
+     ],
+     "text": "In New York City, a study that included interviews with people who had been stopped found that young people in minority neighbourhoods felt mistreated and came to distrust the police."
+    },
+    {
+     "ids": [
+      "IDEBP-R8178"
+     ],
+     "text": "Effects on wider London opinion were very small: searches without reasonable suspicion were linked to better views of police effectiveness overall, but worse views of respectfulness among black people and people in low socio-economic classes."
+    },
+    {
+     "ids": [
+      "IDEBP-R8178"
+     ],
+     "text": "Those London results were driven largely by one unusual borough, and searches based on reasonable suspicion showed no effect on attitudes."
+    }
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "ids": [
+    "IDEBP-R13515"
+   ],
+   "text": "The main review covers studies found up to December 2021, and the text held here does not give its effect sizes, so this page cannot say how large the \"modest\" reduction was."
+  },
+  {
+   "ids": [
+    "IDEBP-R4738"
+   ],
+   "text": "The Operation BLUNT 2 evaluation compared larger with smaller increases in searches, because weapons searches also rose by 87% in the 16 Tier 3 boroughs, so it did not test searching against no searching."
+  },
+  {
+   "ids": [
+    "IDEBP-R1487",
+    "IDEBP-R4393"
+   ],
+   "text": "There is no single agreed way to measure ethnic disparity in these records: one paper argues for comparing stops with victimisation risk, while another uses resident population and similar stops."
+  },
+  {
+   "ids": [],
+   "text": "The records listed here do not include a randomised trial of stop and search itself with crime as the outcome, and most of the crime results come from London, Newcastle and New York City."
+  }
+ ],
+ "questions": [
+  {
+   "question": "Which offences, in which places, are the searches meant to reduce, and how will that be measured?",
+   "why": "In Newcastle the results differed by offence type, and in London a large rise in weapons searches showed no significant effect on crime at borough level.",
+   "ids": [
+    "IDEBP-R1288",
+    "IDEBP-R4738"
+   ]
+  },
+  {
+   "question": "How will the effects on people who are stopped be monitored alongside crime?",
+   "why": "The 2023 review found poorer health, more negative views of the police and more self-reported offending among people who were stopped.",
+   "ids": [
+    "IDEBP-R13515"
+   ]
+  },
+  {
+   "question": "Which comparison will be used to judge ethnic disparity, and will the reasons for choosing it be published?",
+   "why": "One paper using England and Wales data found that the estimated Black-white disparity was much smaller when it was adjusted for the risk of being a homicide victim, instead of being based on population alone.",
+   "ids": [
+    "IDEBP-R1487"
+   ]
+  },
+  {
+   "question": "Do supervisors agree on what counts as sufficient grounds for a search?",
+   "why": "A survey of 118 Metropolitan Police supervisors found wide variation in whether they thought the same circumstances gave sufficient legal grounds.",
+   "ids": [
+    "IDEBP-R1463"
+   ]
+  },
+  {
+   "question": "What supervision, feedback or other changes will support any training?",
+   "why": "In a trial in six English agencies, a one-day course changed knowledge and attitudes but had no clear effect on recorded searches.",
+   "ids": [
+    "IDEBP-R4609"
+   ]
+  }
+ ],
+ "keyStudies": [
+  {
+   "id": "IDEBP-R13515",
+   "design": "Systematic review or meta-analysis",
+   "finding": "Pedestrian stops were followed by a modest reduction in area crime, with more health problems, more negative attitudes to police and more self-reported offending among people stopped.",
+   "setting": "Not stated"
+  },
+  {
+   "id": "IDEBP-R4609",
+   "design": "Randomised trial",
+   "finding": "One-day training improved officers' knowledge and reduced support for stereotyping, but had no clear effect on the frequency, grounds or ethnic pattern of recorded searches.",
+   "setting": "England"
+  },
+  {
+   "id": "IDEBP-R4738",
+   "design": "Quasi-experiment",
+   "finding": "A large increase in weapons searches under Operation BLUNT 2 had no statistically significant crime-reducing effect at borough level.",
+   "setting": "London"
+  },
+  {
+   "id": "IDEBP-R1288",
+   "design": "Quasi-experiment",
+   "finding": "A surge in searches was followed by reductions only in anti-social behaviour, criminal damage and public order offences, not in drug, weapon or violent crime.",
+   "setting": "Newcastle"
+  },
+  {
+   "id": "IDEBP-R6890",
+   "design": "Quasi-experiment",
+   "finding": "Ten years of data suggested the effect of stop and search on crime was marginal at best, with some association mainly for drug crime.",
+   "setting": "London"
+  },
+  {
+   "id": "IDEBP-R1370",
+   "design": "Quasi-experiment",
+   "finding": "Areas with sharper falls in stops after reform had no rise in felonies or violent misdemeanours, and pupils were less likely to drop out of high school.",
+   "setting": "New York City"
+  },
+  {
+   "id": "IDEBP-R13778",
+   "design": "Observational study",
+   "finding": "Stops had a significant but modest deterrent effect on daily and weekly crime in very small areas, though the authors noted costs in police time and possible harm to legitimacy.",
+   "setting": "New York City"
+  },
+  {
+   "id": "IDEBP-R8031",
+   "design": "Observational study",
+   "finding": "There was weak evidence of crime reduction at precinct level, and race was a significant factor in frisk decisions but not in arrests or summonses.",
+   "setting": "New York City"
+  },
+  {
+   "id": "IDEBP-R9743",
+   "design": "Observational study",
+   "finding": "Overall ethnic disparities did not improve after national reforms, though the average force reduced its disparities without improving arrest rates from searches.",
+   "setting": "England"
+  },
+  {
+   "id": "IDEBP-R4393",
+   "design": "Observational study",
+   "finding": "Differences in stop outcomes between Black and Hispanic people and others in similar stops diminished substantially after a court settlement.",
+   "setting": "New York City"
+  },
+  {
+   "id": "IDEBP-R30121",
+   "design": "Observational study",
+   "finding": "Stop and search was associated with lower trust in the police and weaker legitimacy among young people, and Scottish teenagers, who were stopped more often, held more negative views.",
+   "setting": "England and Scotland"
+  },
+  {
+   "id": "IDEBP-R8178",
+   "design": "Observational study",
+   "finding": "Searches without reasonable suspicion had very small, mixed effects on local attitudes, driven largely by one borough, while searches based on reasonable suspicion showed no effect.",
+   "setting": "London"
+  },
+  {
+   "id": "IDEBP-R1463",
+   "design": "Survey with written scenarios",
+   "finding": "In a survey using 15 written scenarios, supervisors' judgements did not differ substantively by the ethnicity of the person described, but varied widely on what gave sufficient grounds to search.",
+   "setting": "London"
+  },
+  {
+   "id": "IDEBP-R1521",
+   "design": "Observational study",
+   "finding": "In 100 encounters recorded on body-worn video, officers scored highest for letting people have their say and lowest for conveying trustworthy motives.",
+   "setting": "Greater Manchester"
+  }
+ ],
+ "search": "stop and search",
+ "references": [
+  {
+   "id": "IDEBP-R13515",
+   "title": "Police stops to reduce crime: A systematic review and meta-analysis",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1002/cl2.1302",
+   "authors": "Kevin Petersen; David Weisburd; Sydney Fay and others",
+   "year": 2023,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R4738",
+   "title": "Do initiatives involving substantial increases in stop and search reduce crime? Assessing the impact of Operation BLUNT 2",
+   "url": "https://assets.publishing.service.gov.uk/media/5a80c6deed915d74e623061b/stop-search-operation-blunt-2.pdf",
+   "authors": "Rhydian McCandless; Andy Feist; James Allan and others",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1288",
+   "title": "Neighborhood – Braakman (2022)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-braakman-2022",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2022,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R13778",
+   "title": "Do Stop, Question, and Frisk Practices Deter Crime: Evidence at Microunits of Space and Time",
+   "url": "https://doi.org/10.1111/1745-9133.12172",
+   "authors": "David Weisburd; Alese Wooditch; Sarit Weisburd and others",
+   "year": 2015,
+   "source": "Center for Evidence-Based Crime Policy"
+  },
+  {
+   "id": "IDEBP-R8031",
+   "title": "The effectiveness and equity of NYPD stop and frisk policy, 2003-2014",
+   "url": "https://doi.org/10.1080/0735648x.2016.1249385",
+   "authors": "Joseph A. Ferrandino",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R6890",
+   "title": "Does stop and search deter crime? Evidence from ten years of London-wide data",
+   "url": "https://doi.org/10.1093/bjc/azx085",
+   "authors": "Matteo Tiratelli; Paul Quinton; Ben Bradford",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8347",
+   "title": "Collateral damage: The health effects of invasive police encounters in New York City",
+   "url": "https://doi.org/10.31235/osf.io/y9x5t",
+   "authors": "Alyasah Ali Sewell",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1370",
+   "title": "Neighborhood – Tebes & Fagan (2022)",
+   "url": "https://cebcp.org/evidence-based-policing/the-matrix/neighborhood/neighborhood-tebes-and-fagan-2022/",
+   "authors": "Center for Evidence-Based Crime Policy",
+   "year": 2024,
+   "source": "Evidence-Based Policing Matrix"
+  },
+  {
+   "id": "IDEBP-R4609",
+   "title": "Can police training reduce ethnic/racial disparities in stop and search? Evidence from a multisite UK trial",
+   "url": "https://doi.org/10.1111/1745-9133.12524",
+   "authors": "Joel Miller; Paul Quinton; Banos Alexandrou and others",
+   "year": 2020,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R9743",
+   "title": "Stop and Search in England: A Reformed Tactic or Business as Usual?",
+   "url": "https://doi.org/10.1093/bjc/azq021",
+   "authors": "J. Miller",
+   "year": 2010,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R4393",
+   "title": "Did post-Floyd et al. reforms reduce racial disparities in NYPD stop, question, and frisk practices? An exploratory analysis using external and internal benchmarks",
+   "url": "https://doi.org/10.1080/07418825.2018.1427278",
+   "authors": "John MacDonald; Anthony A. Braga",
+   "year": 2018,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1487",
+   "title": "Equal Protection by Race with Stop and Frisk: a Risk-Adjusted Disparity (RAD) Index for Balanced Policing",
+   "url": "https://doi.org/10.1007/s41887-021-00065-4",
+   "authors": "Lawrence W. Sherman; Sumit Kumar",
+   "year": 2021,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R30121",
+   "title": "Procedural justice, compliance with the law and police stop-and-search: a study of young people in England and Scotland",
+   "url": "https://doi.org/10.1080/10439463.2020.1711756",
+   "authors": "Murray, Kath; McVie, Susan; Farren, Diego and others",
+   "year": 2020,
+   "source": "Birkbeck ICPR — policing and the policed"
+  },
+  {
+   "id": "IDEBP-R8037",
+   "title": "Forcible stops: Police and citizens speak out",
+   "url": "https://doi.org/10.1111/puar.12684",
+   "authors": "John A. Eterno; Christine S. Barrow; Eli B. Silverman",
+   "year": 2016,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R8178",
+   "title": "Indirect effects of police searches on community attitudes to the police: Resentment or reassurance?",
+   "url": "https://doi.org/10.1093/bjc/azv068",
+   "authors": "Joel Miller; Amanda D’Souza",
+   "year": 2015,
+   "source": "Global Policing Database"
+  },
+  {
+   "id": "IDEBP-R1463",
+   "title": "Consistency of Supervisory Interpretations of Stop-Search Justification in London: A Vignette Assessment Analysis",
+   "url": "https://doi.org/10.1007/s41887-023-00089-y",
+   "authors": "Andy Brittain; Christopher Sims; Vincent Harinam and others",
+   "year": 2023,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  },
+  {
+   "id": "IDEBP-R1521",
+   "title": "Tracking Procedural Justice in Stop and Search Encounters: Coding Evidence from Body-Worn Video Cameras",
+   "url": "https://doi.org/10.1007/s41887-018-0029-z",
+   "authors": "Arif Nawaz; Justice Tankebe",
+   "year": 2018,
+   "source": "Cambridge Journal of Evidence-Based Policing — archive"
+  }
+ ]
+}
