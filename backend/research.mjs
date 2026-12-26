@@ -121,6 +121,18 @@ export async function authorisedResearchIndex(request,env){
 // Explore pages: read-only public functions, one per page. Inputs are validated here
 // and again by the database functions.
 const CHANNEL_SLUG=/^[a-z0-9]+(-[a-z0-9]+)*$/;
+const itemIds=value=>[...new Set(String(value||'').split(',').filter(x=>/^[1-9][0-9]{0,11}$/.test(x)).map(Number))].slice(0,48);
+// Titles and summaries in the language a visitor chose (show=fr). The list is still returned, in
+// English, if the translations cannot be read.
+async function withTranslations(text,language){
+ try{
+  const data=JSON.parse(text),items=Array.isArray(data?.items)?data.items:data?.id?[data]:[];if(!items.length)return text;
+  const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/explore_media_translations',{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_ids:items.map(e=>e.id),p_language:language}),signal:AbortSignal.timeout(5000)});
+  if(!reply.ok)return text;
+  const found=await reply.json();for(const e of items)if(found[e.id])e.translation={language,...found[e.id]};
+  return JSON.stringify(data);
+ }catch{return text;}
+}
 const EXPLORE={
  practice:p=>({rpc:'explore_practice',body:{p_stage:['field-tested','adopted','scaled','policy'].includes(p.get('stage'))?p.get('stage'):'',p_country:/^[A-Za-z]{2}$/.test(p.get('country')||'')?p.get('country').toUpperCase():''}}),
  discussed:()=>({rpc:'explore_discussed',body:{p_limit:40}}),
@@ -136,6 +148,9 @@ const EXPLORE={
    p_language:/^[a-z]{2,3}$/.test(p.get('language')||'')?p.get('language'):'',p_channel:CHANNEL_SLUG.test(text('channel'))?text('channel'):'',p_page:Math.max(1,Math.min(1000,parseInt(p.get('page'),10)||1)),p_size:Math.max(1,Math.min(48,parseInt(p.get('size'),10)||24))}};},
  channels:p=>{const slug=(p.get('slug')||'').slice(0,80);return slug&&!CHANNEL_SLUG.test(slug)?null:{rpc:'explore_media_channels',body:{p_slug:slug}};},
  episode:p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_media_episode',body:{p_id:Number(p.get('id'))}}:null,
+ // Saved items, by number and in the order asked for; and the languages that have translations.
+ items:p=>{const ids=itemIds(p.get('ids'));return ids.length?{rpc:'explore_media_items',body:{p_ids:ids}}:null;},
+ 'media-languages':()=>({rpc:'explore_media_languages',body:{}}),
  // The /site-data page: hourly figures, and the records behind a choice made on it.
  'site-data':()=>({rpc:'site_data',body:{}}),
  'site-records':p=>{const f={};for(const k of ['language','country','source','study','has','missing','kinds','notKinds']){const v=p.get(k);if(v&&v.length<=600)f[k]=v;}for(const k of ['yearFrom','yearTo'])if(/^\d{4}$/.test(p.get(k)||''))f[k]=p.get(k);if(/^(\d|1[0-3])$/.test(p.get('theme')||''))f.theme=p.get('theme');if(p.get('noYear')==='1')f.noYear='1';return {rpc:'site_data_records',body:{p_filters:f,p_page:Math.max(1,Math.min(200,parseInt(p.get('page'),10)||1))}};},
@@ -167,7 +182,9 @@ export async function handleExplore(request,security={}){
  try{
   const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+plan.rpc,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(12000)});
   if(!reply.ok)throw Error('Catalogue unavailable');
-  const text=await reply.text();
+  let text=await reply.text();
+  const show=u.searchParams.get('show')||'';
+  if(['media','episode','items'].includes(name)&&show!=='en'&&/^[a-z]{2,3}$/.test(show))text=await withTranslations(text,show);
   if(plan.ics){
    const event=JSON.parse(text)?.items?.[0];
    if(!event)return Response.json({error:'Not found'},{status:404,headers:{...security,'Cache-Control':'no-store'}});

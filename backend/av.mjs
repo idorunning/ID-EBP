@@ -21,6 +21,7 @@ export function avDocument(template,path,params,media){
  }
  else if(route.view==='channels'){title='Policing video channels and podcasts';description='Every video channel and podcast about policing research listed by ID-EBP, by country and language.';}
  else if(route.view==='topics'){title='Policing videos and podcasts by topic';description='Find talks and podcast episodes on policing topics, from domestic abuse to forensic science.';}
+ else if(route.view==='saved'||route.view==='add'){indexable=false;title=route.view==='saved'?'Saved videos and podcasts':'Send us a YouTube video';description=route.view==='saved'?'Videos and podcast episodes you saved on ID-EBP.':'For organisations that publish policing research videos on YouTube: send one to be listed on ID-EBP.';}
  else if(route.view==='browse')title=browseTitle(avFilters(params));
  else if(route.view!=='home')indexable=false; // the lookup failed: show the page, but do not index it
  if(!body)body=`<p>${esc(description)}</p><p><a href="/av?kind=video">Videos</a> <a href="/av?kind=audio">Podcasts</a> <a href="/av/channels">Channels</a> <a href="/av/topics">Topics</a></p>`;

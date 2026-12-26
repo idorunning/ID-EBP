@@ -532,6 +532,8 @@ function afterSignIn(context){
   if(claim)return `/source-workspace?claim=${safeId(claim)}`;
   if(context.params?.get('next')==='add-source'||next==='add-source')return '/source-workspace?add=1';
   if(context.params?.get('next')==='research-assistant'||next==='research-assistant')return '/research-assistant';
+  // Back to the page on Watch and listen that asked them to sign in.
+  if(/^av:\/av(?:\/[a-z0-9-]+)*$/.test(next))return next.slice(3);
   return state.session.user?.admin?'/admin':'/account';
 }
 function rememberNext(context){

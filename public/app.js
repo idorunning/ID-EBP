@@ -172,7 +172,7 @@ document.querySelectorAll('.save-action').forEach(b=>b.addEventListener('click',
 $('#sync-saved')?.addEventListener('click',async()=>{await initialiseMembers({refresh:true});await savedCollection.setUser(getMemberSession().user);render();});
 document.querySelectorAll('[data-message]').forEach(b=>b.addEventListener('click',()=>toast(t(b.dataset.message))));
 $('#export')?.addEventListener('click',()=>{const data=sources.filter(s=>saved.has(s.id)).map(s=>({name:s.name,url:s.url,country:s.country,content:s.content}));download('policing-sources.json',JSON.stringify(data,null,2),'application/json');});
-$('#clear-data')?.addEventListener('click',()=>{savedCollection.clearDevice();try{['pd-votes','pd-language'].forEach(k=>localStorage.removeItem(k));}catch{}render();toast(t('cleared'));});
+$('#clear-data')?.addEventListener('click',()=>{savedCollection.clearDevice();try{['pd-votes','pd-language','idebp-av-language'].forEach(k=>localStorage.removeItem(k));}catch{}render();toast(t('cleared'));});
 bindMemberPage({root:document,lang,sources,onChange:memberChanged});
 bindContributionWidgets({root:document,lang,sources,onChange:memberChanged});
 }
