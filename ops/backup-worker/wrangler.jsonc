@@ -1,0 +1,47 @@
+// Deploy from this folder: npx wrangler deploy (needs CLOUDFLARE_API_TOKEN). Secrets EXPORT_TOKEN and
+// RUN_TOKEN are set with wrangler secret put and are kept across deploys. PUBLIC_KEY is the public half
+// of Nathan's backup key (idebp-backup-public-key.pem); only he holds the private key.
+{
+  "name": "idebp-backup",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-14",
+  "workers_dev": true,
+  "preview_urls": false,
+  "limits": {
+    "cpu_ms": 300000
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *",
+      "23 2 * * *"
+    ]
+  },
+  "r2_buckets": [
+    {
+      "binding": "BACKUPS",
+      "bucket_name": "idebp-backups"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": [
+        "sign-in@auth.id-ebp.org"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "idebp-backup-run",
+      "binding": "BACKUP_WF",
+      "class_name": "BackupRun"
+    }
+  ],
+  "vars": {
+    "PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAu/VmPSb/hgroeVBKVvJG\nAnXmhcHeGxcf310Srgnho2gE9+m6xB127uyhdnBne4tKGRFAI6dmyK4X8u2MUBOE\nD7PS3cgvC8Yyyz1I/imUuWXxZ4fi5wxkHyCm/8AUSQdK3lkkBiAsEhXibiWvpF7P\nOmvByC350xv615ZbQoLvt5Wm4TNVlfkQioev6BLIEelx5EWH9YqlmHAypTPcH6QW\n+7p8BxAXBLawESC//q3WP1QXO0+EEp9rK0i20zJ1gAsE/iDNJyv23bn2ouJtXf6W\nz2O7hfh1U4ZEzsvpsqR98D80WVknsxgB+8XGfTCvcSDqKuUT+GJi3YKzb/xw+KlA\nc3hAgZNGFDaIFfrodfBqi4mtFRnonvepYLdYfAE0e5961CCKEt0ziWuqPGFH08Yz\n3Od+e2wD6o023A8LnOr/1rLtnvjST5dSngv/uCnqYqTodfqy0ZzLCmLKHIWcwFg8\nziB/kMx1TEhyLZE+oQ1+Op2AJ3aHRQBU3o2dXPWfKgHL0cyVNAckkoxZJP0wvUNa\njOt8HW9V1yg11c7jHVCvSegxcFoEDsbYUVl9IbkJ4gaeT7NzjKgFrB9qJkgNUvyy\nkHDANUJs5v56JfRPm3Cdb0ha02+0ryI8xwY8sJaPWVpvNRmP4aL71l1DIyLx2whM\nQKd3jc/2jOSAr7bcIbm8ld0CAwEAAQ==\n-----END PUBLIC KEY-----\n"
+  }
+}

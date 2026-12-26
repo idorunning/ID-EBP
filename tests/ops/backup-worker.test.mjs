@@ -5,7 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import worker from '../../ops/backup-worker/worker.js';
+import { handleFetch, handleScheduled, runWorkflow } from '../../ops/backup-worker/backup.js';
+
+const worker = { scheduled: handleScheduled, fetch: handleFetch };
 
 // Workers runtime pieces that Node lacks.
 globalThis.crypto.DigestStream ??= class {
@@ -148,4 +150,122 @@ test('on-demand /run needs the token and a reason', async () => {
   // Nothing queued: the minute cron does nothing.
   await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.now() }, env);
   assert.equal(mail.length, 1);
+});
+
+// ---- v4: runs as Workflow instances, watched by the every-minute cron ----
+
+// A stand-in for the Workflow binding. create() records the instance; run(id) executes it the way the
+// Workflows engine does (steps with retries); setStatus() simulates an instance the engine stopped.
+function fakeWorkflow(env) {
+  const instances = new Map();
+  const step = { do: async (name, opts, fn) => {
+    if (typeof opts === 'function') { fn = opts; opts = {}; }
+    const tries = 1 + (opts.retries?.limit ?? 0);
+    for (let n = 1; ; n++) { try { return await fn(); } catch (e) { if (n >= tries) throw e; } }
+  } };
+  return {
+    instances,
+    create: async ({ id, params }) => { if (instances.has(id)) throw new Error('instance already exists'); instances.set(id, { params, status: 'queued' }); return { id }; },
+    get: async (id) => { const i = instances.get(id); if (!i) throw new Error('instance not found'); return { id, status: async () => ({ status: i.status, error: i.error }) }; },
+    run: async (id) => { const i = instances.get(id); i.status = 'running'; i.output = await runWorkflow(env, { payload: i.params, instanceId: id }, step); i.status = 'complete'; return i.output; },
+    setStatus: (id, status, error) => { const i = instances.get(id); i.status = status; i.error = error ? { message: error } : undefined; },
+  };
+}
+
+function wfEnv(rows = 17100) {
+  fakeExport({ 'public.sources': Array.from({ length: 140 }, (_, i) => ({ id: String(i).padStart(4, '0') })),
+    'public.research_records': Array.from({ length: rows }, (_, i) => ({ id: `R${String(i).padStart(6, '0')}` })) });
+  const mail = [];
+  const env = { EXPORT_TOKEN: 'x'.repeat(40), RUN_TOKEN: 't'.repeat(48), PUBLIC_KEY: keys().publicKey, EMAIL: { send: async (m) => mail.push(m) }, BACKUPS: fakeR2() };
+  env.BACKUP_WF = fakeWorkflow(env);
+  const auth = { authorization: `Bearer ${'t'.repeat(48)}` };
+  const queue = async (reason = 'before bulk update of titles') => (await (await worker.fetch(new Request('https://w/run', { method: 'POST', headers: auth, body: JSON.stringify({ reason }) }), env)).json()).id;
+  const status = async (id) => (await worker.fetch(new Request(`https://w/status?id=${id}`, { headers: auth }), env)).json();
+  const minute = (at = '2026-12-26T04:01:00Z') => worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse(at) }, env);
+  const keysUnder = (p) => [...env.BACKUPS.store.keys()].filter((k) => k.startsWith(p));
+  return { env, mail, queue, status, minute, keysUnder, wf: env.BACKUP_WF };
+}
+
+test('on-demand backup runs as a Workflow instance and reports done', async () => {
+  const { mail, queue, status, minute, keysUnder, wf } = wfEnv();
+  const id = await queue();
+  await minute();
+  const instance = `ondemand-${id}`;
+  assert.ok(wf.instances.has(instance));
+  assert.equal((await status(id)).status, 'running');
+  assert.deepEqual(keysUnder('runs/'), [`runs/${instance}.json`]);
+  // A second request waits while the first runs.
+  const id2 = await queue('second request before a change');
+  await minute('2026-12-26T04:02:00Z');
+  assert.equal((await status(id2)).status, 'queued');
+  assert.deepEqual(await wf.run(instance), { ok: true, key: (await status(id)).key });
+  const out = await status(id);
+  assert.equal(out.status, 'done'); assert.equal(out.ok, true); assert.equal(out.verified, true); assert.equal(out.research_records, 17100);
+  assert.deepEqual(keysUnder('runs/'), []);
+  assert.match(mail[0].subject, /^ID-EBP backup OK: on-demand backup/);
+  await minute('2026-12-26T04:03:00Z');
+  assert.ok(wf.instances.has(`ondemand-${id2}`));
+});
+
+test('a run the engine stops before it reports still raises a FAILED alert and a failed result', async () => {
+  const { mail, queue, status, minute, keysUnder, wf } = wfEnv();
+  const id = await queue();
+  await minute();
+  wf.setStatus(`ondemand-${id}`, 'errored', 'exceeded wall time');
+  await minute('2026-12-26T04:20:00Z');
+  const out = await status(id);
+  assert.equal(out.status, 'failed'); assert.equal(out.ok, false); assert.match(out.error, /exceeded wall time/);
+  assert.equal(mail.length, 1); assert.equal(mail[0].subject, 'ID-EBP backup FAILED');
+  assert.match(mail[0].text, /stopped \(errored\) before it could report/);
+  assert.deepEqual(keysUnder('runs/'), []);
+  await minute('2026-12-26T04:21:00Z');
+  assert.equal(mail.length, 1, 'alerted once');
+});
+
+test('a backup step that fails is retried once, then reported as failed', async () => {
+  const { env, mail, queue, status, minute, wf } = wfEnv();
+  let exports = 0;
+  globalThis.fetch = async () => { exports++; return new Response('nope', { status: 403 }); };
+  const id = await queue();
+  await minute();
+  const r = await wf.run(`ondemand-${id}`);
+  assert.equal(r.ok, false); assert.equal(exports, 2, 'one retry');
+  assert.equal((await status(id)).status, 'failed');
+  assert.equal(mail.at(-1).subject, 'ID-EBP backup FAILED'); assert.match(mail.at(-1).text, /HTTP 403/);
+  assert.ok(![...env.BACKUPS.store.keys()].some((k) => k.startsWith('ondemand/')), 'no partial file stored');
+});
+
+test('a run still going after 3 hours is reported once', async () => {
+  const { mail, queue, status, minute } = wfEnv();
+  const id = await queue();
+  await minute('2026-12-26T04:01:00Z');
+  await minute('2026-12-26T06:01:00Z');
+  assert.equal(mail.length, 0);
+  await minute('2026-12-26T07:05:00Z');
+  await minute('2026-12-26T07:06:00Z');
+  assert.equal(mail.length, 1); assert.match(mail[0].subject, /still running after 3 hours/);
+  assert.equal((await status(id)).status, 'failed');
+});
+
+test('nightly cron starts one Workflow instance per day; a missing nightly backup is reported', async () => {
+  const { env, mail, minute, wf } = wfEnv();
+  await worker.scheduled({ cron: '23 2 * * *', scheduledTime: Date.parse('2026-12-27T02:23:00Z') }, env);
+  await worker.scheduled({ cron: '23 2 * * *', scheduledTime: Date.parse('2026-12-27T02:23:30Z') }, env);
+  assert.deepEqual([...wf.instances.keys()], ['daily-2026-12-27']);
+  assert.equal(mail.length, 0);
+  // Not finished by 05:00 UTC (and no backup at all yet): FAILED and STALE, each once.
+  await minute('2026-12-27T04:00:00Z');
+  assert.equal(mail.length, 1, mail.map((m) => m.subject).join(' | ')); assert.match(mail[0].subject, /STALE/);
+  await minute('2026-12-27T05:00:00Z');
+  assert.equal(mail.length, 2); assert.match(mail[1].subject, /no nightly backup today/);
+  await minute('2026-12-27T05:00:30Z');
+  assert.equal(mail.length, 2);
+  // Once it has run, no more alerts.
+  await wf.run('daily-2026-12-27');
+  assert.match(mail[2].subject, /^ID-EBP backup OK: nightly backup 2026-12-27/);
+  assert.ok(env.BACKUPS.store.has('manifests/2026-12-27.json'));
+  await minute('2026-12-27T07:00:00Z');
+  assert.equal(mail.length, 3, 'no alerts once it has run');
+  await minute('2026-12-28T05:00:00Z');
+  assert.ok(mail.slice(3).some((m) => /no nightly backup today/.test(m.subject) && /daily\/2026-12-28/.test(m.text)));
 });
