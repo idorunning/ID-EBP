@@ -132,7 +132,7 @@ const EXPLORE={
  'event.ics':p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_events_calendar',body:{p_scope:'upcoming',p_id:Number(p.get('id'))},ics:true}:null,
  // Channels and audio. The search planner adds the site's own topic labels, so "DV" finds domestic abuse.
  media:p=>{const q=(p.get('q')||'').slice(0,200),plan=planSearch(q,{exact:p.get('exact')==='1'}),text=k=>(p.get(k)||'').slice(0,80);
-  return {rpc:'explore_media',body:{p_q:plan.corrected||q,p_topics:plan.exact?[]:plan.topics.map(t=>t.label),p_kind:['video','audio'].includes(p.get('kind'))?p.get('kind'):'',p_topic:text('topic'),
+  return {rpc:'explore_media',body:{p_q:plan.corrected||q,p_topics:plan.exact?[]:plan.topics.map(t=>t.label),p_kind:['video','short','audio'].includes(p.get('kind'))?p.get('kind'):'',p_topic:text('topic'),
    p_language:/^[a-z]{2,3}$/.test(p.get('language')||'')?p.get('language'):'',p_channel:CHANNEL_SLUG.test(text('channel'))?text('channel'):'',p_page:Math.max(1,Math.min(1000,parseInt(p.get('page'),10)||1)),p_size:Math.max(1,Math.min(48,parseInt(p.get('size'),10)||24))}};},
  channels:p=>{const slug=(p.get('slug')||'').slice(0,80);return slug&&!CHANNEL_SLUG.test(slug)?null:{rpc:'explore_media_channels',body:{p_slug:slug}};},
  episode:p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_media_episode',body:{p_id:Number(p.get('id'))}}:null,

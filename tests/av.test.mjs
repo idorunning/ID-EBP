@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../dist/worker.mjs';
-import {avRoute,avFilters,filterLink,card,watchView,browseView,mixed,upNext,totals} from '../public/av.js';
+import {avRoute,avFilters,filterLink,card,watchView,browseView,mixed,upNext,totals,isShort} from '../public/av.js';
+import {playerFor} from '../public/media.js';
 import {avDocument} from '../backend/av.mjs';
 
 const channel={slug:'a-show',name:'A Show',platform:'podcast',owner:'Org'};
@@ -28,8 +29,22 @@ test('nothing from an owner’s host is in the page before play, and text is esc
  const hostile=watchView(ep({title:'<img src=x>',url:'javascript:alert(1)',summary:'<b>',people:['"><i>'],related:[{title:'R',url:'javascript:1'}]}));
  assert.doesNotMatch(hostile,/<img src=x>|javascript:|<b>|"><i>/);
 });
-test('a title in another language is marked, with its English title below',()=>{
- assert.match(card(ep({title:'Ein Vortrag',titleEn:'A lecture',language:'de'})),/<span lang="de">Ein Vortrag<\/span>[\s\S]*A lecture[\s\S]*German/);
+test('a translated title is shown in English, says so, and keeps the owner’s own title',()=>{
+ const e=ep({title:'Ein Vortrag',titleEn:'A lecture',language:'de'});
+ assert.match(card(e),/title="Ein Vortrag">A lecture<[\s\S]*<strong>Translated<\/strong> from German/);
+ assert.match(watchView(e),/<h1><span[^>]*>A lecture<\/span><\/h1>[\s\S]*Translated[\s\S]*<span lang="de">Ein Vortrag<\/span>/);
+ assert.doesNotMatch(card(ep()),/Translated/);
+ assert.match(card(ep({title:'Ein Vortrag',language:'de'})),/<span lang="de">Ein Vortrag<\/span>[\s\S]*German/,'no translation: the original, unmarked');
+});
+test('every item credits its owner, and YouTube is never started for the visitor',()=>{
+ assert.match(watchView(ep()),/Made by Org\. All credit, views and any income stay with the owner/);
+ // YouTube Help: an embedded video that plays automatically adds no view for its owner.
+ assert.doesNotMatch(playerFor(ep()).src,/autoplay/);
+});
+test('short videos are three minutes or less',()=>{
+ assert.equal(isShort(ep({duration:180})),true);assert.equal(isShort(ep({duration:181})),false);assert.equal(isShort(ep()),false);assert.equal(isShort(ep({kind:'audio',duration:60})),false);
+ assert.equal(avFilters(new URLSearchParams('kind=short')).kind,'short');
+ assert.match(watchView(ep({duration:60})),/More short videos/);
 });
 test('rows do not fill up with one channel',()=>{
  assert.deepEqual(mixed([from(1,'aa'),from(2,'aa'),from(3,'aa'),from(4,'bb')],3).map(e=>e.id),[1,2,4]);

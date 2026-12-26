@@ -8,11 +8,11 @@ export const isAvPath=path=>/^\/av(\/|$)/i.test(path);
 export const avAddress=path=>path.toLowerCase().replace(/\/+$/,'');
 export function avDocument(template,path,params,media){
  const route=avRoute(path,params),listed=Boolean(route)&&!(media===null&&['watch','channel'].includes(route.view));
- let title='Watch and listen to policing research',description='Talks, lectures and podcast episodes about policing research from around the world, free to play in one place.',canonical=path,image='/assets/brand/id-ebp-approved.webp',indexable=listed&&params.size===0,body='';
+ let title='Watch and listen to policing research',description='Talks, lectures and podcast episodes about policing research from around the world, free to watch and share in one place. All credit stays with their owners.',canonical=path,image='/assets/brand/id-ebp-approved.webp',indexable=listed&&params.size===0,body='';
  if(!listed){title='Not found';description='This page is not listed.';body='<p><a href="/av">Watch and listen</a></p>';}
  // An item's page and its page under /channels hold the same information, so search engines are sent to that one.
  else if(route.view==='watch'&&media?.episode){
-  const e=media.episode;title=e.title;description=e.summary||`${e.kind==='video'?'A video':'A podcast episode'} from ${e.channel.name}.`;canonical=`/channels/${e.channel.slug}/${e.id}`;
+  const e=media.episode,english=e.language!=='en'&&e.titleEn||'';title=english||e.title;description=e.summary||`${e.kind==='video'?'A video':'A podcast episode'} from ${e.channel.name}.`;canonical=`/channels/${e.channel.slug}/${e.id}`;
   if(e.player==='youtube')image=`/media/video/${e.playerId}.jpg`;
   body=`<p>${esc(description)}</p><p><a href="${esc(e.url)}">Open the original</a> <a href="${channelPath(e.channel.slug)}">${esc(e.channel.name)}</a></p>`;
  }else if(route.view==='channel'&&media?.channel){
