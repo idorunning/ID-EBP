@@ -233,10 +233,12 @@ export async function handleAssistant(request,security={},env={},{session}={}){
 // Channels and audio pages are server-rendered from the same public functions.
 // undefined means the lookup failed; null means there is no such channel or episode.
 export async function mediaForPage(path){
- const m=/^\/channels(?:\/([a-z0-9-]{2,80})(?:\/([1-9][0-9]{0,11}))?)?$/.exec(path);if(!m)return undefined;
+ // Watch and listen (/av) addresses name an item by its number alone.
+ const watch=/^\/av\/watch\/([1-9][0-9]{0,11})$/.exec(path);
+ const m=watch?[path,'',watch[1]]:/^\/av\/channel\/([a-z0-9-]{2,80})$/.exec(path)||/^\/channels(?:\/([a-z0-9-]{2,80})(?:\/([1-9][0-9]{0,11}))?)?$/.exec(path);if(!m)return undefined;
  const read=async(rpc,body)=>{const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6000)});if(!reply.ok)throw Error('Unavailable');return reply.json();};
  try{
-  if(m[2]){const episode=await read('explore_media_episode',{p_id:Number(m[2])});return episode?.channel?.slug===m[1]?{episode}:null;}
+  if(m[2]){const episode=await read('explore_media_episode',{p_id:Number(m[2])});return episode?.channel&&(watch||episode.channel.slug===m[1])?{episode}:null;}
   const channels=(await read('explore_media_channels',{p_slug:m[1]||''})).items||[];
   if(!m[1])return {channels};
   if(!channels.length)return null;

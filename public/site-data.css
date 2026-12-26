@@ -20,6 +20,7 @@
 .sd-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;padding-top:56px}.sd-three p{color:#575B64;margin:0}
 .sd-open{display:inline-block;margin-top:20px;padding:9px 0;font-weight:700;color:#254AA5}
 .sd-section[data-open]:hover>.sd-open{text-decoration:underline;text-underline-offset:4px}
+.sd-opens{display:flex;flex-wrap:wrap;gap:0 36px}
 .sd-mark{cursor:pointer}
 @media(hover:hover){.sd svg .sd-mark:hover{opacity:.72}.sd svg .sd-column:hover{opacity:1;fill:#254aa51c}.sd-rings .sd-mark:hover,.sd-balls tr:hover{background:#F1F5FC}}
 .sd-tip{position:fixed;z-index:60;max-width:300px;padding:8px 12px;border-radius:6px;background:#20242B;color:#fff;font-size:13px;line-height:1.4;font-weight:600;pointer-events:none}
