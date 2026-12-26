@@ -18,8 +18,8 @@ test('common searches are refreshed on schedule and then served without a databa
   const data=await reply.json();assert.equal(data.total,1);assert.equal(data.semanticAvailable,true);assert.ok(data.interpretation);assert.equal(calls,0);
   // Anything other than the plain first page of a listed search goes to the database.
   for(const q of ['q=police&page=2','q=police&exact=1','q=%22police%22','q=police&studyType=evaluation','q=police&yearFrom=2020','q=police&tag=x','q=police&source=aic','q=an+unlisted+search'])assert.equal((await search(q)).status,503,q);
-  // A failed refresh keeps the old copy.
-  const later=await refreshSavedSearches(env,{now:now+5*86400000});assert.equal(later.saved,0);assert.equal(later.failed,2);
+  // A failed refresh keeps the old copy, which lasts three days.
+  const later=await refreshSavedSearches(env,{now:now+2*86400000});assert.equal(later.saved,0);assert.equal(later.failed,2);
   assert.equal((await search('q=police')).status,200);
   // A store that cannot be read falls back to a live search.
   fail=false;calls=0;saved.get=async()=>{throw Error('down');};assert.equal((await search('q=police')).status,200);assert.equal(calls,1);
