@@ -32,8 +32,27 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test
+  postgres:
+    name: PostgreSQL 16 concurrency and restore
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install official Ubuntu PostgreSQL packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes postgresql-16 postgresql-client-16 postgresql-16-pgvector postgresql-contrib
+      - name: Exercise independent sessions and synthetic backup restore
+        env:
+          ID_EBP_POSTGRES_BIN: /usr/lib/postgresql/16/bin
+        run: node scripts/test-postgres.mjs
   release:
-    needs: checks
+    needs: [checks, postgres]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -63,7 +82,7 @@ jobs:
           { echo 'text<<RELEASE_REPORT_END'; cat "$RELEASE_REPORT"; echo 'RELEASE_REPORT_END'; } >> "$GITHUB_OUTPUT"
   # Separate job, so the step that can comment never holds the database key.
   report:
-    needs: [checks, release]
+    needs: [checks, postgres, release]
     if: always() && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
