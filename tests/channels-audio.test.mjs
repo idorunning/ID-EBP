@@ -74,3 +74,17 @@ test('podcast feeds are read as plain, bounded data',async()=>{
  assert.equal(e.title,'Law & order');assert.equal(e.audio_url,'https://cdn.example/a.mp3?a=1&b=2');assert.equal(e.published_on,'2026-12-01');assert.equal(e.duration_seconds,3723);assert.match(e.source_description,/^Hello/);
  assert.equal(parseFeed(item('','https://127.0.0.1/a.mp3')).length,0);assert.equal(seconds('soon'),null);assert.equal(publicHttps('https://localhost/x'),'');
 });
+test('YouTube answers are read as plain rows, and a fault never hides the whole list',async()=>{
+ const code=stripTypeScriptTypes(await readFile(new URL('../supabase/functions/_shared/youtube.ts',import.meta.url),'utf8'));
+ const {parseVideo,reviewListed,uploadsPlaylist,isoSeconds}=await import('data:text/javascript,'+encodeURIComponent(code));
+ const video=(o={},status={})=>({id:'abcdefghijk',snippet:{title:' A  talk ',publishedAt:'2026-12-01T23:30:00Z',channelId:'UC1',description:'',...o},contentDetails:{duration:'PT1H2M3S'},status});
+ const v=parseVideo(video());assert.deepEqual([v.title,v.published_on,v.duration_seconds,v.embeddable,v.ready,v.source_description],['A talk','2026-12-01',3723,true,true,null]);
+ assert.equal(parseVideo(video({liveBroadcastContent:'upcoming'})).ready,false);assert.equal(parseVideo(video({},{privacyStatus:'private'})).ready,false);
+ assert.equal(parseVideo({...video(),id:'"><script>'}),null);assert.equal(parseVideo(video({publishedAt:'soon'})),null);
+ assert.equal(isoSeconds('P0D'),null);assert.equal(isoSeconds('PT45S'),45);
+ assert.equal(uploadsPlaylist('UC0ehMQ_Nh7d8lHtRokDXI5w'),'UU0ehMQ_Nh7d8lHtRokDXI5w');assert.equal(uploadsPlaylist('x'),'');
+ const listed=[1,2,3].map(id=>({id,player_id:'v'+id,player:'youtube'}));
+ const found=new Map([['v1',{embeddable:true}],['v2',{embeddable:false}]]);
+ assert.deepEqual(reviewListed(listed,found),{missing:1,hide:[3],linkOnly:[2]});
+ assert.deepEqual(reviewListed(listed,new Map(),2),{missing:3,hide:[],linkOnly:[]});
+});
