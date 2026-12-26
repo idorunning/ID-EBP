@@ -1,4 +1,4 @@
-import {handleResearch,handleExplore,runResearchIndex,authorisedResearchIndex,handleAssistant,mediaForPage,mediaImage} from '../backend/research.mjs';
+import {handleResearch,handleExplore,runResearchIndex,refreshSavedSearches,authorisedResearchIndex,handleAssistant,mediaForPage,mediaImage} from '../backend/research.mjs';
 import {runDirectoryTasks,serveSourceMedia,publicFetch,timedOperation,boundedBody,directoryEndpoint} from '../backend/maintenance.mjs';
 import {ASSETS} from './assets.generated.mjs';
 import {handleApi} from '../backend/api.mjs';
@@ -136,6 +136,7 @@ const worker={
     // cannot turn a five-minute notice run into an extra source-check batch.
     const scheduledAt=new Date(controller.scheduledTime),valid=Number.isFinite(scheduledAt.getTime());
     context.waitUntil(runDirectoryTasks(env,{maintenance:valid&&scheduledAt.getUTCMinutes()%30===0,scheduledTime:valid?scheduledAt.toISOString():null,report:summary=>console.log(JSON.stringify(summary))}));
+    if(env.SAVED_SEARCHES)context.waitUntil(refreshSavedSearches(env).then(r=>console.log(JSON.stringify({event:'saved_searches',...r}))).catch(()=>console.log(JSON.stringify({event:'saved_searches',status:'retry'}))));
     if(env.AI)context.waitUntil(runResearchIndex(env).then(r=>console.log(JSON.stringify({event:'research_index',completed:r.completed}))).catch(()=>console.log(JSON.stringify({event:'research_index',status:'retry'}))));
   },
   async fetch(request,env={},context={}) {

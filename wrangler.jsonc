@@ -6,6 +6,7 @@
   "workers_dev": true,
   "build": {"command": "node scripts/build.mjs"},
   "ai": {"binding":"AI"},
+  "kv_namespaces": [{"binding":"SAVED_SEARCHES","id":"15646efd3a864acbaf0811428b5ecb4d"}],
   "routes": [
     {"pattern": "id-ebp.org", "custom_domain": true},
     {"pattern": "www.id-ebp.org", "custom_domain": true}
