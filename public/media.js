@@ -26,9 +26,11 @@ export function mediaRoute(path){
 export const episodePath=e=>`/channels/${e.channel.slug}/${e.id}`;
 
 // The player address is always built here from a checked id, never taken from data as it stands.
+// YouTube is not told to start by itself: YouTube Help says a video that plays automatically adds no
+// view for its owner, so the visitor presses play in YouTube's own player and the view counts.
 export function playerFor(e){
  const id=String(e.playerId||'');
- if(e.player==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(id))return {type:'frame',shape:'wide',src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`};
+ if(e.player==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(id))return {type:'frame',shape:'wide',src:`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`};
  if(e.player==='vimeo'&&/^[0-9]{5,12}$/.test(id))return {type:'frame',shape:'wide',src:`https://player.vimeo.com/video/${id}?autoplay=1&dnt=1`};
  if(e.player==='spotify'&&/^episode\/[A-Za-z0-9]{22}$/.test(id))return {type:'frame',shape:'short',src:`https://open.spotify.com/embed/${id}`};
  const apple=/^([a-z]{2})\/(id[0-9]{5,12}\?i=[0-9]{5,16})$/.exec(id);

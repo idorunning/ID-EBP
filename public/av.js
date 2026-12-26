@@ -27,7 +27,7 @@ export function avRoute(path,params=new URLSearchParams()){
 }
 export function avFilters(params){
  const v=(k,max)=>String(params.get(k)||'').trim().slice(0,max),kind=v('kind',10),language=v('language',3);
- return {q:v('q',100),kind:['video','audio'].includes(kind)?kind:'',topic:v('topic',80),language:/^[a-z]{2,3}$/.test(language)?language:''};
+ return {q:v('q',100),kind:['video','short','audio'].includes(kind)?kind:'',topic:v('topic',80),language:/^[a-z]{2,3}$/.test(language)?language:''};
 }
 export function filterLink(base,f,change={}){
  const next={...f,...change},p=new URLSearchParams();for(const k of ['q','kind','topic','language'])if(next[k])p.set(k,next[k]);
@@ -49,16 +49,20 @@ function avatar(c,size=''){
  const letter=(String(c.name).match(/[\p{L}\p{N}]/u)||['•'])[0].toUpperCase();
  return `<span class="avatar ${size} tone-${tone(c.slug)}" aria-hidden="true">${letter}${artwork.has(c.slug)?`<img src="/media/channel/${esc(c.slug)}" alt="" width="96" height="96" loading="lazy" decoding="async">`:''}</span>`;
 }
+// A title in another language is shown in English and always says that it was translated. The
+// owner's own title is on the item's page, and on hover elsewhere.
 function titleOf(e){
- const foreign=e.language&&e.language!=='en',english=foreign&&e.titleEn&&e.titleEn!==e.title?e.titleEn:'';
- return {main:`<span${foreign?` lang="${esc(e.language)}"`:''}>${esc(e.title)}</span>`,english};
+ const foreign=e.language&&e.language!=='en',translated=Boolean(foreign&&e.titleEn&&e.titleEn!==e.title),lang=foreign?` lang="${esc(e.language)}"`:'';
+ return {translated,text:translated?e.titleEn:e.title,original:`<span${lang}>${esc(e.title)}</span>`,main:translated?`<span title="${esc(e.title)}">${esc(e.titleEn)}</span>`:`<span${lang}>${esc(e.title)}</span>`};
 }
+const translatedFrom=e=>`<strong>Translated</strong> from ${esc(languageName(e.language))}`;
+export const isShort=e=>e.kind==='video'&&e.duration>0&&e.duration<=180;
 const facts=(...list)=>list.filter(Boolean).map(x=>`<span>${x}</span>`).join('');
 export function card(e,{showChannel=true,level='h3',list=false}={}){
- const {main,english}=titleOf(e),length=durationText(e.duration),foreign=e.language&&e.language!=='en';
+ const {main,translated}=titleOf(e),length=durationText(e.duration),foreign=e.language&&e.language!=='en';
  return `<article class="card${list?' card-list':''}"><a class="thumb" href="${watchPath(e.id)}" data-play="${esc(e.id)}" tabindex="-1" aria-hidden="true">${art(e)}<span class="thumb-go">${icon('play')}</span>${length?`<span class="thumb-time">${esc(length)}</span>`:''}${e.kind==='audio'?'<span class="thumb-kind">Podcast</span>':''}</a>
- <div class="card-text">${showChannel&&!list?`<a class="card-avatar" href="${channelPath(e.channel.slug)}" tabindex="-1" aria-hidden="true">${avatar(e.channel)}</a>`:''}<div><${level} class="card-title"><a href="${watchPath(e.id)}">${main}</a></${level}>${english?`<p class="card-english">${esc(english)}</p>`:''}
- ${showChannel?`<p class="card-channel"><a href="${channelPath(e.channel.slug)}">${esc(e.channel.name)}</a></p>`:''}<p class="facts">${facts(day(e.publishedOn),foreign?esc(languageName(e.language)):'')}<span class="sr">${e.kind==='video'?'Video':'Podcast episode'}${length?', '+esc(length):''}</span></p></div></div></article>`;
+ <div class="card-text">${showChannel&&!list?`<a class="card-avatar" href="${channelPath(e.channel.slug)}" tabindex="-1" aria-hidden="true">${avatar(e.channel)}</a>`:''}<div><${level} class="card-title"><a href="${watchPath(e.id)}">${main}</a></${level}>${translated?`<p class="translated">${translatedFrom(e)}</p>`:''}
+ ${showChannel?`<p class="card-channel"><a href="${channelPath(e.channel.slug)}">${esc(e.channel.name)}</a></p>`:''}<p class="facts">${facts(day(e.publishedOn),foreign&&!translated?esc(languageName(e.language)):'')}<span class="sr">${e.kind==='video'?'Video':'Podcast episode'}${length?', '+esc(length):''}</span></p></div></div></article>`;
 }
 const cards=(items,options)=>items.map(e=>card(e,options)).join('');
 const waiting=(count=8,cls='grid')=>`<div class="${cls} waiting" aria-hidden="true">${'<div class="card"><span class="thumb"></span><i></i><i></i></div>'.repeat(count)}</div>`;
@@ -77,29 +81,32 @@ export function totals(channels,facets){
 }
 
 // ---- Views ------------------------------------------------------------------
-function homeView(channels,video,audio){
+// The owner's rights and income, said in the same words everywhere. Checked against YouTube Help: a play
+// counts as a view when the visitor starts it in YouTube's player, and the site that embeds it earns nothing.
+const CREDIT=`<section class="credit"><h2>All credit goes to the people who made these</h2><p>ID-EBP helps you find videos and podcasts. It does not host, copy or own them. Credit and rights belong to the people and organisations that made them. Everything plays from the owner’s own host, so views, listens and any income from them stay with the owner and their host.</p><p>ID-EBP carries no advertising, takes no payment to list or play anything, and earns nothing from what you watch or hear. Any adverts in a video or episode are placed by its owner or host.</p></section>`;
+function homeView(channels,video,audio,short){
  const t=totals(channels,video.facets),covers=channels.filter(c=>c.artwork&&c.episodes>0).slice(0,24),topics=video.facets.topics;
- return `<section class="opening"><div class="opening-text"><h1>Watch and listen to policing research</h1><p>${n(t.items)} talks, lectures and podcast episodes from ${n(t.channels)} channels in ${n(t.countries)} countries and ${n(t.languages)} languages. Free to play, and no account needed.</p><p class="opening-go"><button class="button" type="button" data-random>Pick one for me</button><a class="button button-quiet" href="/av/channels">See all channels</a></p></div>
+ return `<section class="opening"><div class="opening-text"><h1>Watch and listen to policing research</h1><p>${n(t.items)} talks, lectures and podcast episodes from ${n(t.channels)} channels in ${n(t.countries)} countries and ${n(t.languages)} languages. Free to watch, listen and share, with no account needed.</p><p class="opening-go"><button class="button" type="button" data-random>Pick one for me</button><a class="button button-quiet" href="/av/channels">See all channels</a></p></div>
  <div class="wall" aria-hidden="true">${covers.map(c=>`<a href="${channelPath(c.slug)}" tabindex="-1" title="${esc(c.name)}">${avatar(c,'avatar-tile')}</a>`).join('')}</div></section>
  <nav class="chips" aria-label="Popular topics">${topics.slice(0,14).map(x=>`<a href="${esc(filterLink('/av',{},{topic:x.topic}))}">${esc(x.topic)}</a>`).join('')}<a href="/av/topics">All topics</a></nav>
- ${shelf('New videos','/av?kind=video',cards(mixed(video.items,12)))}${shelf('New podcast episodes','/av?kind=audio',cards(mixed(audio.items,12)))}
+ ${CREDIT}${shelf('New videos','/av?kind=video',cards(mixed(video.items,12)))}${short.items.length?shelf('Short videos, 3 minutes or less','/av?kind=short',cards(mixed(short.items,12))):''}${shelf('New podcast episodes','/av?kind=audio',cards(mixed(audio.items,12)))}
  ${topics.slice(0,6).map(x=>`<div data-topic-shelf="${esc(x.topic)}">${shelf(x.topic,'#',waiting(5,'row-wait'))}</div>`).join('')}
  <section class="shelf"><div class="shelf-head"><h2>Browse by language</h2></div>${languageList(video.facets)}</section>`;
 }
 const languageList=facets=>`<ul class="tiles">${Object.entries(facets.languages||{}).sort((a,b)=>b[1]-a[1]).map(([l,k])=>`<li><a href="${esc(filterLink('/av',{},{language:l}))}"><strong>${esc(languageName(l))}</strong><span>${n(k)}</span></a></li>`).join('')}</ul>`;
 const option=(value,label,current)=>`<option value="${esc(value)}"${value===current?' selected':''}>${esc(label)}</option>`;
 export function browseTitle(f){
- const what=f.kind==='video'?'Videos':f.kind==='audio'?'Podcast episodes':'Videos and podcasts';
+ const what=f.kind==='short'?'Short videos':f.kind==='video'?'Videos':f.kind==='audio'?'Podcast episodes':'Videos and podcasts';
  return (f.q?`${what} matching “${f.q}”`:f.topic||(f.language?`${what} in ${languageName(f.language)}`:what));
 }
 export function browseView(data,f,base='/av',heading=true){
- const kinds=[['','All'],['video','Videos'],['audio','Podcasts']],count=k=>k?data.facets.kinds?.[k]||0:Object.values(data.facets.kinds||{}).reduce((a,b)=>a+b,0);
+ const kinds=[['','All'],['video','Videos'],...(base==='/av'||f.kind==='short'?[['short','Short videos']]:[]),['audio','Podcasts']],count=k=>k?data.facets.kinds?.[k]||0:Object.values(data.facets.kinds||{}).reduce((a,b)=>a+b,0);
  const both=(count('video')&&count('audio'))||f.kind,topics=data.facets.topics||[],langs=Object.entries(data.facets.languages||{}).sort((a,b)=>b[1]-a[1]);
  const missing=(value,list,label)=>value&&!list.includes(value)?option(value,label(value),value):'';
  const bar=`<div class="bar">${both?`<nav class="chips" aria-label="Show">${kinds.map(([k,l])=>`<a href="${esc(filterLink(base,f,{kind:k}))}"${f.kind===k?' aria-current="true"':''}>${l}</a>`).join('')}</nav>`:''}
  <form class="pick" data-pick="${esc(base)}">${topics.length?`<label>Topic <select name="topic">${option('','Any topic',f.topic)}${missing(f.topic,topics.map(t=>t.topic),x=>x)}${topics.map(t=>option(t.topic,`${t.topic} (${n(t.n)})`,f.topic)).join('')}</select></label>`:''}${langs.length>1||f.language?`<label>Language <select name="language">${option('','Any language',f.language)}${missing(f.language,langs.map(([l])=>l),languageName)}${langs.map(([l,k])=>option(l,`${languageName(l)} (${n(k)})`,f.language)).join('')}</select></label>`:''}<button class="button button-quiet" type="submit">Apply</button></form></div>`;
  const elsewhere=f.q||f.topic?`<p class="elsewhere"><a href="/research?${esc(new URLSearchParams({q:f.q||f.topic}))}">Search the research on ${esc(f.q||f.topic)}</a></p>`:'';
- const found=`${n(data.total)} ${f.kind==='video'?(data.total===1?'video':'videos'):f.kind==='audio'?(data.total===1?'episode':'episodes'):(data.total===1?'video or episode':'videos and episodes')}`;
+ const found=`${n(data.total)} ${f.kind==='short'?(data.total===1?'video':'videos')+' of 3 minutes or less':f.kind==='video'?(data.total===1?'video':'videos'):f.kind==='audio'?(data.total===1?'episode':'episodes'):(data.total===1?'video or episode':'videos and episodes')}`;
  return `${heading?`<header class="page"><h1>${esc(browseTitle(f))}</h1><p>${found}</p>${elsewhere}</header>`:''}${bar}${data.items.length?`<div class="grid" data-results>${cards(data.items,{showChannel:base==='/av',level:'h2'})}</div>${more(data)}`:`<div class="empty"><h2>Nothing matches</h2><p>Try a broader word, or remove a filter.</p><a class="button" href="${esc(base)}">Show everything</a></div>`}`;
 }
 const more=data=>data.page*data.size<data.total?`<p class="more"><button class="button button-quiet" type="button" data-more="${data.page+1}">Show more</button></p>`:'';
@@ -118,15 +125,16 @@ function channelView(c,data,f){
  return `<header class="channel-head">${avatar(c,'avatar-huge')}<div><h1>${esc(c.name)}</h1><p class="facts">${facts(esc(PLATFORMS[c.platform]||c.platform),esc(c.owner),c.country?`<a href="/av/channels?country=${esc(c.country)}">${countryFlagEmoji(c.country)} ${esc(countryName(c.country))}</a>`:'',`${n(c.episodes)} listed`)}</p><p class="channel-about">${esc(c.about)}</p><p class="actions">${out?`<a class="button" href="${esc(out)}" target="_blank" rel="noopener noreferrer">${c.platform==='youtube'?'Subscribe on YouTube':c.platform==='podcast'?'Follow the podcast':'Go to the channel'}<span class="sr"> (opens in a new tab)</span></a>`:''}${c.sourceSlug?`<a class="button button-quiet" href="/source/${esc(c.sourceSlug)}">Source profile</a>`:''}</p></div></header>${browseView(data,f,channelPath(c.slug),false)}`;
 }
 export function watchView(e){
- const {main,english}=titleOf(e),player=playerFor(e),url=safe(e.url),host=HOSTS[e.player],length=durationText(e.duration),video=e.kind==='video';
+ const {main,translated,original}=titleOf(e),player=playerFor(e),url=safe(e.url),host=HOSTS[e.player],length=durationText(e.duration),video=e.kind==='video';
  const poster=player?`<button type="button" class="poster" data-start="${esc(e.id)}">${art(e,{eager:true})}<span class="poster-go">${icon('play')}</span><span class="sr">Play ${esc(e.title)}</span></button>`
   :`<a class="poster" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${art(e,{eager:true})}<span class="poster-link">${video?'Watch':'Listen'} on the owner’s site</span><span class="sr"> (opens in a new tab)</span></a>`;
- return `<div class="poster-box" data-poster>${poster}</div><article class="about"><h1>${main}</h1>${english?`<p class="about-english">${esc(english)}</p>`:''}
- <div class="about-bar"><a class="about-channel" href="${channelPath(e.channel.slug)}">${avatar(e.channel)}<span><strong>${esc(e.channel.name)}</strong><span>${esc(e.channel.owner)}</span></span></a><p class="actions"><button class="button button-quiet" type="button" data-share>Share</button>${url?`<a class="button button-quiet" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${host?'Open on '+host:'Original page'}<span class="sr"> (opens in a new tab)</span></a>`:''}</p></div>
+ return `<div class="poster-box" data-poster>${poster}</div><article class="about"><h1>${main}</h1>${translated?`<p class="translated">${translatedFrom(e)}. Original title: ${original}</p>`:''}
+ <div class="about-bar"><a class="about-channel" href="${channelPath(e.channel.slug)}">${avatar(e.channel)}<span><strong>${esc(e.channel.name)}</strong><span>${esc(e.channel.owner)}</span></span></a><p class="actions"><button class="button button-quiet" type="button" data-share>Share</button>${url?`<a class="button button-quiet" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${e.player==='youtube'?'Like or comment on YouTube':host?'Open on '+host:'Original page'}<span class="sr"> (opens in a new tab)</span></a>`:''}</p></div>
  <div class="notes"><p class="facts">${facts(video?'Video':'Podcast episode',day(e.publishedOn),esc(length),e.language?esc(languageName(e.language)):'')}</p>${e.summary?`<p>${esc(e.summary)}</p>`:''}
+ <p class="made-by">Made by ${esc(e.channel.owner)}. All credit, ${video?'views':'listens'} and any income stay with the owner and their host. ID-EBP only helps you find it.</p>
  ${e.people?.length?`<h2>People</h2><p class="chips">${e.people.map(p=>`<a href="${esc(filterLink('/av',{},{q:p}))}">${esc(p)}</a>`).join('')}</p>`:''}
  ${e.related?.length?`<h2>Research discussed</h2><ul>${e.related.map(r=>{const u=safe(r.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}<span class="sr"> (opens in a new tab)</span></a>`:esc(r.title)}${r.year?` (${esc(r.year)})`:''}</li>`;}).join('')}</ul>`:''}
- ${e.topics?.length?`<h2>Topics</h2><p class="chips">${e.topics.map(t=>`<a href="${esc(filterLink('/av',{},{topic:t}))}">${esc(t)}</a>`).join('')}</p><p class="notes-research"><a href="/research?${esc(new URLSearchParams({q:e.topics[0]}))}">Search the research on ${esc(e.topics[0].toLowerCase())}</a></p>`:''}</div></article><aside class="up-next" aria-label="Up next"><h2>Up next</h2><div data-next>${waiting(6,'next-wait')}</div></aside>`;
+ ${e.topics?.length?`<h2>Topics</h2><p class="chips">${e.topics.map(t=>`<a href="${esc(filterLink('/av',{},{topic:t}))}">${esc(t)}</a>`).join('')}</p><p class="notes-research"><a href="/research?${esc(new URLSearchParams({q:e.topics[0]}))}">Search the research on ${esc(e.topics[0].toLowerCase())}</a></p>`:''}</div></article><aside class="up-next" aria-label="Up next"><h2>${isShort(e)?'More short videos':'Up next'}</h2><div data-next>${waiting(6,'next-wait')}</div></aside>`;
 }
 // Up next: the same subject from other channels, alternating with more from this channel.
 export function upNext(e,sameTopic,sameChannel,limit=14){
@@ -191,8 +199,8 @@ function start(){
   const f=avFilters(params);
   if(!route)return {title:'Not found',html:notListed};
   if(route.view==='home'){
-   const [list,video,audio]=await Promise.all([channels(),media({kind:'video',size:'36'}),media({kind:'audio',size:'36'})]);
-   return {title:'Watch and listen to policing research',html:homeView(list,video,audio)};
+   const [list,video,audio,short]=await Promise.all([channels(),media({kind:'video',size:'36'}),media({kind:'audio',size:'36'}),media({kind:'short',size:'36'}).catch(()=>({items:[]}))]);
+   return {title:'Watch and listen to policing research',html:homeView(list,video,audio,short)};
   }
   if(route.view==='channels'){const country=(params.get('country')||'').toUpperCase();return {title:'Channels',html:channelsView(await channels(),{kind:f.kind,country:/^[A-Z]{2}$/.test(country)?country:'',language:f.language})};}
   if(route.view==='topics')return {title:'Topics',html:topicsView((await media({kind:'video',size:'36'})).facets)};
@@ -211,6 +219,7 @@ function start(){
  async function fillNext(e){
   const box=view.querySelector('[data-next]');if(!box)return;
   try{
+   if(isShort(e)){const items=(await media({kind:'short',size:'48'})).items.filter(x=>x.id!==e.id);if(items.length){if(box.isConnected)box.innerHTML=cards(mixed(items,14,3),{list:true});return;}}
    const [topic,own]=await Promise.all([media({topic:e.topics?.[0]||'',size:'36'}),media({channel:e.channel.slug,size:'12'})]);
    if(box.isConnected)box.innerHTML=cards(upNext(e,topic.items,own.items),{list:true});
   }catch{if(box.isConnected)box.innerHTML='<p>More videos could not be loaded just now.</p>';}
