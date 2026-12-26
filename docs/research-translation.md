@@ -42,3 +42,7 @@ In the first run (25 December 2026, 24,373 summaries) Opus corrected 19 of the 5
 `staging.sumtr_settings` holds the switches, the spending limit (`max_usd`) and the limit on Opus checks. Batches still in progress count towards the spending limit at an estimated cost until their real cost is known. When a limit is reached the job stops sending work. To remove every translation from the site, delete the rows of `research_summary_translations`, after a snapshot.
 
 `search_research_v2` returns `summary_translations`, and the research card shows the one for the visitor's site language, with the English in the catalogue details.
+
+## Video and podcast titles and summaries
+
+Nathan approved French and Spanish on 26 December 2026 (about £4 once, plus small amounts for new items). `staging.mediatr_tick()` (cron job `media-translate`) fills `public.media_translations`, which `/av` shows through its language menu. It works like the summary job above, with `staging.mediatr_settings`, `mediatr_items` and `mediatr_batches`: Claude Haiku 5.5 translates, Claude Opus 5.6 checks flagged translations and 1 in 40, and `max_usd` stops it. With `queue_enabled` on, new and edited items are picked up without further action. An item whose text changes shows in English until it is redone. To pause: `update staging.mediatr_settings set queue_enabled=false, translate_enabled=false, verify_enabled=false, apply_enabled=false`.
