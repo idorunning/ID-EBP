@@ -86,11 +86,11 @@ select old_row from private.research_record_history where record_id = 'IDEBP-R12
 | Part | Where |
 | --- | --- |
 | Export | Supabase Edge Function `backup-export` v3 (read-only). Gives live row counts, the database code (DDL) and every table, page by page. |
-| Store | Cloudflare Worker `idebp-backup` (source `ops/backup-worker/worker.js`), cron 02:23 UTC daily |
+| Store | Cloudflare Worker `idebp-backup` (source `ops/backup-worker/`, deploy with `npx wrangler deploy` from that folder), cron 02:23 UTC daily. Each backup runs as an instance of the Workflow `idebp-backup-run`, which has no time limit (a cron run is cut off after 15 minutes). |
 | Bucket | R2 `idebp-backups` (Western Europe) |
 | Encryption | Format `idebp-backup-v2`: gzip, then AES-256-GCM in 4 MB frames; the AES key is wrapped with RSA-OAEP for each public key (`PUBLIC_KEY`, optional `EXTRA_PUBLIC_KEY`). Only Nathan holds the private key `idebp-backup-private-key.pem`. Backups before 14 December are format v1; the same decrypt script opens both. |
 | Retention | `daily/` 30 days, `weekly/` (Sundays) 12 weeks, `monthly/` (1st of month) 12 months, `ondemand/` 30 days, `manifests/` 400 days. Bucket locks stop deletion for 29 days (daily, ondemand), 83 days (weekly) and 364 days (monthly). |
-| Confirmation | Email to hello@thinkingaboutpolicing.org after **every** run: "ID-EBP backup OK" with record, source, table and row counts, or "WARNING" (row counts below 134 sources / 17,080 records, or rows exported more than 1% short of live counts) or "FAILED". A "STALE" email if no backup has succeeded for 36 hours. |
+| Confirmation | Email to hello@thinkingaboutpolicing.org after **every** run: "ID-EBP backup OK" with record, source, table and row counts, or "WARNING" (row counts below 134 sources / 17,080 records, or rows exported more than 1% short of live counts) or "FAILED". A separate every-minute watchdog emails "FAILED" if a run stops before it reports, is still running after 3 hours, or tonight's backup has not finished by 05:00 UTC, and "STALE" if no backup has succeeded for 36 hours. |
 
 What is included: every table in every application schema (public, private, staging, assistant,
 internal and any new schema), plus `auth.users`, `auth.identities`, `cron.job` and
@@ -158,3 +158,9 @@ not switched on.
 - 20 Nov 2026: export paged to fit the Edge Function CPU limit.
 - 14 Dec 2026: export v3 (all schemas, DDL, live counts); Worker v3 (streaming, multi-key, every-run
   email, weekly copies, on-demand runs); pre-change snapshots enforced for bulk changes.
+- 26 Dec 2026: the on-demand backup requested at 03:59 UTC was cut off by Cloudflare's 15-minute cron
+  limit (logs: `exceededWallTime`, 900 s, 21 s CPU) with no email, because the alert ran in the same
+  invocation. The data had grown from 387 MB to 1,090 MB of JSON since 14 Dec; runs took 5 to 12
+  minutes. Worker v4 runs each backup as a Workflow instance (no wall-clock limit; one retry) and the
+  every-minute cron checks each run, so a run that dies still sends FAILED and marks its result failed.
+  Tested with unit tests and a local Workflows run (success and failure paths).
