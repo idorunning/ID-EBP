@@ -4,6 +4,7 @@ import {ASSETS} from './assets.generated.mjs';
 import {handleApi} from '../backend/api.mjs';
 import {publicDocument,catalogueFromCommunity,sitemap} from '../backend/seo.mjs';
 import {CATALOGUE} from './catalogue.generated.mjs';
+import {isAvPath,avAddress,avDocument} from '../backend/av.mjs';
 
 // The published catalogue is public and changes rarely, so pages reuse a copy for
 // up to COMMUNITY_CACHE_SECONDS from this data centre's Cloudflare cache instead of
@@ -215,6 +216,13 @@ const worker={
     if(url.pathname==='/robots.txt')return new Response(request.method==='HEAD'?null:production?'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://www.id-ebp.org/sitemap.xml\n':'User-agent: *\nDisallow: /\n',{headers:{...security,'Content-Type':'text/plain; charset=utf-8'}});
     if(url.pathname==='/research-assistant'){const page=ASSETS['/assistant.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
     if(url.pathname==='/map'){const page=ASSETS['/map.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow, max-image-preview:large':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
+    // Watch and listen: videos and podcasts on their own page (/av).
+    if(isAvPath(url.pathname)){
+      const path=avAddress(url.pathname);
+      if(path!==url.pathname)return new Response(null,{status:301,headers:{...security,Location:url.origin+path+url.search,'Cache-Control':'public, max-age=3600'}});
+      const page=avDocument(ASSETS['/av.html'].body,path,url.searchParams,await mediaForPage(path));
+      return new Response(request.method==='HEAD'?null:page.html,{status:page.status,headers:{...security,'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':production?(page.indexable?'index, follow, max-image-preview:large':'noindex, follow'):'noindex, nofollow','Cache-Control':page.status===200?'public, max-age=60':'no-store'}});
+    }
     if(url.pathname.endsWith('/')&&url.pathname!=='/')return Response.redirect(url.origin+url.pathname.replace(/\/+$/,'')+url.search,308);
     if(/^\/media\/(video|channel)\//.test(url.pathname)){
       const cache=globalThis.caches?.default,key=url.origin+url.pathname;
