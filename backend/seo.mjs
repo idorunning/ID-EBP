@@ -2,6 +2,7 @@
 import {BLOG_POSTS,blogPostFor} from '../public/editorial.js';
 import {SECTIONS,ISO_CODES} from '../public/explore.js';
 import {mediaRoute} from '../public/media.js';
+import {VIEWS,SITE_DATA_INTRO,siteDataRoute,siteDataTitle} from '../public/site-data.js';
 import {EVIDENCE_TOPICS,evidenceTopic,evidenceIndex,evidenceArticle} from '../public/evidence.js';
 const ORIGIN='https://www.id-ebp.org';
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,6 +50,9 @@ function pageInfo(path,sources,params,media,evidence){
  }else if(evidenceTopic(path)&&evidence){
   selected=[];heading=evidenceTopic(path).name;title=`${heading}: what the evidence says | ID-EBP`;description=evidence.standfirst;indexable=params.size===0;
   content=`<p class="body-large">${escapeHtml(description)}</p>${evidenceArticle(evidence)}`;
+ }else if(siteDataRoute(path)){
+  const view=siteDataRoute(path).view;selected=[];heading=view?view.title:'Policing research, summarised, translated and free to search';title=siteDataTitle(path)+' | ID-EBP';description=view?view.intro:SITE_DATA_INTRO;indexable=params.size===0;
+  content=`<p class="body-large">${escapeHtml(description)}</p><nav class="tags" aria-label="ID-EBP in numbers">${VIEWS.map(v=>`<a class="tag" href="/site-data/${v.slug}">${escapeHtml(v.title)}</a>`).join('')}</nav>`;
  }else if(path==='/explore'||SECTIONS.some(s=>s.path===path)){
   const section=SECTIONS.find(s=>s.path===path);
   heading=section?section.title:'Explore the directory';
@@ -93,6 +97,6 @@ export function sitemap(sources){
  const countries=[...new Set(sources.map(s=>s.countryCode).filter(Boolean))].filter(c=>count(s=>s.countryCode===c)>=MIN_HUB_SOURCES).map(c=>'/countries/'+c.toLowerCase());
  // Topics differing only in case or punctuation share one URL; list each URL once.
  const topics=[...new Set(sources.flatMap(s=>s.topics).map(slugify))].filter(slug=>count(s=>s.topics.some(t=>slugify(t)===slug))>=MIN_HUB_SOURCES).map(slug=>'/topics/'+slug);
- const pages=[...new Set(['/','/research','/directory','/map','/about','/ownership','/source-guide','/ranking','/privacy','/terms','/cookies','/listing-policy','/legal','/support','/blog','/volunteer','/explore',...SECTIONS.map(s=>s.path),...EVIDENCE_TOPICS.map(t=>'/evidence/'+t.slug),...BLOG_POSTS.map(p=>'/blog/'+p.slug),...Object.keys(CATEGORIES).map(x=>'/sources/'+x),...countries,...topics])];
+ const pages=[...new Set(['/','/research','/directory','/map','/about','/ownership','/source-guide','/ranking','/privacy','/terms','/cookies','/listing-policy','/legal','/support','/blog','/volunteer','/explore','/site-data',...VIEWS.map(v=>'/site-data/'+v.slug),...SECTIONS.map(s=>s.path),...EVIDENCE_TOPICS.map(t=>'/evidence/'+t.slug),...BLOG_POSTS.map(p=>'/blog/'+p.slug),...Object.keys(CATEGORIES).map(x=>'/sources/'+x),...countries,...topics])];
  return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...pages.map(path=>({path})),...sources.map(s=>({path:'/source/'+s.id,checked:s.checked}))].map(({path,checked})=>`<url><loc>${escapeHtml(ORIGIN+path)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(checked||'')?`<lastmod>${String(checked).slice(0,10)}</lastmod>`:''}</url>`).join('')+'</urlset>';
 }

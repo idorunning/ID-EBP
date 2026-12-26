@@ -118,6 +118,7 @@ export function explorePage(path,params,ctx){
 
 function exploreHub(ctx){
  const extra=[
+  {path:'/site-data',title:'ID-EBP in numbers',intro:'The whole directory as a live infographic. Tap any part to look closer.'},
   {path:'/research',title:'Search research',intro:'Search the whole catalogue of studies, reviews and evaluations by topic, title or author.'},
   {path:'/directory',title:'Research sources',intro:'Universities, research centres, societies, publishers and writers that produce policing research.'},
   {path:'/sources/societies',title:'EBP societies',intro:'Societies of evidence-based policing around the world.'}
