@@ -160,4 +160,9 @@ select cron.schedule('podcast-feeds-nightly','10 2 * * *',$$
   body:='{}'::jsonb, timeout_milliseconds:=120000) $$);
 ```
 
-YouTube is not covered: its robots.txt disallows the channel feeds, so new videos need the YouTube Data API and a key.
+**Nightly YouTube check (26 December 2026).** The edge function `youtube-videos` (verify_jwt off; checks the shared `openalex_cron_token`) uses the YouTube Data API with the Vault secret `youtube_api_key`. Migration `20261226170000_youtube_nightly_check.sql` runs it at 02:20 UTC. It does two things:
+
+1. It stages videos from the last 60 days of each published YouTube channel as `unchecked`, with `check_note='nightly YouTube check'`. Live and planned broadcasts wait until they finish. A video with the same title as an item held within 21 days either side is skipped, because the same recording is often posted by two channels or is also a podcast episode. They need the same summary and verification as podcast episodes.
+2. It asks YouTube about every listed video. YouTube's rules say stored details must be refreshed or deleted within 30 days. Removed or private videos are set to `hidden`, and videos that may no longer be embedded change to a link. The affected rows are copied with `private.snapshot_before_change` first. If more than 10 are missing at once, it hides none and reports a problem instead. Titles stored by this check follow the owner's changes, and YouTube's descriptions are removed after 15 days.
+
+The last result is in `staging.insights_state`, key `youtube_videos`. A run uses about 110 of the 10,000 free units a day. The channel feeds are not used, because YouTube's robots.txt disallows them.
