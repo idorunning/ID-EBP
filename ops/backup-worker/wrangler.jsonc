@@ -6,6 +6,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-10-14",
   "workers_dev": true,
+  "preview_urls": false,
   "limits": {
     "cpu_ms": 300000
   },
