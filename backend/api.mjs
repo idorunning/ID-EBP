@@ -78,6 +78,27 @@ export function publicCommunity(result){
  }
  return {...result,sources};
 }
+const mediaId=value=>Number.isSafeInteger(value)&&value>0&&value<1e12?value:fail(400,'invalid_details','Choose a listed video or episode.');
+// The eleven-character number of one YouTube video, from any of the addresses YouTube gives out.
+export function youtubeId(value){
+  let url;try{url=new URL(String(value||'').trim());}catch{return '';}
+  if(!['http:','https:'].includes(url.protocol)||String(value).length>500)return '';
+  const host=url.hostname.toLowerCase().replace(/^(www|m)\./,'');
+  const id=host==='youtu.be'?url.pathname.slice(1).split('/')[0]:host==='youtube.com'?(url.pathname==='/watch'?url.searchParams.get('v')||'':/^\/(?:shorts|live|embed)\/([^/]+)/.exec(url.pathname)?.[1]||''):'';
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';
+}
+// YouTube's public title and channel name for a video. The member's link and details are never sent.
+async function youtubeDetails(id,fetcher){
+  let response,data;
+  try{response=await fetcher('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),{redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});}
+  catch{fail(503,'video_check_unavailable','YouTube could not be reached to check this video. Please try again.');}
+  if([400,401,403,404].includes(response.status)){await response.body?.cancel();fail(400,'video_unavailable','This video is private, has been removed, or does not allow other websites to play it.');}
+  if(!response.ok){await response.body?.cancel();fail(503,'video_check_unavailable','YouTube could not be reached to check this video. Please try again.');}
+  try{data=await response.json();}catch{fail(503,'video_check_unavailable','YouTube could not be reached to check this video. Please try again.');}
+  const text=(value,max)=>String(value||'').replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,max),title=text(data?.title,400),channel=text(data?.author_name,200),channelUrl=text(data?.author_url,300);
+  if(!title||!channel)fail(503,'video_check_unavailable','YouTube could not be reached to check this video. Please try again.');
+  return {title,channel,channelUrl:channelUrl.startsWith('https://www.youtube.com/')?channelUrl:''};
+}
 export async function handleApi(request,env={},context={}){
   const config=settings(env), url=new URL(request.url),path=url.pathname, method=request.method;
   const responseHeaders=new Headers({'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Vary':'Cookie','X-Content-Type-Options':'nosniff'});
@@ -337,9 +358,18 @@ export async function handleApi(request,env={},context={}){
       }
       responseHeaders.append('Set-Cookie',cookie(SESSION_COOKIE,'',0));return reply({user:null});
     }
+    // Sharing needs no account. One count for each person, item and day; a repeat is not an error,
+    // and the address is only ever held as the short-lived hash that rate() makes.
+    if(path==='/api/media/share'&&method==='POST'){
+      const id=mediaId((await jsonBody(request)).id),address=context.clientIp||request.headers.get('CF-Connecting-IP')||'unknown';
+      await rate('media-share-ip',address,60,3600);
+      try{await rate('media-share-item',address+':'+id,1,86400);}
+      catch(error){if(error instanceof ApiError&&error.code==='rate_limited')return reply({id,counted:false});throw error;}
+      return reply({...await rpc('media_share',{id}),counted:true});
+    }
     const actor=await authenticate();
     if(method!=='GET'){csrf(request,current);await rate('member-write',actor.id,120,3600);}
-    if(path.startsWith('/api/saved')&&request.headers.get('X-IDEBP-Account')!==actor.id)fail(409,'account_changed','Sign in again before synchronising this collection.');
+    if((path.startsWith('/api/saved')||path.startsWith('/api/media/'))&&request.headers.get('X-IDEBP-Account')!==actor.id)fail(409,'account_changed','Sign in again before synchronising this collection.');
 
     if(path==='/api/account'&&method==='PATCH')return reply(await rpc('account_update',await jsonBody(request),actor));
     if(path==='/api/account/export'&&method==='GET')return reply(await rpc('account_export',{},actor));
@@ -379,6 +409,23 @@ export async function handleApi(request,env={},context={}){
     if(path==='/api/saved/import'&&method==='POST')return reply(await rpc('import_saved_sources',await jsonBody(request),actor));
     const savedMatch=path.match(/^\/api\/saved\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
     if(savedMatch&&['PUT','DELETE'].includes(method))return reply(await rpc(method==='PUT'?'save_source':'remove_saved_source',{slug:savedMatch[1]},actor));
+    // Watch and listen: what this member saved, tagged and sent in.
+    if(path==='/api/media/mine'&&method==='GET')return reply(await rpc('media_mine',{},actor));
+    const mediaMatch=path.match(/^\/api\/media\/(saved|tags)\/([1-9][0-9]{0,11})$/);
+    if(mediaMatch?.[1]==='saved'&&['PUT','DELETE'].includes(method))return reply(await rpc(method==='PUT'?'media_save':'media_unsave',{id:Number(mediaMatch[2])},actor));
+    if(mediaMatch?.[1]==='tags'&&method==='PUT'){
+      const {topics}=await jsonBody(request);
+      if(!Array.isArray(topics)||topics.length>5||topics.some(t=>typeof t!=='string'||t.length>80))fail(400,'invalid_details','Choose up to five topics from the list.');
+      return reply(await rpc('media_tag',{id:Number(mediaMatch[2]),topics},actor));
+    }
+    if(path==='/api/media/submissions'&&method==='POST'){
+      const body=await jsonBody(request),videoId=youtubeId(body.url);
+      if(!videoId)fail(400,'invalid_video','Enter the address of one YouTube video.');
+      if(body.owner!==true)fail(400,'owner_required','Confirm that you run the channel or work for the organisation that does.');
+      await rate('media-submit',actor.id,20,86400);
+      const video=await youtubeDetails(videoId,fetcher);
+      return reply({...await rpc('media_submit',{videoId,...video},actor),title:video.title,channel:video.channel},202);
+    }
     if(path==='/api/auth/password-change'&&method==='POST'){
       const body=await jsonBody(request);
       if(typeof body.password!=='string'||body.password.length<12||body.password.length>128)fail(400,'invalid_details','Use a password of at least 12 characters.');
