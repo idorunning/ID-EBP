@@ -7,7 +7,7 @@
 | Pages, filters and record lists | `public/site-data.js` |
 | Counting, themes, kinds and regions | `public/site-data-model.js` |
 | Drawings | `public/site-data-charts.js`, `public/site-data.css` |
-| Figures and record lists | `supabase/migrations/20261226150000_site_data_page.sql` |
+| Figures and record lists | `supabase/migrations/20261226150000_site_data_page.sql`, `20261226160000_site_data_current_translations.sql` |
 
 ## How it stays live
 
