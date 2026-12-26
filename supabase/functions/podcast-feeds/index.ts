@@ -1,8 +1,7 @@
 // Nightly podcast check (23 Dec 2026). Reads the RSS feed of every published podcast and
 // stages episodes from the last 60 days that are not held yet, as 'unchecked'. The nightly
 // checks write the summary and topics and decide what is published; nothing here publishes.
-// YouTube is not read: its robots.txt disallows the feed address, so new videos need the
-// YouTube Data API. Called by pg_cron 'podcast-feeds-nightly' with the shared cron token.
+// YouTube is handled by the youtube-videos function. Called by pg_cron 'podcast-feeds-nightly' with the shared cron token.
 import postgres from "npm:postgres@3.4.4";
 import { parseFeed, publicHttps } from "../_shared/podcast-feed.ts";
 
