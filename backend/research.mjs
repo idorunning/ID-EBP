@@ -1,4 +1,4 @@
-import {planSearch,topicSuggestions,keywordPrefixScore} from '../public/search-topics.js';
+import {planSearch,topicSuggestions,keywordPrefixScore,normaliseSearch,SEARCH_TOPICS} from '../public/search-topics.js';
 // Public catalogue reads use only a publishable key and invoker/RLS functions.
 const RESEARCH_ORIGIN='https://hvwmystbqlocjixvwgfl.supabase.co';
 const RESEARCH_KEY='sb_publishable_0fhRn9kYUd8Ur7g9TuCzJQ_Zdu5aIRk';
@@ -30,6 +30,41 @@ export function researchSearchBody(params){
  strictTopics:plan.topics.some(t=>t.id==='residential-burglary'),domesticTopic:plan.topicGroups.flat().includes('domestic-abuse'),burglaryTopic:plan.topicGroups.flat().includes('burglary')}};
  return {body,plan};
 }
+async function searchCatalogue(route,body){
+ const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+route,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+ if(!reply.ok)throw Error('Catalogue unavailable');
+ return reply.json();
+}
+// Ready-made first pages for common searches. The list is fixed here and is never taken from what visitors
+// type. Broad words match much of the catalogue, so they are the slowest to work out during a visit.
+const COMMON_WORDS=['police','policing','crime','research','officers','police officers','justice','criminal justice','security','violence','prevention','crime prevention','investigation','safety','training','police training','community','law enforcement','victims','evaluation','drugs','technology','children','youth','women','terrorism','prison','homicide','knife crime','gangs','probation','hate crime','artificial intelligence','facial recognition','drones','human trafficking','missing people','social media','recruitment','diversity'];
+export const SAVED_SEARCHES=[...new Set([...COMMON_WORDS,...SEARCH_TOPICS.map(t=>t.label)].map(normaliseSearch))];
+// Raise the number in the prefix to drop every saved copy at once.
+const SAVED_PREFIX='search:1:',SAVED_REFRESH=20*3600000,SAVED_TTL=3*86400;
+// Only a plain search for a listed phrase, first page, with no filters.
+export function savedSearchKey(body){
+ const f=body.search_plan.filters,q=normaliseSearch(body.q);
+ return body.exact_match||body.page_number!==1||body.selected_tags.length||body.source_filter||f.studyType||f.yearFrom||f.yearTo||!SAVED_SEARCHES.includes(q)?null:SAVED_PREFIX+q;
+}
+// Runs on the five-minute schedule and refreshes each saved search about once a day. A failed one is
+// tried again on a later run, and the previous copy stays in use for up to three days.
+export async function refreshSavedSearches(env,{now=Date.now(),limit=2}={}){
+ if(!env.SAVED_SEARCHES||!env.AI)return {enabled:false,saved:0,failed:0,due:0};
+ const stored=new Map((await env.SAVED_SEARCHES.list({prefix:SAVED_PREFIX})).keys.map(k=>[k.name,k.metadata?.at||0]));
+ const due=SAVED_SEARCHES.filter(q=>now-(stored.get(SAVED_PREFIX+q)||0)>=SAVED_REFRESH),start=due.length?Math.floor(now/300000)%due.length:0;
+ let saved=0,failed=0;
+ for(const q of [...due.slice(start),...due.slice(0,start)].slice(0,limit)){
+  try{
+   const {body,plan}=researchSearchBody(new URLSearchParams({q}));
+   body.query_embedding=await embedSearch(env,plan.semanticText);
+   if(!body.query_embedding)throw Error('Search meaning unavailable');
+   const data=await searchCatalogue('search_research_v2',body);
+   if(data.semanticAvailable!==true||!data.results?.length)throw Error('Incomplete result');
+   await env.SAVED_SEARCHES.put(SAVED_PREFIX+q,JSON.stringify(data),{expirationTtl:SAVED_TTL,metadata:{at:now}});saved++;
+  }catch{failed++;}
+ }
+ return {enabled:true,saved,failed,due:due.length};
+}
 export async function handleResearch(request,security={},env={}){
  const u=new URL(request.url),p=u.searchParams;
  if(!['GET','HEAD'].includes(request.method))return Response.json({error:'Read-only endpoint'},{status:405,headers:{...security,Allow:'GET, HEAD'}});
@@ -41,12 +76,13 @@ export async function handleResearch(request,security={},env={}){
  const route=u.pathname==='/api/research/tags'?'research_tags':u.pathname==='/api/research/stats'?'research_stats':u.pathname==='/api/research/filters'?'research_filters':'search_research_v2';
  const {body:searchBody,plan}=researchSearchBody(p);
  const body=['research_stats','research_filters'].includes(route)?{}:route==='research_tags'?{prefix:(p.get('q')||'').slice(0,100)}:searchBody;
- if(route==='search_research_v2'&&!plan.exact&&plan.semanticText&&boundedAiRequest(request))body.query_embedding=await embedSearch(env,plan.semanticText);
+ const savedKey=route==='search_research_v2'&&env.SAVED_SEARCHES?savedSearchKey(body):null;
+ // If the saved copy cannot be read, the search runs as normal.
+ const ready=savedKey?await env.SAVED_SEARCHES.get(savedKey,'json').catch(()=>null):null;
+ if(!ready&&route==='search_research_v2'&&!plan.exact&&plan.semanticText&&boundedAiRequest(request))body.query_embedding=await embedSearch(env,plan.semanticText);
  try{
-  const reply=await fetch(RESEARCH_ORIGIN+'/rest/v1/rpc/'+route,{method:'POST',headers:{apikey:RESEARCH_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
-  if(!reply.ok)throw Error('Catalogue unavailable');
-  let data=await reply.json();
-  if(route==='search_research_v2')data={...data,interpretation:{exact:plan.exact,corrected:plan.corrected,corrections:plan.corrections,topics:plan.topics.map(({id,label})=>({id,label})),intents:plan.intents.map(({id,label})=>({id,label})),related:plan.related,suggestions:plan.suggestions},semanticAvailable:Boolean(body.query_embedding)&&data.semanticAvailable===true};
+  let data=ready||await searchCatalogue(route,body);
+  if(route==='search_research_v2')data={...data,interpretation:{exact:plan.exact,corrected:plan.corrected,corrections:plan.corrections,topics:plan.topics.map(({id,label})=>({id,label})),intents:plan.intents.map(({id,label})=>({id,label})),related:plan.related,suggestions:plan.suggestions},semanticAvailable:Boolean(ready||body.query_embedding)&&data.semanticAvailable===true};
   if(route==='research_tags'){
    const prefix=p.get('q')||'',local=topicSuggestions(prefix),catalogue=plan.topics.length?[]:data.filter(t=>keywordPrefixScore(t.tag,prefix)>0).sort((a,b)=>keywordPrefixScore(b.tag,prefix)-keywordPrefixScore(a.tag,prefix));
    const merged=new Map(local.map(t=>[t.tag.toLowerCase(),t]));
