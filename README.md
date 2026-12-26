@@ -37,6 +37,7 @@ The [17 October code/security review](docs/audits/2026-10-17-code-review.md) rec
 | `public/styles.css` | Responsive design, accessibility and print rules |
 | `src/worker.mjs` | Static serving, security headers and authenticated API proxy |
 | `docs/build-specification.md` | Roles, workflows, scope, ranking and integrations |
+| `docs/site-data.md` | The live infographic at `/site-data`: figures, drill-down pages and hourly refresh |
 | `docs/privacy-notice-draft.md` | Proposed production notice and publication gates |
 | `supabase/migrations/` | Ordered database migrations, applied to the dedicated project and tested locally |
 | `supabase/seed.sql` | Repeatable public editorial seed, with no accounts or claimed ownership |

@@ -136,6 +136,9 @@ const EXPLORE={
    p_language:/^[a-z]{2,3}$/.test(p.get('language')||'')?p.get('language'):'',p_channel:CHANNEL_SLUG.test(text('channel'))?text('channel'):'',p_page:Math.max(1,Math.min(1000,parseInt(p.get('page'),10)||1)),p_size:Math.max(1,Math.min(48,parseInt(p.get('size'),10)||24))}};},
  channels:p=>{const slug=(p.get('slug')||'').slice(0,80);return slug&&!CHANNEL_SLUG.test(slug)?null:{rpc:'explore_media_channels',body:{p_slug:slug}};},
  episode:p=>/^[1-9][0-9]{0,11}$/.test(p.get('id')||'')?{rpc:'explore_media_episode',body:{p_id:Number(p.get('id'))}}:null,
+ // The /site-data page: hourly figures, and the records behind a choice made on it.
+ 'site-data':()=>({rpc:'site_data',body:{}}),
+ 'site-records':p=>{const f={};for(const k of ['language','country','source','study','has','missing','kinds','notKinds']){const v=p.get(k);if(v&&v.length<=600)f[k]=v;}for(const k of ['yearFrom','yearTo'])if(/^\d{4}$/.test(p.get(k)||''))f[k]=p.get(k);if(/^(\d|1[0-3])$/.test(p.get('theme')||''))f.theme=p.get('theme');if(p.get('noYear')==='1')f.noYear='1';return {rpc:'site_data_records',body:{p_filters:f,p_page:Math.max(1,Math.min(200,parseInt(p.get('page'),10)||1))}};},
  countries:()=>({rpc:'explore_countries',body:{}}),
  country:p=>/^[A-Za-z]{2}$/.test(p.get('code')||'')?{rpc:'explore_country',body:{p_code:p.get('code').toUpperCase()}}:null
 };
