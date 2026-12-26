@@ -16,3 +16,11 @@ The function builds its SQL from fixed text inside the function. Values from vis
 - `indexedTotal` assumes one search document per record, which the refresh trigger guarantees.
 - Very broad single words, such as "police", match most of the catalogue. Every match is still scored, so these stay the slowest searches.
 - `tests/database/research-search.test.mjs` compares this version with the full scan it replaced. A deliberate ranking change should update that test.
+
+## Keeping the data in memory
+
+Stored indexes sit on disk. When the site has been quiet, other work pushes them out of memory and the next search has to read them back, which can take longer than the site waits. The scheduled job `warm-research-search` runs `private.warm_research_search()` every five minutes to re-read them. It changes no data and costs nothing extra.
+
+- To see whether the data still fits in memory, compare run times in `cron.job_run_details`. A run takes well under a second when everything is already in memory and several seconds when it had to come from disk.
+- If most runs are slow, the data has outgrown the memory. The choices are storing ready-made results for the most common searches, or a larger Supabase size, which costs money.
+- To stop it: `select cron.unschedule('warm-research-search');`
