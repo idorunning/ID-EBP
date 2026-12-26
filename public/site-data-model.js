@@ -103,7 +103,7 @@ export function breakdown(d,f={}){
 export function overview(d){
  const r=d.records,F=FLAGS,en=d.languages.indexOf('en');
  const count=bit=>{let c=0;for(const f of r.f)if(f&bit)c++;return c;};
- const full={url:count(F.url),tags:count(F.tags),authors:count(F.authors),publication:count(F.publication),summary:count(F.summary),frSummary:count(F.frSummary),esSummary:count(F.esSummary),doi:count(F.doi),open:count(F.open),year:0,language:0,study:0,enTitle:0,frTitle:count(F.frTitle),esTitle:count(F.esTitle)};
+ const full={url:count(F.url),tags:count(F.tags),authors:count(F.authors),publication:count(F.publication),summary:count(F.summary),frSummary:count(F.frSummary),esSummary:count(F.esSummary),bothSummaries:r.f.filter(f=>f&F.frSummary&&f&F.esSummary).length,doi:count(F.doi),open:count(F.open),year:0,language:0,study:0,enTitle:0,frTitle:count(F.frTitle),esTitle:count(F.esTitle)};
  let publisherTitles=0,notEnglish=0;
  const byLanguage=d.languages.map(code=>({code,name:languageName(code),n:0,enTitle:0,frTitle:0,esTitle:0,summary:0,frSummary:0,esSummary:0,tags:0,study:0}));
  const years=new Map(),kinds=tally(6),studies=tally(d.studies.length),themes=THEMES.map(()=>({n:0,periods:tally(6),studies:tally(d.studies.length)})),periods=tally(6),pairs=new Map();
