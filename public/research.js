@@ -1,4 +1,5 @@
 import {catalogueTotal,applyLiveStats} from './live-stats.js';
+import {ui} from './ui-copy.js';
 import {searchMediaSection,rememberEpisodes,bindPlayers} from './media.js';
 import {topicSuggestions,planSearch,normaliseSearch} from './search-topics.js';
 
@@ -27,11 +28,11 @@ export function researchForm(query='',home=false,params=new URLSearchParams(),so
  return `<form class="research-form ${home?'research-form-home':''}" id="research-form" action="/research" method="get" role="search" aria-label="Search the directory and research catalogue">
   ${home?'<input type="hidden" name="scope" value="both">':''}
   <label class="research-query-label${home?' sr-only':''}" for="research-query">Topic or keyword</label>
-  <div class="research-query-wrap"><div class="research-input-row"><input type="search" id="research-query" name="q" value="${escape(query)}" maxlength="300" autocomplete="off" placeholder="Type a topic, for example robbery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="research-suggestions" aria-describedby="research-help"><button class="button research-submit" type="submit" aria-label="Search">${MAGNIFIER}<span class="research-submit-text">Search</span></button></div><div id="research-suggestions" class="research-suggestions" role="listbox" aria-label="Suggested topics" hidden></div></div>
+  <div class="research-query-wrap"><div class="research-input-row"><input type="search" id="research-query" name="q" value="${escape(query)}" maxlength="300" autocomplete="off" placeholder="${escape(ui('placeholder'))}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="research-suggestions" aria-describedby="research-help"><button class="button research-submit" type="submit" aria-label="Search">${MAGNIFIER}<span class="research-submit-text">Search</span></button></div><div id="research-suggestions" class="research-suggestions" role="listbox" aria-label="Suggested topics" hidden></div></div>
   <div id="research-selected" class="research-chips research-selected" aria-label="Selected search topics"></div>
   ${home?'':`<fieldset class="search-scope"><legend class="sr-only">Show</legend>${[['both','All'],['research','Research'],['sources','Sources']].map(([value,label])=>`<label><input type="radio" name="scope" value="${value}"${scope===value?' checked':''}><span>${label}</span></label>`).join('')}</fieldset>`}
   <div class="research-form-footer"><p class="research-help" id="research-help"></p>
-  <details class="research-advanced"${advanced?' open':''}><summary>Filters<span id="research-filter-count"></span></summary><div class="research-advanced-content">
+  <details class="research-advanced"${advanced?' open':''}><summary>${ui('filters')}<span id="research-filter-count"></span></summary><div class="research-advanced-content">
    <fieldset class="research-filter-section" data-filter-scope="research"><legend>Research filters</legend><div class="research-advanced-grid">
     <label>Source<select id="research-source" name="source"><option value="">All sources</option>${sources.filter(s=>s.status!=='hidden').slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${escape(s.id)}"${params.get('source')===s.id?' selected':''}>${escape(s.name)}</option>`).join('')}${params.get('source')&&!sources.some(s=>s.status!=='hidden'&&s.id===params.get('source'))?`<option value="${escape(params.get('source'))}" selected>${escape(sources.find(s=>s.id===params.get('source'))?.name||params.get('source'))}</option>`:''}</select></label>
     <label>Study type<select id="research-study-type" name="studyType">${studyTypeOptions(params.get('studyType')||'')}</select></label>
@@ -49,10 +50,10 @@ export function researchForm(query='',home=false,params=new URLSearchParams(),so
  </form>`;
 }
 
-export function researchPage(params,sources=[]){return `<section class="container research-head search-hero" id="search-hero"><p class="eyebrow">Search ID-EBP</p><h1>Find policing research</h1><p class="research-intro">Type a topic, such as robbery, and press the magnifying glass. You can then ask the research assistant to explore it further.</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
+export function researchPage(params,sources=[]){return `<section class="container research-head search-hero" id="search-hero"><p class="eyebrow">${ui('searchEyebrow')}</p><h1>${ui('searchTitle')}</h1><p class="research-intro">${ui('searchText')}</p>${researchForm(params.get('q')||'',false,params,sources)}<div id="research-interpretation" class="research-interpretation" aria-live="polite"></div></section>
  ${searchLanding()}
  <section class="container research-layout" id="search-results"><div><div id="search-assistant" class="search-assistant-host"></div><div class="research-toolbar"><p id="research-count" role="status">Preparing your search…</p></div>
- <section id="search-source-results" class="search-source-results" aria-label="Source results"></section><section id="search-media-results" class="search-media-results" aria-label="Videos and podcasts" hidden></section><section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>Research</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
+ <section id="search-research-section" aria-label="Research results"><div class="search-section-heading"><h2>${ui('research')}</h2><p id="research-record-count" role="status"></p></div><div id="research-results" aria-busy="true"></div></section><section id="search-media-results" class="search-media-results" aria-label="Videos and podcasts" hidden></section><section id="search-source-results" class="search-source-results" aria-label="Source results"></section><nav id="research-pagination" class="pagination" aria-label="Result pages"></nav></div>
  <aside class="research-aside"><div id="research-related-topics"></div><details><summary>About these results</summary><p><strong>Research</strong> includes studies, evidence reviews, practical resources and collection pages. <strong>Sources</strong> are organisations, publications and people that share them.</p><p>Search matches indicate relevance, not research quality. Independent appraisal and some publication, tagging and full-text checks are still pending.</p><p>Search topics may be identified automatically from the available catalogue text. Access information describes what was recorded during cataloguing; check the original website for current availability.</p><p>Related results use the meaning of available titles and descriptions. Records with limited descriptions may be harder to find.</p></details><a class="text-link" href="/directory">Browse all sources →</a></aside></section>`;}
 
 // The search page opens on a short list of areas to click into, not the whole catalogue.
@@ -77,14 +78,14 @@ const OTHER_WAYS=[
  ['/channels','Channels and audio','Videos and podcasts you can play here'],
  ['/explore','Explore','Research in practice, news, trials and events']
 ];
-export function searchLanding(){return `<section class="search-landing" id="search-landing" aria-labelledby="search-areas-title"><div class="container"><h2 id="search-areas-title">Start with an area of interest</h2><p class="search-landing-intro">Choose an area to see its research, or type your own topic above.</p><ul class="search-areas">${SEARCH_AREAS.map(([label,hint])=>`<li><button type="button" class="search-area" data-topic-query="${escape(label)}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></button></li>`).join('')}</ul><h2 class="search-other-title">Other ways in</h2><ul class="search-other">${OTHER_WAYS.map(([path,label,hint])=>`<li><a href="${path}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></a></li>`).join('')}</ul></div></section>`;}
+export function searchLanding(){return `<section class="search-landing" id="search-landing" aria-labelledby="search-areas-title"><div class="container"><h2 id="search-areas-title">${ui('areasTitle')}</h2><p class="search-landing-intro">${ui('areasText')}</p><ul class="search-areas">${SEARCH_AREAS.map(([label,hint])=>`<li><button type="button" class="search-area" data-topic-query="${escape(label)}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></button></li>`).join('')}</ul><h2 class="search-other-title">${ui('otherWays')}</h2><ul class="search-other">${OTHER_WAYS.map(([path,label,hint])=>`<li><a href="${path}"><strong>${escape(label)}</strong><span>${escape(hint)}</span></a></li>`).join('')}</ul></div></section>`;}
 
 // The research assistant picks up the searched topic as its question.
 export function assistantQuestion(topic){const text=String(topic||'').trim().replace(/\s+/g,' ').slice(0,300);if(!text)return '';return /\?$/.test(text)||text.split(' ').length>8?text:`What does the research say about ${text}?`;}
 export function assistantLink(topic,mode){const p=new URLSearchParams({q:assistantQuestion(topic),mode});if(mode!=='report')p.set('start','1');return '/research-assistant?'+p;}
 export function assistantPanel(topic){
  const text=String(topic||'').trim();if(!text)return '';
- return `<aside class="search-assistant" aria-labelledby="search-assistant-title"><div><h2 id="search-assistant-title">What does this research say?</h2><p>The research assistant reads these records and explains them, with a link to every study.</p></div><a class="search-assistant-go" href="${escape(assistantLink(text,'search'))}">Ask the research assistant</a></aside>`;
+ return `<aside class="search-assistant" aria-labelledby="search-assistant-title"><div><h2 id="search-assistant-title">What does this research say?</h2><p>The research assistant reads these records and explains them, with a link to every study.</p></div><a class="search-assistant-go" href="${escape(assistantLink(text,'search'))}">${escape(ui('askAssistant'))}</a></aside>`;
 }
 
 function usefulSummary(text){return text&&!/Stage \d+ inventory record|Item.level review has not yet been performed|Login or Register for Access|Hit enter to search or ESC to close|^Publisher-listed resource\. Metadata recorded for discovery; independent evidence appraisal pending\.$|^Public repository metadata entry\. Eligibility and the underlying publication have not been verified\.$|^Resource identified in the official source listing\. Content and evidence have not yet been independently appraised\.$/i.test(text.trim());}
@@ -220,7 +221,7 @@ export function bindResearch({params,sources=[],searchSources}){
   const collection=scope(),host=document.getElementById('search-source-results');host.hidden=collection==='research';
   if(collection==='research'||collection==='both'&&!matches.length){host.hidden=true;host.innerHTML='';return;}
   const shown=collection==='sources'?matches.slice((page-1)*20,page*20):matches.slice(0,3);
-  host.innerHTML=`<div class="search-section-heading"><h2>Sources</h2><p>${fmt(matches.length)} ${matches.length===1?'source':'sources'}</p></div>`+
+  host.innerHTML=`<div class="search-section-heading"><h2>${ui('sourcesHeading')}</h2><p>${fmt(matches.length)} ${matches.length===1?'source':'sources'}</p></div>`+
    (shown.length?shown.map(sourceSearchCard).join(''):'<div class="empty-state"><h3>No matching sources</h3><p>Try a broader topic or remove a source filter.</p></div>')+
    (collection==='both'&&matches.length>3?`<button type="button" class="text-link search-view-sources" data-show-sources>View all ${fmt(matches.length)} sources →</button>`:'');
  }
