@@ -11,7 +11,10 @@ const post=(path,body,headers={})=>new Request('https://www.id-ebp.org'+path,{me
 // read makes its own anonymous upstream request (shared promises caused 503s).
 test('200 simultaneous public reads each make an anonymous upstream request, with no stale cache after withdrawal',async t=>{
  const original=globalThis.fetch;t.after(()=>globalThis.fetch=original);const calls=[],env=proxyEnv();let published=true;
- globalThis.fetch=async(url,options)=>{calls.push({url,headers:options.headers});await new Promise(resolve=>setTimeout(resolve,10));return Response.json(published?community():{authoritative:true,sources:{}});};
+ globalThis.fetch=async(url,options)=>{
+  // A source page also reads its public research titles; this test counts directory reads.
+  if(String(url).includes('/rest/v1/rpc/search_research_v2')){assert.equal(new Headers(options.headers).get('Cookie'),null);return Response.json({total:0,results:[]});}
+  calls.push({url,headers:options.headers});await new Promise(resolve=>setTimeout(resolve,10));return Response.json(published?community():{authoritative:true,sources:{}});};
  const started=performance.now();
  const responses=await Promise.all(Array.from({length:200},(_,i)=>worker.fetch(new Request('https://www.id-ebp.org'+(i%2?'/source/live':'/api/community'),{headers:{Cookie:'member-'+i}}),env)));
  assert.equal(calls.length,200);for(const call of calls)assert.equal(new Headers(call.headers).get('Cookie'),null);

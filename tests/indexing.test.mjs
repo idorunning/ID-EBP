@@ -24,7 +24,7 @@ test('claim links are nofollow and real member pages are noindex rather than 404
 });
 test('overlapping page requests each read the catalogue and never share a promise',async t=>{
  const original=globalThis.fetch;t.after(()=>globalThis.fetch=original);let calls=0;
- const inner=fixture([['a','GB',[]]]);globalThis.fetch=async(...a)=>{calls++;await new Promise(r=>setTimeout(r,20));return inner(...a);};
+ const inner=fixture([['a','GB',[]]]);globalThis.fetch=async(...a)=>{if(String(a[0]).includes('/rpc/search_research_v2'))return Response.json({total:0,results:[]});calls++;await new Promise(r=>setTimeout(r,20));return inner(...a);};
  const res=await Promise.all(['/source/a','/directory','/about'].map(get));
  assert.deepEqual(res.map(r=>r.status),[200,200,200]);assert.equal(calls,3);
 });
