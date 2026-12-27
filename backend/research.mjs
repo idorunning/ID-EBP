@@ -65,6 +65,21 @@ export async function refreshSavedSearches(env,{now=Date.now(),limit=2}={}){
  }
  return {enabled:true,saved,failed,due:due.length};
 }
+// The research listed from one source, for its server-rendered page. Kept in
+// memory for an hour; if the catalogue is slow or down the page simply omits it.
+const sourceLists=new Map();
+export async function researchForSource(slug,{wait=2500,now=Date.now()}={}){
+ const saved=sourceLists.get(slug);
+ if(saved&&now-saved.at<3600000)return saved.data;
+ let timer;
+ const data=await Promise.race([
+  searchCatalogue('search_research_v2',researchSearchBody(new URLSearchParams({source:slug})).body).then(r=>Array.isArray(r?.results)?{total:r.total,results:r.results.map(({title,title_en,title_translations,url,authors,language})=>({title,title_en,title_translations,url,authors,language}))}:null).catch(()=>null),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve(null),wait);})
+ ]);
+ clearTimeout(timer);
+ if(data){if(sourceLists.size>=500)sourceLists.clear();sourceLists.set(slug,{at:now,data});}
+ return data;
+}
 export async function handleResearch(request,security={},env={}){
  const u=new URL(request.url),p=u.searchParams;
  if(!['GET','HEAD'].includes(request.method))return Response.json({error:'Read-only endpoint'},{status:405,headers:{...security,Allow:'GET, HEAD'}});
