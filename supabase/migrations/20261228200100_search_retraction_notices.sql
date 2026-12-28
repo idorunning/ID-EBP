@@ -1,5 +1,10 @@
 -- Search results carry a record's retraction notice. The function is otherwise the one from 20261225232218.
 -- snapshot: none (replaces one function; no rows change)
+
+-- Load pgvector and pg_trgm first so their settings can be attached to the function.
+select '[1]'::extensions.vector;
+select extensions.similarity('a','a');
+
 create or replace function public.search_research_v2(q text default '',selected_tags text[] default '{}',page_number integer default 1,source_filter text default '',search_plan jsonb default '{}',query_embedding extensions.vector default null,exact_match boolean default false)
  returns jsonb language plpgsql stable security invoker
  set search_path='' set statement_timeout='10s'
@@ -155,7 +160,10 @@ as $function$
  end;
 $function$;
 
--- Replacing a function drops the two settings added after it was first made.
-select '[1]'::extensions.vector;
-alter function public.search_research_v2(text,text[],integer,text,jsonb,extensions.vector,boolean) set hnsw.iterative_scan='relaxed_order';
-alter function public.search_research_v2(text,text[],integer,text,jsonb,extensions.vector,boolean) set hnsw.max_scan_tuples='20000';
+-- Replacing a function drops the two settings added after it was first made. Only pgvector 0.8 has them.
+do $$ begin
+ if (select string_to_array(extversion,'.')::integer[] from pg_extension where extname='vector')>=array[0,8] then
+ alter function public.search_research_v2(text,text[],integer,text,jsonb,extensions.vector,boolean) set hnsw.iterative_scan='relaxed_order';
+ alter function public.search_research_v2(text,text[],integer,text,jsonb,extensions.vector,boolean) set hnsw.max_scan_tuples='20000';
+ end if;
+end $$;
