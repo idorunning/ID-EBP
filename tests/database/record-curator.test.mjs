@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {searchFixture} from './research-search.test.mjs';
+
+const migration=name=>readFile(new URL('../../supabase/migrations/'+name,import.meta.url),'utf8');
+
+async function open(t){
+ const db=await searchFixture();t.after(()=>db.close());
+ // Production columns and tables the curator uses that the search fixture does not build.
+ await db.exec(`create schema if not exists net;create schema vault;create table if not exists public.sources(id uuid primary key default gen_random_uuid(),slug text,name text);
+  alter table public.research_records add column if not exists doi text, add column if not exists year int, add column if not exists access_std text, add column if not exists language text, add column if not exists study_type text;
+  create table if not exists private.verification_items(batch_id int,record_id text references public.research_records(id),primary key(batch_id,record_id));
+  create table if not exists private.research_enrichment_evidence(record_id text references public.research_records(id) on delete cascade,note text);
+  create table if not exists staging.study_type_items(record_id text primary key references public.research_records(id) on delete cascade,study_type text);
+  create table if not exists staging.haiku_summaries(record_id text primary key references public.research_records(id) on delete cascade,source_text text);
+  create table if not exists public.research_practice(id int primary key,record_id text references public.research_records(id) on delete set null);
+  create table if not exists public.news_items(id int primary key,cited_record_id text references public.research_records(id) on delete set null);
+  create table vault.decrypted_secrets(name text,decrypted_secret text);
+  create table net._http_response(id bigint,status_code int,content text);
+  create sequence net.ids;create table net.sent(id bigint,url text);
+  create function net.http_get(url text,headers jsonb,timeout_milliseconds int) returns bigint language sql as $$insert into net.sent select nextval('net.ids'),url returning id$$;`);
+ for(const f of ['20261116100605_database_safety_catch.sql','20261116102848_safety_catch_null_approval_fix.sql','20261214043000_pre_change_snapshots.sql','20261214051000_snapshot_functions_owner_only.sql'])await db.exec(await migration(f));
+ return db;
+}
+const title='A systematic review of hot spots policing and crime displacement';
+const add=(db,id,extra={})=>{const r={id,source:'alpha',source_slug:'alpha',title,url:'https://fixture.test/'+id,summary:'',authors:'',tags:[],doi:'10.1/x',year:2020,...extra},k=Object.keys(r);
+ return db.query(`insert into public.research_records(${k}) values(${k.map((_,i)=>'$'+(i+1))})`,Object.values(r));};
+const all=async(db,q)=>(await db.query(q)).rows;
+
+test('exact copies are merged nightly, keep what each adds, and can be undone for good',async t=>{
+ const db=await open(t);
+ await add(db,'keep',{summary:'Crime fell near treated places.'});
+ await add(db,'copy',{authors:'Ann Author',title:title.toUpperCase(),tags:['hot spots']});
+ await add(db,'other-year',{year:2012,doi:'10.1/y'});await add(db,'later',{year:2015,doi:'10.1/y'});
+ await db.exec("insert into private.verification_items values(1,'copy');insert into staging.haiku_summaries values('copy','text');insert into public.news_items values(1,'copy')");
+ await db.exec(await migration('20261228200000_record_curator.sql'));
+ assert.deepEqual(await all(db,"select record_id,other_id,certainty from private.record_findings where kind='duplicate' order by record_id"),
+  [{record_id:'copy',other_id:'keep',certainty:'safe'},{record_id:'other-year',other_id:'later',certainty:'review'}]);
+ assert.equal((await all(db,'select private.curator_nightly() n'))[0].n,1);
+ assert.equal((await all(db,"select * from public.research_records where id='copy'")).length,0);
+ assert.deepEqual((await all(db,"select authors,tags,summary from public.research_records where id='keep'"))[0],{authors:'Ann Author',tags:['hot spots'],summary:'Crime fell near treated places.'});
+ assert.equal((await all(db,'select cited_record_id from public.news_items'))[0].cited_record_id,'keep');
+ assert.equal((await all(db,'select * from private.change_snapshots')).length,1);
+ await db.exec("select private.record_restore('copy')");
+ assert.deepEqual((await all(db,"select authors,tags from public.research_records where id='keep'"))[0],{authors:'',tags:[]});
+ assert.equal((await all(db,"select authors from public.research_records where id='copy'"))[0].authors,'Ann Author');
+ assert.equal((await all(db,'select * from private.verification_items')).length,1);
+ assert.equal((await all(db,'select * from staging.haiku_summaries')).length,1);
+ assert.equal((await all(db,'select cited_record_id from public.news_items'))[0].cited_record_id,'copy');
+ assert.equal((await all(db,"select * from public.research_search_documents where record_id='copy'")).length,1);
+ assert.equal((await all(db,'select private.curator_nightly() n'))[0].n,0,'an undone merge is not repeated');
+});
+
+test('retractions come from titles, or from OpenAlex and Crossref agreeing, and reach search results',async t=>{
+ const db=await open(t);
+ await add(db,'titled',{title:'RETRACTED ARTICLE: Patrol dosage and burglary',doi:'10.1/titled'});
+ await add(db,'agreed',{title:'Patrol dosage and street robbery',doi:'10.1/agreed'});
+ await add(db,'doubt',{title:'Body worn cameras and complaints',doi:'10.1/doubt'});
+ await db.exec(await migration('20261228200000_record_curator.sql'));
+ await db.exec(await migration('20261228200100_search_retraction_notices.sql'));
+ assert.equal((await all(db,'select staging.retraction_start() n'))[0].n,1);
+ assert.match((await all(db,'select url from net.sent'))[0].url,/is_retracted:true/);
+ await db.query('insert into net._http_response values(1,200,$1)',[JSON.stringify({results:[{doi:'https://doi.org/10.1/agreed'},{doi:'https://doi.org/10.1/doubt'},{doi:'https://doi.org/10.1/not-asked'}]})]);
+ await db.exec('select staging.retraction_collect()');
+ for(const {id,url} of await all(db,"select id,url from net.sent where url like '%crossref%'"))
+  await db.query('insert into net._http_response values($1,200,$2)',[id,JSON.stringify({message:{'updated-by':url.endsWith('agreed')?[{type:'retraction'}]:[]}})]);
+ assert.equal((await all(db,'select staging.retraction_collect() n'))[0].n,1);
+ assert.deepEqual((await all(db,'select record_id from public.research_notices order by 1')).map(r=>r.record_id),['agreed','titled']);
+ assert.deepEqual(await all(db,"select record_id,certainty,status from private.record_findings where kind='retraction' order by 1"),
+  [{record_id:'agreed',certainty:'safe',status:'done'},{record_id:'doubt',certainty:'review',status:'open'}]);
+ assert.equal((await all(db,'select count(*)::int n from staging.retraction_checks'))[0].n,3);
+ await db.exec('set role anon');
+ const result=(await all(db,"select public.search_research_v2('burglary') r"))[0].r;
+ assert.equal(result.results.find(r=>r.id==='titled').notice,'retracted');
+ await db.exec('reset role');
+ assert.match((await all(db,"select array_to_string(proconfig,',') c from pg_proc where proname='search_research_v2'"))[0].c,/iterative_scan.*max_scan_tuples/);
+});
