@@ -81,7 +81,8 @@ test('nightly run streams a verified idebp-backup-v2 file that decrypt-backup.py
   // 2026-12-06 is a Sunday: the run also makes a weekly copy.
   await worker.scheduled({ scheduledTime: Date.parse('2026-12-06T02:23:00Z') }, env);
 
-  assert.equal(mail.length, 1, mail.map((x) => x.subject + ' ' + x.text).join(' | '));
+  assert.equal(mail.length, 2, mail.map((x) => x.subject + ' ' + x.text).join(' | '));
+  assert.equal(mail[1].subject, 'ID-EBP landmark: 50,000 research records');
   assert.match(mail[0].subject, /^ID-EBP backup OK: nightly backup 2026-12-06, 50,000 records/);
   const m = JSON.parse(Buffer.from(r2.store.get('latest.json').data));
   assert.deepEqual(m.counts, { 'public.sources': 140, 'public.research_records': 50000 });
@@ -268,4 +269,13 @@ test('nightly cron starts one Workflow instance per day; a missing nightly backu
   assert.equal(mail.length, 3, 'no alerts once it has run');
   await minute('2026-12-28T05:00:00Z');
   assert.ok(mail.slice(3).some((m) => /no nightly backup today/.test(m.subject) && /daily\/2026-12-28/.test(m.text)));
+});
+
+test('passing a growth landmark sends one email, once', async () => {
+  const { mail, queue, minute, wf } = wfEnv(40100);
+  const run = async (at) => { const id = await queue(); await minute(at); await wf.run(`ondemand-${id}`); };
+  await run('2026-12-29T04:01:00Z');
+  await run('2026-12-29T04:30:00Z');
+  const marks = mail.filter((m) => /landmark/.test(m.subject));
+  assert.deepEqual(marks.map((m) => m.subject), ['ID-EBP landmark: 40,000 research records']);
 });

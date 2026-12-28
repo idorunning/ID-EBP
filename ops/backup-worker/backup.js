@@ -47,8 +47,8 @@ function pemToDer(pem) {
 }
 
 async function sendMail(env, subject, text) {
-  try { await env.EMAIL.send({ to: ALERT_TO, from: { email: FROM, name: 'ID-EBP backups' }, subject, text }); }
-  catch (e) { console.log(JSON.stringify({ event: 'mail_failed', error: String(e) })); }
+  try { await env.EMAIL.send({ to: ALERT_TO, from: { email: FROM, name: 'ID-EBP backups' }, subject, text }); return true; }
+  catch (e) { console.log(JSON.stringify({ event: 'mail_failed', error: String(e) })); return false; }
 }
 
 async function exportCall(env, body) {
@@ -275,6 +275,27 @@ export function resultOf(id, reason, m) {
 
 const putJson = (env, key, value) => env.BACKUPS.put(key, JSON.stringify(value, null, 2), { httpMetadata: { contentType: 'application/json' } });
 
+// Growth landmarks (Nathan, 28 Dec 2026): one email each time the database passes another million
+// rows (all backed-up tables, history and logs included) or another 10,000 research records.
+// landmarks.json holds the highest mark already reported, so a count that dips does not alert again.
+const LANDMARKS = [
+  { id: 'rows', step: 1e6, passed: 1e6, name: 'rows in the database', count: (m) => m.total_rows },
+  { id: 'records', step: 1e4, passed: 3e4, name: 'research records', count: (m) => m.counts['public.research_records'] ?? 0 },
+];
+
+async function landmarks(env, m) {
+  const state = (await readJson(env, 'landmarks.json')) ?? {};
+  for (const l of LANDMARKS) {
+    const n = l.count(m), mark = Math.floor(n / l.step) * l.step;
+    if (mark <= (state[l.id] ?? l.passed)) continue;
+    const sent = await sendMail(env, `ID-EBP landmark: ${mark.toLocaleString('en-GB')} ${l.name}`,
+      `The database has passed ${mark.toLocaleString('en-GB')} ${l.name}: the latest backup holds ${n.toLocaleString('en-GB')}.\n\nBackup: ${m.key}`);
+    if (!sent) continue; // try again after the next backup
+    state[l.id] = mark;
+    await putJson(env, 'landmarks.json', state);
+  }
+}
+
 export async function reportOk(env, when, { kind, reason = null, requestId = null, instance = null }, m) {
   console.log(JSON.stringify({ event: 'backup_ok', key: m.key, bytes: m.encrypted_bytes, rows: m.total_rows }));
   if (requestId) await putJson(env, `results/${requestId}.json`, resultOf(requestId, reason, m));
@@ -282,6 +303,7 @@ export async function reportOk(env, when, { kind, reason = null, requestId = nul
   const date = new Date(when).toISOString().slice(0, 10);
   await sendMail(env, `${bad ? 'ID-EBP backup WARNING' : 'ID-EBP backup OK'}: ${label(kind).toLowerCase()} ${date}, ${(m.counts['public.research_records'] ?? 0).toLocaleString('en-GB')} records`,
     `${label(kind)} ${bad ? 'completed with warnings' : 'completed and verified'}.\n\n${summary(m)}`);
+  await landmarks(env, m).catch((e) => console.log(JSON.stringify({ event: 'landmark_failed', error: String(e) })));
   if (instance) await env.BACKUPS.delete(`runs/${instance}.json`).catch(() => {});
 }
 

@@ -91,6 +91,7 @@ select old_row from private.research_record_history where record_id = 'IDEBP-R12
 | Encryption | Format `idebp-backup-v2`: gzip, then AES-256-GCM in 4 MB frames; the AES key is wrapped with RSA-OAEP for each public key (`PUBLIC_KEY`, optional `EXTRA_PUBLIC_KEY`). Only Nathan holds the private key `idebp-backup-private-key.pem`. Backups before 14 December are format v1; the same decrypt script opens both. |
 | Retention | `daily/` 30 days, `weekly/` (Sundays) 12 weeks, `monthly/` (1st of month) 12 months, `ondemand/` 30 days, `manifests/` 400 days. Bucket locks stop deletion for 29 days (daily, ondemand), 83 days (weekly) and 364 days (monthly). |
 | Confirmation | Email to hello@thinkingaboutpolicing.org after **every** run: "ID-EBP backup OK" with record, source, table and row counts, or "WARNING" (row counts below 134 sources / 17,080 records, or rows exported more than 1% short of live counts) or "FAILED". A separate every-minute watchdog emails "FAILED" if a run stops before it reports, is still running after 3 hours, or tonight's backup has not finished by 05:00 UTC, and "STALE" if no backup has succeeded for 36 hours. |
+| Landmarks | One email each time a backup passes another 1,000,000 rows (all backed-up tables) or another 10,000 research records. The highest mark reported is kept in `landmarks.json` in the bucket. |
 
 What is included: every table in every application schema (public, private, staging, assistant,
 internal and any new schema), plus `auth.users`, `auth.identities`, `cron.job` and
