@@ -76,3 +76,27 @@ test('retractions come from titles, or from OpenAlex and Crossref agreeing, and 
  await db.exec('reset role');
  assert.match((await all(db,"select array_to_string(proconfig,',') c from pg_proc where proname='search_research_v2'"))[0].c,/iterative_scan.*max_scan_tuples/);
 });
+
+test('an administrator can judge a pair, mend a link and put a merged record back',async t=>{
+ const db=await open(t);
+ await add(db,'a',{doi:'10.1/z',title:'Neighbourhood patrol and public confidence, part one'});
+ await add(db,'b',{doi:'10.1/z',title:'Neighbourhood patrol and public confidence, part two'});
+ for(const id of ['p','q','r'])await add(db,id,{doi:'',url:'https://fixture.test/list',title:'Listed report '+id});
+ for(const f of ['20261228200000_record_curator.sql','20261228210000_record_review_screen.sql'])await db.exec(await migration(f));
+ const one=async(q,v)=>(await db.query(q,v)).rows[0];
+ await db.exec('set role anon');await assert.rejects(db.query('select public.curator_queue()'),/permission denied/);await db.exec('reset role');
+ await db.exec('set role service_role');
+ const queue=(await one('select public.curator_queue() q')).q;
+ assert.equal(queue.counts.duplicate,1);assert.equal(queue.counts.listing_link,3);
+ const pair=queue.items[0];
+ await db.query('select public.curator_decide($1,$2)',[pair.id,'keep-second']);
+ await assert.rejects(db.query('select public.curator_decide($1,$2)',[pair.id,'different']),/Already decided/);
+ const links=(await one("select public.curator_queue('listing_link') q")).q;
+ assert.equal(links.removed[0].id,pair.first.id);
+ await assert.rejects(db.query('select public.curator_decide($1,$2,$3)',[links.items[0].id,'new-link','javascript:alert(1)']),/Invalid link/);
+ await db.query('select public.curator_decide($1,$2,$3)',[links.items[0].id,'new-link','https://fixture.test/one-report']);
+ await db.query('select public.curator_restore($1)',[pair.first.id]);
+ await db.exec('reset role');
+ assert.equal((await one('select url from public.research_records where id=$1',[links.items[0].first.id])).url,'https://fixture.test/one-report');
+ assert.equal((await one('select count(*)::int n from public.research_records where id in ($1,$2)',['a','b'])).n,2);
+});

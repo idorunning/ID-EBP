@@ -2,8 +2,8 @@ import {accountApi,getMemberSession} from './members.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const field=(label,name,attributes='')=>`<label class="member-field"><span>${label}</span><input name="${name}" ${attributes}></label>`;
 export function submissionPage(admin=false){
- if(admin)return `<section class="container prose-page research-submit"><p class="eyebrow">ID-EBP EDITORIAL</p><h1>Review submitted research</h1><p>Only approved entries become searchable. Check the original publication, authors, DOI, link and possible duplicates before approval.</p><div id="submission-notice" role="status"></div><div id="submission-review-list">Loading submissions…</div></section>`;
- return `<section class="container prose-page research-submit"><p class="eyebrow">CONTRIBUTE TO ID-EBP</p><h1>Submit individual research</h1><p class="body-large">Researchers, students and policing practitioners can suggest a study, evaluation, report or evidence review for the international catalogue.</p><p>Already represent a collection or institution? <a href="/source-workspace">Add or claim a source</a> instead.</p><div id="submission-notice" role="status" aria-live="polite"></div>
+ if(admin)return `<section class="container prose-page submit-research-page"><p class="eyebrow">ID-EBP EDITORIAL</p><h1>Review submitted research</h1><p>Only approved entries become searchable. Check the original publication, authors, DOI, link and possible duplicates before approval.</p><div id="submission-notice" role="status"></div><div id="submission-review-list">Loading submissions…</div><h2>Records to check</h2><div id="record-notice" role="status" aria-live="polite"></div><div class="research-chips" id="record-queues"></div><div id="record-review-list">Loading records…</div></section>`;
+ return `<section class="container prose-page submit-research-page"><p class="eyebrow">CONTRIBUTE TO ID-EBP</p><h1>Submit individual research</h1><p class="body-large">Researchers, students and policing practitioners can suggest a study, evaluation, report or evidence review for the international catalogue.</p><p>Already represent a collection or institution? <a href="/source-workspace">Add or claim a source</a> instead.</p><div id="submission-notice" role="status" aria-live="polite"></div>
  <form id="research-submit-form" class="member-panel">
  <h2>Research details</h2>
  ${field('DOI (optional)','doi','maxlength="250" placeholder="10.1234/example"')}
@@ -36,7 +36,7 @@ export function bindSubmissionPage({admin=false}={}){
      try{await accountApi('/admin/research-submissions',{method:'POST',body:{id:item.dataset.submission,decision:button.dataset.decision}});message('Review recorded.');await load();}
      catch(err){message(err.code==='already_submitted'?'This submission has already been reviewed or matches an existing catalogue record.':'Could not complete the review. Check its status before trying again.',true);}
      finally{busy=false;button.disabled=false;}
-   });load();return;
+   });load();bindRecordReview();return;
  }
  const form=document.getElementById('research-submit-form');
  const session=getMemberSession();if(!session.user){message('Sign in with a confirmed email to submit research. Your details can be entered before signing in.',true);}
@@ -59,4 +59,33 @@ export function bindSubmissionPage({admin=false}={}){
    catch(error){message(error.code==='sign_in_required'?'Please sign in before submitting.':error.code==='already_submitted'?'This research appears to have already been submitted.':'The submission could not be confirmed. Check your submissions before retrying.',true);}
    finally{busy=false;button.disabled=false;}
  });loadMine();
+}
+
+const QUEUES={duplicate:'Possible duplicates',listing_link:'List-page links',retraction:'Possible retractions'};
+const describe=(r,label)=>`<div><h3>${label}: ${esc(r.title)}</h3><p>${esc(r.authors||'No author recorded')} · ${esc(r.year||'Year unknown')} · ${esc(r.source)}</p><p>${r.doi?'DOI: '+esc(r.doi)+' · ':''}<a href="${esc(/^https?:\/\//i.test(r.url)?r.url:'#')}" target="_blank" rel="noopener noreferrer">Open</a></p></div>`;
+const button=(decision,text,outline)=>`<button type="button" class="button${outline?' button-outline':''}" data-decision="${decision}">${text}</button>`;
+export function recordItem(item){
+ const body=item.kind==='duplicate'?describe(item.first,'First')+describe(item.second,'Second')+button('keep-first','Same: keep first')+' '+button('keep-second','Same: keep second')+' '+button('different','Different',true)
+  :item.kind==='listing_link'?describe(item.first,'Record')+field('Link straight to this item','url','type="url" maxlength="2048" placeholder="https://"')+button('new-link','Save link')+' '+button('leave','Leave as it is',true)
+  :describe(item.first,'Record')+button('retracted','Mark as retracted')+' '+button('leave','Not retracted',true);
+ return `<article class="record-check" data-finding="${Number(item.id)}"><p>${esc(item.why||'')}</p>${body}</article>`;
+}
+function bindRecordReview(){
+ const list=document.getElementById('record-review-list'),queues=document.getElementById('record-queues'),notice=document.getElementById('record-notice');
+ let kind='duplicate',busy=false;
+ const load=async()=>{try{
+   const data=await accountApi('/admin/records?kind='+kind);
+   queues.innerHTML=Object.entries(QUEUES).map(([id,name])=>`<button type="button" data-queue="${id}"${id===kind?' class="selected"':''}>${name} (${Number(data.counts[id]||0)})</button>`).join('');
+   list.innerHTML=(data.items.length?data.items.map(recordItem).join(''):'<p>Nothing waiting in this list.</p>')
+    +(data.removed.length?'<h3>Recently merged</h3>'+data.removed.map(m=>`<p data-removed="${esc(m.id)}">${esc(m.title)} (${esc(m.reason)}) ${button('restore','Put back',true)}</p>`).join(''):'');
+  }catch(e){list.textContent=e.status===403?'Administrator access is required.':'The records could not be loaded.';}};
+ queues.addEventListener('click',e=>{const chosen=e.target.closest('[data-queue]');if(chosen&&!busy){kind=chosen.dataset.queue;notice.textContent='';load();}});
+ list.addEventListener('click',async e=>{const pressed=e.target.closest('[data-decision]');if(!pressed||busy)return;
+  const item=pressed.closest('[data-finding]'),removed=pressed.closest('[data-removed]'),decision=pressed.dataset.decision;
+  const body=removed?{decision,record:removed.dataset.removed}:{decision,id:Number(item.dataset.finding),...(decision==='new-link'?{url:item.querySelector('[name=url]').value.trim()}:{})};
+  busy=true;pressed.disabled=true;
+  try{await accountApi('/admin/records',{method:'POST',body});notice.textContent='Saved.';notice.className='member-success';await load();}
+  catch(err){notice.textContent=err.code==='already_submitted'?'This has already been decided.':err.code==='invalid_details'?'Check the link: it must start with https://.':'That could not be saved. Please try again.';notice.className='member-error';}
+  finally{busy=false;pressed.disabled=false;}
+ });load();
 }

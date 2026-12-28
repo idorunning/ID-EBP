@@ -486,6 +486,24 @@ export async function handleApi(request,env={},context={}){
       if(!/^[a-f0-9-]{36}$/i.test(body.id||'')||!['approved','rejected'].includes(body.decision))fail(400,'invalid_details','Select a valid submission and decision.');
       return reply(await upstream('/rest/v1/rpc/moderate_research_submission',{p_id:body.id,p_moderator:actor.id,p_decision:body.decision},{service:true}));
     }
+    if(path==='/api/admin/records'&&(method==='GET'||method==='POST')){
+      const session=await rpc('session',{},actor);
+      if(session.admin!==true)fail(403,'admin_required','Administrator access is required.');
+      const call=(name,values)=>upstream('/rest/v1/rpc/'+name,values,{service:true});
+      if(method==='GET'){
+        const kind=url.searchParams.get('kind')||'duplicate';
+        if(!['duplicate','listing_link','retraction'].includes(kind))fail(400,'invalid_details','Choose a listed queue.');
+        return reply(await call('curator_queue',{p_kind:kind}));
+      }
+      const body=await jsonBody(request);
+      if(body.decision==='restore'){
+        if(typeof body.record!=='string'||!body.record||body.record.length>120)fail(400,'invalid_details','Choose a removed record.');
+        return reply(await call('curator_restore',{p_record:body.record}));
+      }
+      if(!Number.isSafeInteger(body.id)||body.id<1||!['keep-first','keep-second','different','new-link','retracted','leave'].includes(body.decision)
+        ||(body.url!==undefined&&(typeof body.url!=='string'||body.url.length>2048)))fail(400,'invalid_details','Choose a listed item and decision.');
+      return reply(await call('curator_decide',{p_id:body.id,p_decision:body.decision,p_url:body.url??null}));
+    }
     if(resourceMatch&&method==='POST'){
       const body=await jsonBody(request);
       if(!['annual_report','research','related_source','event','newsletter','other'].includes(body.type)
