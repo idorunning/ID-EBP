@@ -61,12 +61,12 @@ export function bindSubmissionPage({admin=false}={}){
  });loadMine();
 }
 
-const QUEUES={duplicate:'Possible duplicates',listing_link:'List-page links',retraction:'Possible retractions'};
+const QUEUES={duplicate:'Possible duplicates',listing_link:'List-page links',dead_link:'Broken links',retraction:'Possible retractions'};
 const describe=(r,label)=>`<div><h3>${label}: ${esc(r.title)}</h3><p>${esc(r.authors||'No author recorded')} · ${esc(r.year||'Year unknown')} · ${esc(r.source)}</p><p>${r.doi?'DOI: '+esc(r.doi)+' · ':''}<a href="${esc(/^https?:\/\//i.test(r.url)?r.url:'#')}" target="_blank" rel="noopener noreferrer">Open</a></p></div>`;
 const button=(decision,text,outline)=>`<button type="button" class="button${outline?' button-outline':''}" data-decision="${decision}">${text}</button>`;
 export function recordItem(item){
  const body=item.kind==='duplicate'?describe(item.first,'First')+describe(item.second,'Second')+button('keep-first','Same: keep first')+' '+button('keep-second','Same: keep second')+' '+button('different','Different',true)
-  :item.kind==='listing_link'?describe(item.first,'Record')+field('Link straight to this item','url','type="url" maxlength="2048" placeholder="https://"')+button('new-link','Save link')+' '+button('leave','Leave as it is',true)
+  :item.kind==='listing_link'||item.kind==='dead_link'?describe(item.first,'Record')+field(item.kind==='dead_link'?'New link to this item':'Link straight to this item','url','type="url" maxlength="2048" placeholder="https://"')+button('new-link','Save link')+' '+button('leave','Leave as it is',true)
   :describe(item.first,'Record')+button('retracted','Mark as retracted')+' '+button('leave','Not retracted',true);
  return `<article class="record-check" data-finding="${Number(item.id)}"><p>${esc(item.why||'')}</p>${body}</article>`;
 }
