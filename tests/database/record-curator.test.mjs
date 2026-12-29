@@ -11,6 +11,7 @@ async function open(t){
  await db.exec(`create schema if not exists net;create schema vault;create table if not exists public.sources(id uuid primary key default gen_random_uuid(),slug text,name text);
   alter table public.research_records add column if not exists doi text, add column if not exists year int, add column if not exists access_std text, add column if not exists language text, add column if not exists study_type text;
   create table if not exists private.verification_items(batch_id int,record_id text references public.research_records(id),primary key(batch_id,record_id));
+  create table if not exists private.verification_exceptions(id bigint generated always as identity,batch_id int,record_id text,foreign key(batch_id,record_id) references private.verification_items(batch_id,record_id));
   create table if not exists private.research_enrichment_evidence(record_id text references public.research_records(id) on delete cascade,note text);
   create table if not exists staging.study_type_items(record_id text primary key references public.research_records(id) on delete cascade,study_type text);
   create table if not exists staging.haiku_summaries(record_id text primary key references public.research_records(id) on delete cascade,source_text text);
@@ -33,8 +34,9 @@ test('exact copies are merged nightly, keep what each adds, and can be undone fo
  await add(db,'keep',{summary:'Crime fell near treated places.'});
  await add(db,'copy',{authors:'Ann Author',title:title.toUpperCase(),tags:['hot spots']});
  await add(db,'other-year',{year:2012,doi:'10.1/y'});await add(db,'later',{year:2015,doi:'10.1/y'});
- await db.exec("insert into private.verification_items values(1,'copy');insert into staging.haiku_summaries values('copy','text');insert into public.news_items values(1,'copy')");
+ await db.exec("insert into private.verification_items values(1,'copy');insert into private.verification_exceptions(batch_id,record_id) values(1,'copy');insert into staging.haiku_summaries values('copy','text');insert into public.news_items values(1,'copy')");
  await db.exec(await migration('20261228200000_record_curator.sql'));
+ await db.exec(await migration('20261229090000_record_merge_exceptions.sql'));
  assert.deepEqual(await all(db,"select record_id,other_id,certainty from private.record_findings where kind='duplicate' order by record_id"),
   [{record_id:'copy',other_id:'keep',certainty:'safe'},{record_id:'other-year',other_id:'later',certainty:'review'}]);
  assert.equal((await all(db,'select private.curator_nightly() n'))[0].n,1);
@@ -46,6 +48,7 @@ test('exact copies are merged nightly, keep what each adds, and can be undone fo
  assert.deepEqual((await all(db,"select authors,tags from public.research_records where id='keep'"))[0],{authors:'',tags:[]});
  assert.equal((await all(db,"select authors from public.research_records where id='copy'"))[0].authors,'Ann Author');
  assert.equal((await all(db,'select * from private.verification_items')).length,1);
+ assert.equal((await all(db,'select * from private.verification_exceptions')).length,1);
  assert.equal((await all(db,'select * from staging.haiku_summaries')).length,1);
  assert.equal((await all(db,'select cited_record_id from public.news_items'))[0].cited_record_id,'copy');
  assert.equal((await all(db,"select * from public.research_search_documents where record_id='copy'")).length,1);
@@ -82,7 +85,7 @@ test('an administrator can judge a pair, mend a link and put a merged record bac
  await add(db,'a',{doi:'10.1/z',title:'Neighbourhood patrol and public confidence, part one'});
  await add(db,'b',{doi:'10.1/z',title:'Neighbourhood patrol and public confidence, part two'});
  for(const id of ['p','q','r'])await add(db,id,{doi:'',url:'https://fixture.test/list',title:'Listed report '+id});
- for(const f of ['20261228200000_record_curator.sql','20261228210000_record_review_screen.sql'])await db.exec(await migration(f));
+ for(const f of ['20261228200000_record_curator.sql','20261228210000_record_review_screen.sql','20261229090000_record_merge_exceptions.sql'])await db.exec(await migration(f));
  const one=async(q,v)=>(await db.query(q,v)).rows[0];
  await db.exec('set role anon');await assert.rejects(db.query('select public.curator_queue()'),/permission denied/);await db.exec('reset role');
  await db.exec('set role service_role');
