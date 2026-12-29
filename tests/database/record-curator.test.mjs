@@ -103,3 +103,24 @@ test('an administrator can judge a pair, mend a link and put a merged record bac
  assert.equal((await one('select url from public.research_records where id=$1',[links.items[0].first.id])).url,'https://fixture.test/one-report');
  assert.equal((await one('select count(*)::int n from public.research_records where id in ($1,$2)',['a','b'])).n,2);
 });
+
+test('a link joins the review list only after failing twice, days apart, and can be mended',async t=>{
+ const db=await open(t);
+ await add(db,'gone',{url:'https://fixture.test/gone',doi:''});await add(db,'fine',{url:'https://fixture.test/fine',doi:'',title:'Another report'});
+ for(const f of ['20261228200000_record_curator.sql','20261228210000_record_review_screen.sql','20261229100000_dead_link_check.sql'])await db.exec(await migration(f));
+ const due=async()=>(await all(db,"select url from staging.link_due(1000) order by 1")).map(r=>r.url).filter(u=>/fixture\.test\/(gone|fine|moved)$/.test(u));
+ const record=(status,url='https://fixture.test/gone')=>db.query('select staging.link_record($1) n',[JSON.stringify([{url,status}])]).then(r=>r.rows[0].n);
+ assert.equal((await due()).length,2);
+ assert.equal(await record(404),0);assert.equal(await record(404),0,'the same night does not count twice');
+ await record(200,'https://fixture.test/fine');assert.deepEqual(await due(),[]);
+ await db.exec("update staging.link_checks set checked_at=checked_at-interval '4 days',missed_at=missed_at-interval '4 days'");
+ assert.deepEqual(await due(),['https://fixture.test/gone']);
+ assert.equal(await record(0),0);assert.equal(await record(404),1);
+ await db.exec('set role service_role');
+ const item=(await all(db,"select public.curator_queue('dead_link') q"))[0].q.items[0];
+ assert.equal(item.why,'The page is not found (404)');
+ await db.query('select public.curator_decide($1,$2,$3)',[item.id,'new-link','https://fixture.test/moved']);
+ await db.exec('reset role');
+ assert.equal((await all(db,"select url from public.research_records where id='gone'"))[0].url,'https://fixture.test/moved');
+ assert.deepEqual(await due(),['https://fixture.test/moved']);
+});

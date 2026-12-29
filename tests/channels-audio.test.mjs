@@ -88,3 +88,12 @@ test('YouTube answers are read as plain rows, and a fault never hides the whole 
  assert.deepEqual(reviewListed(listed,found),{missing:1,hide:[3],linkOnly:[2]});
  assert.deepEqual(reviewListed(listed,new Map(),2),{missing:3,hide:[],linkOnly:[]});
 });
+test('only public web addresses are opened, and only a missing page or site counts against a link',async()=>{
+ const code=stripTypeScriptTypes(await readFile(new URL('../supabase/functions/_shared/links.ts',import.meta.url),'utf8'));
+ const {publicLink,linkStatus,failureStatus,bySite}=await import('data:text/javascript,'+encodeURIComponent(code));
+ for(const bad of ['ftp://a.example/x','https://127.0.0.1/x','http://localhost/x','https://[::1]/x','https://host/x','https://u:p@a.example/','https://a.example:8443/','http://db.internal/'])assert.equal(publicLink(bad),'',bad);
+ assert.equal(publicLink('http://a.example/x'),'http://a.example/x');
+ assert.deepEqual([200,301,404,410,403,429,500].map(linkStatus),[200,301,404,410,0,0,0]);
+ assert.equal(failureStatus(new TypeError('error sending request: dns error: failed to lookup address')),-1);assert.equal(failureStatus(new Error('timed out')),0);
+ assert.deepEqual(bySite(['https://a.example/1','https://b.example/1','https://a.example/2']),[['https://a.example/1','https://a.example/2'],['https://b.example/1']]);
+});

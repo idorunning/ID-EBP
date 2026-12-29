@@ -492,7 +492,7 @@ export async function handleApi(request,env={},context={}){
       const call=(name,values)=>upstream('/rest/v1/rpc/'+name,values,{service:true});
       if(method==='GET'){
         const kind=url.searchParams.get('kind')||'duplicate';
-        if(!['duplicate','listing_link','retraction'].includes(kind))fail(400,'invalid_details','Choose a listed queue.');
+        if(!['duplicate','listing_link','retraction','dead_link'].includes(kind))fail(400,'invalid_details','Choose a listed queue.');
         return reply(await call('curator_queue',{p_kind:kind}));
       }
       const body=await jsonBody(request);
