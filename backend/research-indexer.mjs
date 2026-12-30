@@ -20,6 +20,10 @@ export async function handleResearchIndexer(request,env){
   else if(data.action==='complete'){
    if(!Array.isArray(data.items)||data.items.length>64||data.items.some(i=>typeof i.id!=='string'||i.id.length>100||typeof i.hash!=='string'||!Array.isArray(i.embedding)||i.embedding.length!==384||!i.embedding.every(Number.isFinite)||typeof i.lease!=='string'))return reject(400);
    result=await rpc('research_index_complete',{items:data.items});
+  }else if(data.action==='take_multilingual')result=await rpc('research_multilingual_take',{batch_size:32});
+  else if(data.action==='complete_multilingual'){
+   if(!Array.isArray(data.items)||data.items.length>32||data.items.some(i=>typeof i.id!=='string'||i.id.length>100||typeof i.hash!=='string'||!Array.isArray(i.embedding)||i.embedding.length!==1024||!i.embedding.every(Number.isFinite)))return reject(400);
+   result=await rpc('research_multilingual_complete',{items:data.items});
   }else return reject(400);
   return Response.json(result,{headers});
  }catch{return reject(503);}

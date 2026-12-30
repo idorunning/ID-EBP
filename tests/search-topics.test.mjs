@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planSearch,topicSuggestions,SEARCH_TOPICS} from '../public/search-topics.js';
 import {searchSources} from '../public/ranking.js';
-import {researchSearchBody,handleResearch,runResearchIndex,authorisedResearchIndex} from '../backend/research.mjs';
+import {researchSearchBody,handleResearch,runResearchIndex,runMultilingualIndex,authorisedResearchIndex} from '../backend/research.mjs';
 import {handleResearchIndexer} from '../backend/research-indexer.mjs';
 import {interpretationHtml,researchCard,queryAfterTopicSuggestion} from '../public/research.js';
 
@@ -88,4 +88,12 @@ test('indexer rejects missing and invalid proxy authentication before processing
  try{const url='https://fixture.test';assert.equal((await handleResearchIndexer(new Request(url,{method:'POST',body:'{}'}),{})).status,403);assert.equal(calls,0);
  assert.equal((await handleResearchIndexer(new Request(url,{method:'POST',headers:{'X-IDEBP-Proxy-Key':'x'.repeat(40)},body:'{}'}),{SUPABASE_URL:'https://fixture.test',SUPABASE_SERVICE_ROLE_KEY:'fixture'})).status,403);assert.equal(calls,1);
  }finally{global.fetch=original;}
+});
+test('the multilingual backfill sends vectors of the right size and stops when nothing is left',async()=>{
+ const env={DIRECTORY_API_URL:'https://hvwmystbqlocjixvwgfl.supabase.co/functions/v1/directory-api',DIRECTORY_PROXY_SECRET:'x'.repeat(40),
+  AI:{run:async(model,{text})=>({data:text.map(()=>Array(1024).fill(0.123456789))})}};
+ const calls=[],original=globalThis.fetch;let left=1;
+ globalThis.fetch=async(url,init)=>{const body=JSON.parse(init.body);calls.push(body);return Response.json(body.action==='take_multilingual'?{jobs:left-->0?[{id:'a',hash:'h',text:'t'}]:[]}:{completed:1});};
+ try{assert.deepEqual(await runMultilingualIndex(env),{enabled:true,completed:1});}finally{globalThis.fetch=original;}
+ assert.equal(calls[1].items[0].embedding.length,1024);assert.equal(calls[1].items[0].embedding[0],0.123457);assert.equal(calls.length,3);
 });

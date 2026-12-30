@@ -130,3 +130,18 @@ test('topic and meaning search retrieves expected records while retaining bounda
  for(const [q,other,vector=null] of cases)assert.deepEqual(await search(db,q,other,vector),await search(db,q,other,vector,'search_research_before'),JSON.stringify([q,other]));
  });
 });
+test('multilingual vectors are filled in beside the current ones and cleared when the wording changes',async t=>{
+ const db=await searchFixture();t.after(()=>db.close());
+ await db.query("insert into public.research_records(id,source,source_slug,title,url,summary,authors,tags) values('m3','alpha','alpha','Patrol and burglary','https://fixture.test/m3','','','{}')");
+ await db.exec(await readFile(new URL('../../supabase/migrations/20261230100000_multilingual_search_backfill.sql',import.meta.url),'utf8'));
+ await db.exec('set role service_role');
+ const take=async()=>(await db.query('select public.research_multilingual_take(32) b')).rows[0].b.jobs;
+ const job=(await take()).find(j=>j.id==='m3');
+ const done=async j=>(await db.query('select public.research_multilingual_complete($1) b',[JSON.stringify([{...j,embedding:Array(1024).fill(0.001)}])])).rows[0].b.completed;
+ assert.equal(await done({...job,hash:'old'}),0);assert.equal(await done(job),1);
+ assert.ok(!(await take()).some(j=>j.id==='m3'));
+ await db.exec('reset role');
+ await db.exec("update public.research_records set title='Patrol and robbery' where id='m3'");
+ assert.equal((await db.query("select embedding_m3 from public.research_search_documents where record_id='m3'")).rows[0].embedding_m3,null);
+ await db.exec('set role anon');await assert.rejects(db.query('select public.research_multilingual_take(1)'),{code:'42501'});
+});

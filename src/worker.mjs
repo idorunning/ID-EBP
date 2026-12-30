@@ -1,4 +1,4 @@
-import {handleResearch,handleExplore,runResearchIndex,refreshSavedSearches,authorisedResearchIndex,handleAssistant,mediaForPage,mediaImage,researchForSource} from '../backend/research.mjs';
+import {handleResearch,handleExplore,runResearchIndex,runMultilingualIndex,refreshSavedSearches,authorisedResearchIndex,handleAssistant,mediaForPage,mediaImage,researchForSource} from '../backend/research.mjs';
 import {runDirectoryTasks,serveSourceMedia,publicFetch,timedOperation,boundedBody,directoryEndpoint} from '../backend/maintenance.mjs';
 import {ASSETS} from './assets.generated.mjs';
 import {handleApi} from '../backend/api.mjs';
@@ -139,6 +139,7 @@ const worker={
     context.waitUntil(runDirectoryTasks(env,{maintenance:valid&&scheduledAt.getUTCMinutes()%30===0,scheduledTime:valid?scheduledAt.toISOString():null,report:summary=>console.log(JSON.stringify(summary))}));
     if(env.SAVED_SEARCHES)context.waitUntil(refreshSavedSearches(env).then(r=>console.log(JSON.stringify({event:'saved_searches',...r}))).catch(()=>console.log(JSON.stringify({event:'saved_searches',status:'retry'}))));
     if(env.AI)context.waitUntil(runResearchIndex(env).then(r=>console.log(JSON.stringify({event:'research_index',completed:r.completed}))).catch(()=>console.log(JSON.stringify({event:'research_index',status:'retry'}))));
+    if(env.AI)context.waitUntil(runMultilingualIndex(env).then(r=>console.log(JSON.stringify({event:'multilingual_index',completed:r.completed}))).catch(()=>console.log(JSON.stringify({event:'multilingual_index',status:'retry'}))));
   },
   async fetch(request,env={},context={}) {
     const url=new URL(request.url);

@@ -107,16 +107,39 @@ export async function handleResearch(request,security={},env={}){
   return new Response(request.method==='HEAD'?null:JSON.stringify(data),{headers:{...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=60'}});
  }catch{return Response.json({error:'Research search is temporarily unavailable. Please try again.'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
 }
-// Only scheduled work or a temporary authenticated maintenance request can run this.
-export async function runResearchIndex(env,{batches=2}={}){
- if(!env.AI||!env.DIRECTORY_API_URL||!env.DIRECTORY_PROXY_SECRET)return {enabled:false,completed:0};
+// The multilingual vectors are filled in beside the current ones. Search does not read them yet.
+export const MULTILINGUAL_MODEL='@cf/baai/bge-m3';
+export async function runMultilingualIndex(env,{batches=12}={}){
+ const task=indexerTask(env);if(!task)return {enabled:false,completed:0};
+ let completed=0;
+ for(let n=0;n<Math.min(Math.max(batches,1),12);n++){
+  const {jobs}=await task('take_multilingual');if(!Array.isArray(jobs)||jobs.length>32)throw Error('Invalid indexing batch');if(!jobs.length)break;
+  const vectors=await embedBatch(env,MULTILINGUAL_MODEL,{text:jobs.map(j=>j.text)},jobs.length,1024);
+  // Six decimal places are more than half precision keeps, and keep the request small.
+  const saved=await task('complete_multilingual',jobs.map((j,i)=>({id:j.id,hash:j.hash,embedding:vectors[i].map(x=>Math.round(x*1e6)/1e6)})));
+  if(!saved.completed)break;completed+=saved.completed;
+ }
+ return {enabled:true,completed};
+}
+async function embedBatch(env,model,input,count,size){
+ let timer,result;
+ try{result=await Promise.race([env.AI.run(model,input),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Indexing timed out')),30000);})]);}finally{clearTimeout(timer);}
+ if(result.data?.length!==count||result.data.some(v=>v.length!==size||!v.every(Number.isFinite)))throw Error('Invalid embeddings');
+ return result.data;
+}
+function indexerTask(env){
+ if(!env.AI||!env.DIRECTORY_API_URL||!env.DIRECTORY_PROXY_SECRET)return null;
  const origin=new URL(env.DIRECTORY_API_URL);
  if(origin.protocol!=='https:'||origin.hostname!=='hvwmystbqlocjixvwgfl.supabase.co'||origin.pathname!=='/functions/v1/directory-api')throw Error('Invalid indexing service');
  const endpoint=origin.href.replace(/directory-api$/,'research-indexer');
- const task=async(action,items)=>{
+ return async(action,items)=>{
   const response=await fetch(endpoint,{method:'POST',headers:{'X-IDEBP-Proxy-Key':env.DIRECTORY_PROXY_SECRET,'Content-Type':'application/json'},body:JSON.stringify({action,...(items?{items}:{})}),signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('Indexing service unavailable');return response.json();
  };
+}
+// Only scheduled work or a temporary authenticated maintenance request can run this.
+export async function runResearchIndex(env,{batches=2}={}){
+ const task=indexerTask(env);if(!task)return {enabled:false,completed:0};
  let completed=0;
  for(let n=0;n<Math.min(Math.max(batches,1),4);n++){
   const {jobs}=await task('take');if(!Array.isArray(jobs)||jobs.length>64)throw Error('Invalid indexing batch');if(!jobs.length)break;
