@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-const sql = readFileSync(new URL('../../supabase/migrations/20261230100000_label_claim_clears_failed.sql', import.meta.url), 'utf8');
+const sql = readFileSync(new URL('../../supabase/migrations/20261230110000_label_claim_clears_failed.sql', import.meta.url), 'utf8');
 
 test('a failed batch is claimed again and other labels are kept', async () => {
   const db = new PGlite();
