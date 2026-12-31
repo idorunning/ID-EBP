@@ -17,7 +17,7 @@ test('every legal document carries a version and is listed in the document recor
  assert.ok(LEGAL_HISTORY.length>=1);
  for(const [path,doc] of Object.entries(LEGAL_DOCS)){
   assert.match(doc.version,/^\d+\.\d+$/);const html=legalPage(path);
-  assert.match(html,new RegExp(`Version ${doc.version.replace('.','\\.')}`));assert.match(html,/hello@thinkingaboutpolicing\.org/);
+  assert.match(html,new RegExp(`Version ${doc.version.replace('.','\\.')}`));assert.match(html,/hello@id-ebp\.org/);
   assert.doesNotMatch(html,/contact@id-ebp\.org/);assert.match(legalIndex(),new RegExp(doc.title));
  }
 });
@@ -27,7 +27,7 @@ test('support page uses the professional wording and the Thinking About Policing
  assert.match(html,/no influence over which sources are listed/);assert.doesNotMatch(html,/[Bb]uy me a coffee →|☕/);
 });
 
-test('public contact points at Thinking About Policing, not the old address',async()=>{
+test('public contact does not use the old address, and ownership is stated',async()=>{
  for(const path of ['/','/privacy','/llms.txt']){assert.doesNotMatch(await (await get(path)).text(),/contact@id-ebp\.org/,path);}
  assert.match(await (await get('/llms.txt')).text(),/owned and operated by Thinking About Policing/);
 });
