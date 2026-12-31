@@ -124,3 +124,17 @@ test('a link joins the review list only after failing twice, days apart, and can
  assert.equal((await all(db,"select url from public.research_records where id='gone'"))[0].url,'https://fixture.test/moved');
  assert.deepEqual(await due(),['https://fixture.test/moved']);
 });
+
+test('search uses whichever set of meaning vectors the query vector belongs to',async t=>{
+ const db=await open(t);
+ await add(db,'eng',{doi:'',title:'Patrol and burglary'});await add(db,'kor',{doi:'',title:'경찰 직무 스트레스'});
+ for(const f of ['20261228200000_record_curator.sql','20261228200100_search_retraction_notices.sql','20261230100000_multilingual_search_backfill.sql','20261231090000_search_multilingual_vectors.sql'])await db.exec(await migration(f));
+ const unit=(size,at)=>JSON.stringify(Array.from({length:size},(_,i)=>i===at?1:0));
+ await db.query("update public.research_search_documents set embedding=$1 where record_id='eng'",[unit(384,0)]);
+ await db.query("update public.research_search_documents set embedding_m3=$1 where record_id='kor'",[unit(1024,0)]);
+ const ids=async vector=>(await db.query("select public.search_research_v2(q=>'occupational strain',query_embedding=>$1) r",[vector])).rows[0].r.results.map(r=>[r.id,r.match_type]);
+ await db.exec('set role anon');
+ assert.deepEqual(await ids(unit(384,0)),[['eng','meaning']]);
+ assert.deepEqual(await ids(unit(1024,0)),[['kor','meaning']]);
+ assert.deepEqual(await ids(unit(1024,1)),[]);
+});
