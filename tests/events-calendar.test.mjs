@@ -50,7 +50,7 @@ test('the list escapes text, drops unsafe links and offers calendar files',()=>{
 
 test('the page has tabs, filters and a submit route, and keeps hostile params out',()=>{
  const html=explorePage('/events',new URLSearchParams('when=past&region="><script>'),{});
- assert.match(html,/Past events/);assert.match(html,/mailto:hello@thinkingaboutpolicing\.org\?subject=/);
+ assert.match(html,/Past events/);assert.match(html,/mailto:hello@id-ebp\.org\?subject=/);
  assert.doesNotMatch(html,/<script>/);
  const bar=eventsFilterBar(items,eventFilters(new URLSearchParams('region=europe')));
  assert.match(bar,/<option value="ua"[^>]*>Ukraine/);assert.doesNotMatch(bar,/<option value="us"/,'countries follow the chosen region');

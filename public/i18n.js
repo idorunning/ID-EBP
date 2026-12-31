@@ -153,7 +153,7 @@ export const COPY = {
     "privacyCloud": "Cloudflare serves the preview and processes connection information needed to deliver and protect it. No advertising or optional analytics have been added.",
     "privacyFuture": "Before registration opens, a final notice will identify the account and email providers, purposes, lawful bases, retention periods, transfer safeguards and your rights.",
     "contact": "Contact",
-    "privacyContact": "For privacy questions, contact Nathan Tracey at hello@thinkingaboutpolicing.org. You can also raise a concern with the UK Information Commissioner’s Office.",
+    "privacyContact": "For privacy questions, contact Nathan Tracey at hello@id-ebp.org. You can also raise a concern with the UK Information Commissioner’s Office.",
     "clearData": "Clear my preview data",
     "cleared": "Preview data cleared.",
     "newsletter": "ID-EBP updates",
@@ -483,7 +483,7 @@ export const COPY = {
     "privacyCloud": "Cloudflare héberge et protège cet aperçu et traite les informations de connexion nécessaires. Aucune publicité ni analyse facultative n’a été ajoutée.",
     "privacyFuture": "Avant l’ouverture des inscriptions, la notice finale précisera les prestataires, finalités, bases légales, durées de conservation, transferts et droits.",
     "contact": "Contact",
-    "privacyContact": "Questions : Nathan Tracey, hello@thinkingaboutpolicing.org. Vous pouvez aussi contacter l’autorité britannique ICO.",
+    "privacyContact": "Questions : Nathan Tracey, hello@id-ebp.org. Vous pouvez aussi contacter l’autorité britannique ICO.",
     "clearData": "Effacer mes données de démonstration",
     "cleared": "Données effacées.",
     "newsletter": "Actualités d’ID-EBP",
@@ -813,7 +813,7 @@ export const COPY = {
     "privacyCloud": "Cloudflare sirve y protege la vista previa y procesa la información de conexión necesaria. No se han añadido publicidad ni análisis opcionales.",
     "privacyFuture": "Antes de abrir registros, el aviso final identificará proveedores, fines, bases jurídicas, conservación, transferencias y derechos.",
     "contact": "Contacto",
-    "privacyContact": "Consultas: Nathan Tracey, hello@thinkingaboutpolicing.org. También puede contactar con la autoridad británica ICO.",
+    "privacyContact": "Consultas: Nathan Tracey, hello@id-ebp.org. También puede contactar con la autoridad británica ICO.",
     "clearData": "Borrar mis datos de prueba",
     "cleared": "Datos borrados.",
     "newsletter": "Novedades de ID-EBP",
@@ -1217,19 +1217,19 @@ Object.assign(COPY.es,{"viewAllSources": "Ver todas", "previousSources": "Fuente
 Object.assign(COPY.en,{
  privacyLocal:'Saved sources and your display language are stored in your browser. Clearing this device data does not delete your member account or your submitted contributions.',
  privacyCloud:'Cloudflare hosts and protects the website and delivers sign-in verification emails. Supabase provides the account service and stores member and source-management records. No advertising or optional analytics have been added.',
- privacyFuture:'Registration stores your email address, display name and verification status in Supabase. Your sign-in email stays private. Approved tags and approved source details are public; star ratings are seen only by the people who manage the rated source; ownership evidence, source-team invitations and administrator decisions are restricted to the relevant account holders and administrators. Source owners can see the verified email addresses of their source editors. Audit records support investigation of disputed access and changes. To request access, correction or account deletion, email hello@thinkingaboutpolicing.org.',
+ privacyFuture:'Registration stores your email address, display name and verification status in Supabase. Your sign-in email stays private. Approved tags and approved source details are public; star ratings are seen only by the people who manage the rated source; ownership evidence, source-team invitations and administrator decisions are restricted to the relevant account holders and administrators. Source owners can see the verified email addresses of their source editors. Audit records support investigation of disputed access and changes. To request access, correction or account deletion, email hello@id-ebp.org.',
  clearData:'Clear this device’s saved sources and preferences'
 });
 Object.assign(COPY.fr,{
  privacyLocal:'Les sources enregistrées et la langue sont conservées dans votre navigateur. Effacer ces données ne supprime pas votre compte ni vos contributions.',
  privacyCloud:'Cloudflare héberge et protège le site et envoie les codes de connexion. Supabase gère les comptes et les dossiers de gestion des sources. Aucune publicité ni analyse facultative n’a été ajoutée.',
- privacyFuture:'L’inscription enregistre votre adresse électronique, votre nom et la confirmation de votre adresse dans Supabase. Les notes, mots-clés et fiches approuvés sont publics. Les justificatifs, invitations et décisions sont réservés aux comptes concernés et à l’administration. Les responsables voient les adresses vérifiées de leurs éditeurs. Pour accéder à vos données, les corriger ou supprimer votre compte, écrivez à hello@thinkingaboutpolicing.org.',
+ privacyFuture:'L’inscription enregistre votre adresse électronique, votre nom et la confirmation de votre adresse dans Supabase. Les notes, mots-clés et fiches approuvés sont publics. Les justificatifs, invitations et décisions sont réservés aux comptes concernés et à l’administration. Les responsables voient les adresses vérifiées de leurs éditeurs. Pour accéder à vos données, les corriger ou supprimer votre compte, écrivez à hello@id-ebp.org.',
  clearData:'Effacer les sources et préférences de cet appareil'
 });
 Object.assign(COPY.es,{
  privacyLocal:'Las fuentes guardadas y el idioma se almacenan en su navegador. Borrar estos datos no elimina su cuenta ni sus contribuciones.',
  privacyCloud:'Cloudflare aloja y protege el sitio y envía los códigos de acceso. Supabase gestiona las cuentas y los registros de gestión de fuentes. No se han añadido publicidad ni análisis opcionales.',
- privacyFuture:'El registro guarda su correo, nombre y estado de verificación en Supabase. Las valoraciones, etiquetas y fichas aprobadas son públicas. Las pruebas de representación, invitaciones y decisiones se reservan a las cuentas pertinentes y a la administración. Los titulares ven los correos verificados de sus editores. Para acceder a sus datos, corregirlos o eliminar su cuenta, escriba a hello@thinkingaboutpolicing.org.',
+ privacyFuture:'El registro guarda su correo, nombre y estado de verificación en Supabase. Las valoraciones, etiquetas y fichas aprobadas son públicas. Las pruebas de representación, invitaciones y decisiones se reservan a las cuentas pertinentes y a la administración. Los titulares ven los correos verificados de sus editores. Para acceder a sus datos, corregirlos o eliminar su cuenta, escriba a hello@id-ebp.org.',
  clearData:'Borrar las fuentes y preferencias de este dispositivo'
 });
 

@@ -39,7 +39,7 @@ test('the page explains what counts, offers filters and a way to suggest an exam
  assert.match(html,/does not mean ID-EBP endorses it/);
  assert.match(html,/aria-label="Region"/);assert.match(html,/aria-label="Theme"/);assert.match(html,/aria-label="Stage"/);
  assert.match(html,/href="\/in-practice\?stage=adopted&amp;region=africa"/);
- assert.match(html,/mailto:hello@thinkingaboutpolicing\.org\?subject=/);
+ assert.match(html,/mailto:hello@id-ebp\.org\?subject=/);
  assert.doesNotMatch(html,/<script>/,'unknown filter values are dropped, not echoed');
  assert.doesNotMatch(html,/best practice|good work/i);
 });
