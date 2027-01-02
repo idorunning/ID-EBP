@@ -2,7 +2,7 @@ import {accountApi,getMemberSession} from './members.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const field=(label,name,attributes='')=>`<label class="member-field"><span>${label}</span><input name="${name}" ${attributes}></label>`;
 export function submissionPage(admin=false){
- if(admin)return `<section class="container prose-page submit-research-page"><p class="eyebrow">ID-EBP EDITORIAL</p><h1>Review submitted research</h1><p>Only approved entries become searchable. Check the original publication, authors, DOI, link and possible duplicates before approval.</p><div id="submission-notice" role="status"></div><div id="submission-review-list">Loading submissions…</div><h2>Records to check</h2><div id="record-notice" role="status" aria-live="polite"></div><div class="research-chips" id="record-queues"></div><div id="record-review-list">Loading records…</div></section>`;
+ if(admin)return `<section class="container prose-page submit-research-page"><p class="eyebrow">ID-EBP EDITORIAL</p><h1>Review submitted research</h1><p>Only approved entries become searchable. Check the original publication, authors, DOI, link and possible duplicates before approval.</p><div id="submission-notice" role="status"></div><div id="submission-review-list">Loading submissions…</div><h2>Records to check</h2><div id="record-notice" role="status" aria-live="polite"></div><div class="research-chips" id="record-queues"></div><div id="record-review-list">Loading records…</div><h2>Database health</h2><div id="record-health">Loading figures…</div></section>`;
  return `<section class="container prose-page submit-research-page"><p class="eyebrow">CONTRIBUTE TO ID-EBP</p><h1>Submit individual research</h1><p class="body-large">Researchers, students and policing practitioners can suggest a study, evaluation, report or evidence review for the international catalogue.</p><p>Already represent a collection or institution? <a href="/source-workspace">Add or claim a source</a> instead.</p><div id="submission-notice" role="status" aria-live="polite"></div>
  <form id="research-submit-form" class="member-panel">
  <h2>Research details</h2>
@@ -70,7 +70,17 @@ export function recordItem(item){
   :describe(item.first,'Record')+button('retracted','Mark as retracted')+' '+button('leave','Not retracted',true);
  return `<article class="record-check" data-finding="${Number(item.id)}"><p>${esc(item.why||'')}</p>${body}</article>`;
 }
+const GAPS={summary:'No real summary',authors:'No authors',year:'No year',topics:'No topics',access:'Access not known',language:'Language not known','broken-link':'Broken link','list-page-link':'Link goes to a list page','possible-duplicate':'Possible duplicate'};
+export function healthPanel(data){
+ if(!data.now)return '<p>No figures yet. They are worked out each night.</p>';
+ const {now,before}=data,change=before?Math.round((now.average-before.average)*10)/10:null;
+ return `<p><strong>${Number(now.average)} out of 100</strong> on average across ${Number(now.records).toLocaleString('en-GB')} records${change===null?'':` (${change>=0?'up':'down'} ${Math.abs(change)} since ${esc(before.day)})`}.</p>`
+  +'<h3>What is missing</h3><ul>'+Object.entries(now.gaps).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<li>${esc(GAPS[id]||id)}: ${Number(n).toLocaleString('en-GB')}</li>`).join('')+'</ul>'
+  +'<h3>Sources with most to fill in</h3><ul>'+data.sources.map(s=>`<li>${esc(s.source)}: ${Number(s.average)} out of 100, ${Number(s.records).toLocaleString('en-GB')} records${s.mainGap?`, mostly: ${esc((GAPS[s.mainGap]||s.mainGap).toLowerCase())}`:''}</li>`).join('')+'</ul>';
+}
 function bindRecordReview(){
+ const health=document.getElementById('record-health');
+ accountApi('/admin/records?kind=health').then(data=>{health.innerHTML=healthPanel(data);}).catch(()=>{health.textContent='The figures could not be loaded.';});
  const list=document.getElementById('record-review-list'),queues=document.getElementById('record-queues'),notice=document.getElementById('record-notice');
  let kind='duplicate',busy=false;
  const load=async()=>{try{
