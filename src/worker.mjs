@@ -217,6 +217,7 @@ const worker={
     if(url.pathname==='/robots.txt')return new Response(request.method==='HEAD'?null:production?'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://www.id-ebp.org/sitemap.xml\n':'User-agent: *\nDisallow: /\n',{headers:{...security,'Content-Type':'text/plain; charset=utf-8'}});
     if(url.pathname==='/research-assistant'){const page=ASSETS['/assistant.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
     if(url.pathname==='/map'){const page=ASSETS['/map.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow, max-image-preview:large':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
+    if(url.pathname==='/how-it-works'){const page=ASSETS['/how-it-works.html'];return new Response(request.method==='HEAD'?null:page.body,{headers:{...security,'Content-Type':page.type,'X-Robots-Tag':production?'index, follow':'noindex, nofollow','Cache-Control':'public, max-age=60'}});}
     // Watch and listen: videos and podcasts on their own page (/av).
     if(isAvPath(url.pathname)){
       const path=avAddress(url.pathname);
