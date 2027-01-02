@@ -138,3 +138,23 @@ test('search uses whichever set of meaning vectors the query vector belongs to',
  assert.deepEqual(await ids(unit(1024,0)),[['kor','meaning']]);
  assert.deepEqual(await ids(unit(1024,1)),[]);
 });
+
+test('each record gets a health score and its gaps, and only an administrator service can read the figures',async t=>{
+ const db=await open(t);
+ await add(db,'full',{summary:'Crime fell near treated places.',authors:'Ann Author',tags:['hot spots'],doi:'10.1/full'});
+ await add(db,'thin',{title:'A record with little to say about it',summary:'Publisher-listed resource. Metadata recorded for discovery; independent evidence appraisal pending.',year:null,doi:'10.1/thin'});
+ await db.exec("update public.research_records set access_std='open',language='en' where id='full'");
+ await db.exec(await migration('20261228200000_record_curator.sql'));
+ await db.exec(await migration('20270102090000_record_health.sql'));
+ assert.deepEqual(await all(db,'select record_id,score,gaps from private.record_health where record_id in (\'full\',\'thin\') order by record_id'),
+  [{record_id:'full',score:100,gaps:[]},{record_id:'thin',score:20,gaps:['summary','authors','year','topics','access','language']}]);
+ await db.exec("delete from public.research_records where id='thin'");
+ await db.exec('select private.health_check()');
+ assert.equal((await all(db,"select * from private.record_health where record_id='thin'")).length,0);
+ const view=(await all(db,'select public.curator_health() h'))[0].h;
+ assert.equal(view.now.records,(await all(db,'select count(*)::int n from public.research_records'))[0].n);
+ assert.equal(view.before,null);
+ await db.exec('set role anon');
+ await assert.rejects(db.query('select public.curator_health()'),{code:'42501'});
+ await assert.rejects(db.query('select * from private.record_health'),{code:'42501'});
+});
