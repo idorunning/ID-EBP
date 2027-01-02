@@ -2,7 +2,8 @@
 export const TAP={
  name:'Thinking About Policing',
  url:'https://thinkingaboutpolicing.org',
- email:'hello@thinkingaboutpolicing.org',
+ // Public contact address for ID-EBP, used in the footer, policies and blog.
+ email:'hello@id-ebp.org',
  tagline:'Ideas. Evidence. Practice.',
  links:[
   {label:'Articles',href:'https://thinkingaboutpolicing.org/sitemap'},

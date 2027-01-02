@@ -6,7 +6,7 @@ import {countryFlagEmoji} from './initial-profile.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>Number(v||0).toLocaleString('en-GB');
-const EMAIL='hello@thinkingaboutpolicing.org';
+const EMAIL='hello@id-ebp.org';
 const safe=u=>{try{const x=new URL(u);return ['http:','https:'].includes(x.protocol)&&!x.username&&!x.password?x.href:'';}catch{return '';}};
 const ext=(url,text,cls='')=>{const u=safe(url);return u?`<a${cls?` class="${cls}"`:''} href="${esc(u)}" target="_blank" rel="noopener noreferrer">${text}<span class="sr-only"> (opens in a new tab)</span></a>`:text;};
 const date=d=>{const t=new Date(String(d||'').slice(0,10)+'T12:00:00Z');return Number.isNaN(t.getTime())?'':t.toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});};

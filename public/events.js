@@ -5,7 +5,7 @@
 import {countryFlagEmoji} from './initial-profile.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const EMAIL='hello@thinkingaboutpolicing.org';
+const EMAIL='hello@id-ebp.org';
 const regionNames=(()=>{try{return new Intl.DisplayNames(['en-GB'],{type:'region'});}catch{return null;}})();
 const countryName=code=>{const c=String(code||'').toUpperCase();try{return (/^[A-Z]{2}$/.test(c)&&regionNames?.of(c))||c;}catch{return c;}};
 const flag=code=>code?`<span class="country-flag" aria-hidden="true">${countryFlagEmoji(code)}</span>`:'';

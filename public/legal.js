@@ -6,6 +6,7 @@ import {TAP} from './tap.js';
 export const SUPPORT_URL='https://buymeacoffee.com/thinkingaboutpolicing';
 export const LEGAL_EFFECTIVE='16 November 2026';
 export const LEGAL_HISTORY=[
+ {version:'1.6',date:'31 December 2026',note:'Ownership statement, privacy notice, terms of use, and listing and contact policy: the contact address is now hello@id-ebp.org. Privacy notice: Google Workspace replaces Proton as the provider of our email mailboxes.'},
  {version:'1.5',date:'26 December 2026',note:'Privacy notice, terms of use, cookies notice, and listing and contact policy: added saving, tagging and sharing videos and podcasts, videos sent in by channel owners, and the language chosen for titles and summaries.'},
  {version:'1.4',date:'23 December 2026',note:'Cookies notice: added how videos and podcasts played on the site work, and that nothing is requested from their hosts until you press play.'},
  {version:'1.3',date:'7 December 2026',note:'Privacy notice and listing and contact policy: how to delete your account and data, how to have research or a source removed, and a single invitation email with no mailing list.'},
@@ -22,7 +23,7 @@ const table=(head,rows)=>`<div class="legal-table-wrap"><table class="legal-tabl
 
 export const LEGAL_DOCS={
  '/ownership':{
-  nav:'Ownership',eyebrow:'About ID-EBP',title:'Who owns and runs ID-EBP',version:'1.0',
+  nav:'Ownership',eyebrow:'About ID-EBP',title:'Who owns and runs ID-EBP',version:'1.1',effective:'31 December 2026',
   summary:'ID-EBP is owned and operated by Thinking About Policing, an independent project edited by Nathan Tracey. It is free to use, carries no advertising and is not affiliated with any police force or government body.',
   facts:[['Owner','Thinking About Policing'],['Operated by','Nathan Tracey, editor'],['Status','Independent, free to use, no advertising'],['Funding','Paid for personally by the editor; contributions welcome'],['Contact',mail]],
   sections:[
@@ -35,7 +36,7 @@ export const LEGAL_DOCS={
   ]
  },
  '/privacy':{
-  nav:'Privacy notice',eyebrow:'Legal and policies',title:'Privacy notice',version:'1.4',effective:'26 December 2026',
+  nav:'Privacy notice',eyebrow:'Legal and policies',title:'Privacy notice',version:'1.5',effective:'31 December 2026',
   summary:'How ID-EBP collects, uses, shares and protects personal information, and the rights you have over it. You can search the directory without an account and without giving us any personal information.',
   sections:[
    ['Who we are',`<p>ID-EBP is operated by Nathan Tracey as part of Thinking About Policing (see <a href="/ownership">who owns and runs ID-EBP</a>). For the purposes of the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018, Nathan Tracey is the controller of the personal information described in this notice. He is registered with the Information Commissioner's Office (ICO) as a data controller, registration number ZC291698.</p><p>Contact for all privacy matters: ${mail}. There is no separate data protection officer.</p>`],
@@ -56,7 +57,7 @@ export const LEGAL_DOCS={
    ['Who we share it with',`<p>We use the following service providers. They process information on our instructions and under data processing terms:</p>`+table(['Provider','What they do'],[
     ['Cloudflare, Inc.','Hosting, security, analytics without cookies, and delivery of sign-in and account emails'],
     ['Supabase, Inc.','Account authentication and the directory database, hosted in Frankfurt, Germany'],
-    ['Proton AG (Switzerland)','Email mailboxes for correspondence'],
+    ['Google (Google Workspace)','Email mailboxes for correspondence'],
     ['GitHub, Inc.','Storage of the website code. No personal information is stored there by design']
    ])+`<p>Buy Me a Coffee processes contributions as a separate controller under its own privacy policy. Public directory information (listings, research records and approved public contributions) can be seen by anyone on the internet.</p><p>We do not sell or rent personal information and do not share it for advertising. We will disclose information if the law requires it, or to protect the rights and safety of users or others.</p>`],
    ['International transfers',`<p>Some of our providers are based in, or give support from, countries outside the UK, including the United States. Where personal information is transferred outside the UK, we rely on UK adequacy regulations (including the UK Extension to the EU-US Data Privacy Framework where a provider is certified under it), or on standard contractual clauses with the UK International Data Transfer Addendum. You can ask us for more information about these safeguards.</p>`],
@@ -82,7 +83,7 @@ export const LEGAL_DOCS={
   ]
  },
  '/terms':{
-  nav:'Terms of use',eyebrow:'Legal and policies',title:'Terms of use',version:'1.1',effective:'26 December 2026',
+  nav:'Terms of use',eyebrow:'Legal and policies',title:'Terms of use',version:'1.2',effective:'31 December 2026',
   summary:'The terms on which you may use id-ebp.org, including the rules for members and source owners. By using the website you agree to these terms.',
   sections:[
    ['About these terms',`<p>These terms apply to your use of id-ebp.org (ID-EBP), which is operated by Nathan Tracey as part of Thinking About Policing (“we”, “us”). Please also read the <a href="/privacy">privacy notice</a> and the <a href="/listing-policy">listing and contact policy</a>. Contact: ${mail}.</p>`],
@@ -121,7 +122,7 @@ export const LEGAL_DOCS={
   ]
  },
  '/listing-policy':{
-  nav:'Listing and contact policy',eyebrow:'Legal and policies',title:'Listing and contact policy',version:'1.2',effective:'26 December 2026',
+  nav:'Listing and contact policy',eyebrow:'Legal and policies',title:'Listing and contact policy',version:'1.3',effective:'31 December 2026',
   summary:'How ID-EBP decides what to list, how information about sources and research is collected and used, how we contact organisations, and how owners can correct, claim or remove a listing.',
   sections:[
    ['Our principles',`<ul><li><strong>Signposting only.</strong> We link to the original publisher. We do not host documents, reproduce full text or copy abstracts, and we never take credit for anyone's research.</li><li><strong>Public information only.</strong> Listings use information that the organisation or publisher has already made public.</li><li><strong>Owners in control.</strong> Organisations can claim, correct or remove their listing.</li><li><strong>No payment for inclusion or position.</strong></li></ul>`],
