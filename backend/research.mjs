@@ -10,14 +10,15 @@ function boundedAiRequest(request){
  if(aiRequests.size>2000)aiRequests.clear();
  const entry=old&&now-old.since<60000?old:{since:now,count:0};entry.count++;aiRequests.set(key,entry);return entry.count<=20;
 }
+// The database picks the matching set of vectors from the length of this one.
 export async function embedSearch(env,text){
  if(!env.AI||!text)return null;
  const key=text.slice(0,600),cached=embeddingCache.get(key);
  if(cached&&Date.now()-cached.time<900000)return cached.value;
  let timer;
  try{
-  const result=await Promise.race([env.AI.run(EMBEDDING_MODEL,{text:[key],pooling:'cls'}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Search meaning timed out')),2500);})]);
-  const vector=result.data?.[0];if(!Array.isArray(vector)||vector.length!==384||!vector.every(Number.isFinite))return null;
+  const result=await Promise.race([env.AI.run(MULTILINGUAL_MODEL,{text:[key]}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Search meaning timed out')),2500);})]);
+  const vector=result.data?.[0];if(!Array.isArray(vector)||vector.length!==1024||!vector.every(Number.isFinite))return null;
   if(embeddingCache.size>=256)embeddingCache.delete(embeddingCache.keys().next().value);
   embeddingCache.set(key,{time:Date.now(),value:vector});return vector;
  }catch{return null;}finally{clearTimeout(timer);}
@@ -40,7 +41,7 @@ async function searchCatalogue(route,body){
 const COMMON_WORDS=['police','policing','crime','research','officers','police officers','justice','criminal justice','security','violence','prevention','crime prevention','investigation','safety','training','police training','community','law enforcement','victims','evaluation','drugs','technology','children','youth','women','terrorism','prison','homicide','knife crime','gangs','probation','hate crime','artificial intelligence','facial recognition','drones','human trafficking','missing people','social media','recruitment','diversity'];
 export const SAVED_SEARCHES=[...new Set([...COMMON_WORDS,...SEARCH_TOPICS.map(t=>t.label)].map(normaliseSearch))];
 // Raise the number in the prefix to drop every saved copy at once.
-const SAVED_PREFIX='search:1:',SAVED_REFRESH=20*3600000,SAVED_TTL=3*86400;
+const SAVED_PREFIX='search:2:',SAVED_REFRESH=20*3600000,SAVED_TTL=3*86400;
 // Only a plain search for a listed phrase, first page, with no filters.
 export function savedSearchKey(body){
  const f=body.search_plan.filters,q=normaliseSearch(body.q);
@@ -107,7 +108,7 @@ export async function handleResearch(request,security={},env={}){
   return new Response(request.method==='HEAD'?null:JSON.stringify(data),{headers:{...security,'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=60'}});
  }catch{return Response.json({error:'Research search is temporarily unavailable. Please try again.'},{status:503,headers:{...security,'Cache-Control':'no-store'}});}
 }
-// The multilingual vectors are filled in beside the current ones. Search does not read them yet.
+// Search reads the multilingual vectors. The English ones are still filled in, so search can be switched back.
 export const MULTILINGUAL_MODEL='@cf/baai/bge-m3';
 export async function runMultilingualIndex(env,{batches=12}={}){
  const task=indexerTask(env);if(!task)return {enabled:false,completed:0};

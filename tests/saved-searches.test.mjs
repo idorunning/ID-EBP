@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {handleResearch,refreshSavedSearches,SAVED_SEARCHES} from '../backend/research.mjs';
 
 const store=()=>{const kept=new Map();return {kept,get:async k=>kept.has(k)?JSON.parse(kept.get(k).value):null,put:async(k,value,o)=>{kept.set(k,{value,...o});},list:async({prefix})=>({keys:[...kept].filter(([k])=>k.startsWith(prefix)).map(([name,v])=>({name,metadata:v.metadata}))})};};
-const AI={run:async()=>({data:[Array(384).fill(0.1)]})};
+const AI={run:async()=>({data:[Array(1024).fill(0.1)]})};
 
 test('common searches are refreshed on schedule and then served without a database read',async()=>{
  const original=global.fetch,saved=store(),env={SAVED_SEARCHES:saved,AI},now=1790000000000;let calls=0,fail=false;
